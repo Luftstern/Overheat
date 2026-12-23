@@ -1,7 +1,7 @@
 /* Overheat – CK.board: globale Rangliste, Tages-Challenge-Wertung, Profil und private Sicherung des Spielstands.
    Auf der Website läuft das über Firebase (CK.cloud, core/fire.js), als claude.ai-Seite über deren Datenbank.
    Fehlt beides (file://), bleibt alles lokal: online = false.
-   Aufbau der Datenbank und Zugriffsregeln: DB.md. API mit Beispielen: board/4-backend.md. */
+   Aufbau der Datenbank und Zugriffsregeln: DB.md. */
 {
   const { T, h, $ } = CK;
   const CAP = 1.5, BASE = 100, TTL = 45000, WAIT = 8000, CALL = 20000, MAX_BYTES = 230000, KEEP_DAYS = 7, HIST = 60;
