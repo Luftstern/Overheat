@@ -44,7 +44,7 @@
   const river = (g, v) => { // Mittellinie der Lava: vom Kraterrand bis zur Lagune
     const c = v.lava.map(([u, h]) => g.p(u, h)); return { mid: smooth(c), band: k => { const L = [], K = [], n = 26; for (let i = 0; i <= n; i++) { const f = i / n * (c.length - 1), a = Math.min(c.length - 2, Math.floor(f)), q = f - a, p = [c[a][0] + (c[a + 1][0] - c[a][0]) * q, c[a][1] + (c[a + 1][1] - c[a][1]) * q], w = v.lw * k * (.55 + i / n * .75) * R(.78, 1.200); L.push([p[0] - w, p[1] + R(-3, 3)]); K.unshift([p[0] + w * .92, p[1] + R(-3, 3)]); } return smooth([...L, ...K], true); } };
   };
-  const volcano = (v, id) => {
+  const volcano = (v, id, insel) => {
     const g = geo(v), n = 15, l = [], r = [];
     for (let i = 0; i <= n; i++) { const h = i / n, j = i && i < n ? 1 : 0; l.push([g.X(-1, h) + j * R(-9, 9) * (v.s || 1), g.Y(h) + j * R(-4, 4)]); r.push([g.X(1, h) + j * R(-9, 9) * (v.s || 1), g.Y(h) + j * R(-4, 4)]); }
     const lip = [[-1, 0], [-.72, -.018], [-.5, .012], [-.2, .024], [.12, .016], [.4, .03], [.66, .004], [.84, -.012], [1, .004]].map(([u, h]) => g.p(u, h));
@@ -73,7 +73,10 @@
     o += '</g>';
     // heiße Lippe
     const up = lip.map(([x, y]) => [x, y - 5 * S]); o += P('l2', poly([...up, ...lip.map(([x, y], i) => [x, y + (i % 2 ? 9 : 4) * S]).reverse()]));
-    return o + `<path class="treff" data-vulkan data-volcano d="${body}"/>`;
+    // Trefferflächen. Auf der Insel führt der Berg zum Klickkrater, nur Krater und Lavastrom brechen aus; im Szenen-Kopf bricht der ganze Berg aus.
+    const X = (u, h) => [g.X(u, h), g.Y(h)], AN = 'data-vulkan data-volcano';
+    if (!insel) return o + `<path class="treff" ${AN} d="${body}"/>`;
+    return o + `<path class="treff" d="${body}"/><g ${AN}><path class="treff" d="${poly([X(-1, -.04), X(1, -.04), X(1, .1), X(-1, .1)])}"/><path class="treff strom fluss" d="${river(g, v).mid}" pathLength="100" stroke-width="${v.lw * 2.4}" stroke-linecap="round" stroke-dasharray="0 200"/></g>`;
   };
   // Rauchfahne aus Kugeln: erst Lichtkante, dann Körper, dann Schatten
   const plume = (x, y, k, dir = 1) => { const c = []; let X = x, Y = y; for (let i = 0; i < 13; i++) { const f = i / 12, r = (17 + f * 62) * k; c.push([X, Y, r]); if (i > 1) c.push([X + R(-.7, .5) * r, Y - R(.3, .8) * r, r * R(.55, .85)]); X += dir * (6 + f * 58) * k; Y -= (30 - f * 25) * k; } const a = (cl, dx, dy, m) => c.map(([p, q, r]) => circ(cl, p + dx * k, q + dy * k, r * m)).join(''); return a('p1', 0, 0, 1) + a('p2', 8, 8, .95) + c.filter((_, i) => i % 2 === 0).map(([p, q, r]) => circ('p3', p + r * .28, q + r * .34, r * .62)).join(''); };
@@ -143,7 +146,7 @@
     const { w, h, sun, hor, v } = L, id = 'a'; rs(5);
     const l0 = defs + sky(w, h, sun) + stars(w, hor - 60, 46) + cloud(620, 96, 250, 's2', 's3') + cloud(1230, 168, 330, 's1', 's2') + cloud(1420, 82, 260, 's1', 's2') + cloud(210, 392, 330, 's4', 's5') + cloud(-70, 350, 210, 's3', 's4') + cloud(560, 372, 190, 's3', 's4');
     const l1 = P('r6', poly([...jag([-60, hor + 2], [40, hor - 58], 4, 5), ...jag([62, hor - 60], [178, hor + 2], 5, 5)])) + P('r7', poly([...jag([20, hor - 44], [40, hor - 58], 2, 1), ...jag([62, hor - 60], [84, hor + 2], 3, 4)])) + sea(w, hor, h, sun) + birds(486, 338, .8);
-    const l2 = plume(v.cx + 6, v.top - 22, 1) + `<a href="#click-crater" class="zone" data-z="click" tabindex="-1" aria-hidden="true">${volcano(v, id)}</a>`;
+    const l2 = plume(v.cx + 6, v.top - 22, 1) + `<a href="#click-crater" class="zone" data-z="click" tabindex="-1" aria-hidden="true">${volcano(v, id, 1)}</a>`;
     // Mittelgrund: Vorberge, Tempelhügel, Dschungel, Strand, Lagune
     rs(21); let m = canopy([[330, 606], [430, 574], [560, 556], [760, 560], [960, 600]], 30, ['g0', 'g1', 'g2'], 650) + canopy([[1020, 588], [1120, 540], [1230, 470], [1380, 418], [1500, 372], [1640, 350]], 40, ['g0', 'g1', 'g2'], 700);
     const hill = poly([...jag([286, 640], [352, 520], 5, 6), ...jag([372, 506], [600, 502], 6, 3), ...jag([622, 516], [716, 640], 5, 7)]);
@@ -171,7 +174,7 @@
     const { w, h, sun, hor, v } = L; rs(5);
     const l0 = defs + sky(w, h, sun) + stars(w, hor - 60, 30) + cloud(560, 250, 250, 's1', 's2') + cloud(-50, 318, 210, 's3', 's4') + cloud(90, 440, 220, 's5', 'sun') + cloud(470, 60, 230, 's1', 's2');
     const l1 = P('r6', poly([...jag([-60, hor + 2], [10, hor - 46], 4, 4), ...jag([26, hor - 48], [110, hor + 2], 5, 4)])) + sea(w, hor, h, sun) + birds(250, 300, .7);
-    const l2 = plume(v.cx + 4, v.top - 16, .74) + `<a href="#click-crater" class="zone" data-z="click" tabindex="-1" aria-hidden="true">${volcano(v, 'b')}</a>`;
+    const l2 = plume(v.cx + 4, v.top - 16, .74) + `<a href="#click-crater" class="zone" data-z="click" tabindex="-1" aria-hidden="true">${volcano(v, 'b', 1)}</a>`;
     rs(22); let m = canopy([[70, 700], [150, 660], [260, 660], [380, 706]], 30, ['g0', 'g1', 'g2'], 790) + canopy([[470, 716], [560, 650], [660, 580], [790, 520]], 36, ['g0', 'g1', 'g2'], 830);
     m += P('r3', poly([...jag([30, 780], [74, 664], 5, 5), ...jag([88, 652], [292, 650], 6, 3), ...jag([306, 662], [370, 780], 5, 6)])) + P('r1', poly([[236, 651], [292, 650], [306, 662], ...jag([320, 690], [370, 780], 4, 4), [246, 780], [266, 712]])) + P('r4', poly([[74, 664], [88, 652], [140, 651], [108, 712], [92, 780], [30, 780]]));
     m += `<a href="#mind-temple" class="zone" data-z="mind" tabindex="-1" aria-hidden="true">${temple(188, 656, .62)}</a>` + canopy([[56, 690], [110, 684], [160, 694]], 15, ['g1', 'g2', 'g3'], 730) + canopy([[286, 694], [350, 716], [400, 736]], 18, ['g1', 'g2', 'g3'], 770) + palm(330, 710, 92, 26, .56);
@@ -246,10 +249,10 @@
     el.addEventListener('pointerleave', () => ziel(0, 0));
     // Schild und gemaltes Gebiet gehören zusammen
     const an = (z, on) => el.querySelectorAll(`[data-z="${z}"],.schild[data-zone="${z}"]`).forEach(e => e.classList.toggle('an', on));
-    for (const [t, on] of [['pointerover', true], ['pointerout', false], ['focusin', true], ['focusout', false]]) el.addEventListener(t, e => { const a = e.target.closest('.schild,.zone'); if (a) an(a.dataset.z || a.dataset.zone, on); });
+    for (const [t, on] of [['pointerover', true], ['pointerout', false], ['focusin', true], ['focusout', false]]) el.addEventListener(t, e => { const a = !e.target.closest('[data-vulkan]') && e.target.closest('.schild,.zone'); if (a) an(a.dataset.z || a.dataset.zone, on); });
     el.addEventListener('click', e => {
-      const a = e.target.closest('.schild,.zone'); if (a) { if (e.ctrlKey || e.metaKey || !CK.go) return; e.preventDefault(); CK.go(a.getAttribute('href').slice(1)); return; }
-      const v = e.target.closest('[data-vulkan]') || (mode === 'strip' && el._o.zone === 'click'); if (!v) return;
+      const v = e.target.closest('[data-vulkan]') || (mode === 'strip' && el._o.zone === 'click'), a = !v && e.target.closest('.schild,.zone'); if (a) { if (e.ctrlKey || e.metaKey || !CK.go) return; e.preventDefault(); CK.go(a.getAttribute('href').slice(1)); return; }
+      if (!v) return; e.preventDefault();
       el._n = (el._n || 0) + 1; const k = el.querySelector('[data-krater]'), r = k && k.getBoundingClientRect(), big = el._n % 10 === 0;
       if (CK.sound) CK.sound(big ? 'win' : 'click');
       if (CK.fx) { if (r) CK.fx.erupt(big ? 1 : .12 + (el._n % 10) * .035, r.left, r.top); CK.fx.burst(e.clientX, e.clientY, { n: 8, power: .6 }); }

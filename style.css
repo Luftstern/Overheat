@@ -208,7 +208,7 @@ html.calm *,html.calm *::before,html.calm *::after{transition:none!important;ani
 .bild{position:absolute;left:50%;bottom:0;width:max(100cqw,calc(100cqh*var(--ar)));aspect-ratio:var(--ar);transform:translateX(-50%) scale(1.035);transform-origin:50% 100%}
 .lage{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;overflow:visible}
 .scene.home .lage{will-change:transform}
-.lage .zone,.lage .treff{pointer-events:auto;cursor:pointer}.lage .treff{fill:transparent}
+.lage .zone,.lage .treff{pointer-events:auto;cursor:pointer}.lage .treff{fill:transparent}.lage .treff.strom{fill:none;stroke:transparent;pointer-events:stroke}
 .l0{overflow:hidden}
 .zone{transition:filter .15s;outline:none}.zone.an{filter:brightness(1.1) saturate(1.08)}
 .korn{position:absolute;inset:0;opacity:.3;pointer-events:none}
