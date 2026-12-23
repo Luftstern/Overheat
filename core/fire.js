@@ -4,8 +4,8 @@
    angemeldet wird erst, wenn jemand mitmacht (anonym oder mit Google). */
 {
   const CONFIG = { apiKey: 'AIzaSyBKE7RukS_LopXkGqPOWcg0tBvQ_CeG6D4', authDomain: 'overheat-2dc7f.firebaseapp.com', projectId: 'overheat-2dc7f', storageBucket: 'overheat-2dc7f.firebasestorage.app', messagingSenderId: '1054344671448', appId: '1:1054344671448:web:5718b2aabf850baa8ba7ad' };
-  // Google-Anmeldung (Spielstand auf mehreren Geräten): erst in der Firebase Console aktivieren, dann hier auf true.
-  const GOOGLE = false;
+  // Google-Anmeldung (Spielstand auf mehreren Geräten). Muss auch in der Firebase Console aktiviert sein.
+  const GOOGLE = true;
   const HOSTS = ['luftstern.github.io', 'overheat-2dc7f.web.app', 'overheat-2dc7f.firebaseapp.com'], TEST = window.OVERHEAT_EMULATOR; // nur im Test gesetzt
   const base = new URL('../vendor/', document.currentScript.src).href, FLAG = 'overheat-login';
   const flag = v => { try { if (v === undefined) return localStorage.getItem(FLAG) === '1'; v ? localStorage.setItem(FLAG, '1') : localStorage.removeItem(FLAG); } catch { } return false; };

@@ -7,7 +7,7 @@
 - Lesen geht ohne Anmeldung. Erst "Mitmachen" meldet anonym an. Löscht jemand die Browserdaten, kommt er an seinen alten Eintrag nicht mehr heran.
 - `firestore.rules` ist die Kopie der Regeln in der Konsole. Nach Änderungen dort neu veröffentlichen.
 - Die Werte in `CONFIG` sind keine Geheimnisse, sie stehen in jeder Firebase-Website. Geschützt wird nur über die Regeln.
-- **Google-Anmeldung** ist aus. Einschalten: in der Konsole aktivieren (braucht eine öffentlich sichtbare Support-E-Mail), dann in `core/fire.js` `GOOGLE = true`. Danach erscheinen Knopf und Spielstand-Sicherung über mehrere Geräte.
+- **Google-Anmeldung** ist seit 23.12.2026 an, freiwillig und nur für die Sicherung über mehrere Geräte. Ausschalten: in `core/fire.js` `GOOGLE = false`, dann verschwinden Knopf und Sicherung. Die Support-E-Mail steht in der Firebase Console unter den Projekteinstellungen.
 - Test mit Emulator (firebase-tools 14, Java 21, Auth-Port 9099, Firestore-Port 8085): `firebase emulators:exec --project overheat-2dc7f "node tests/fire.js"`.
 
 ## claude.ai-Artifact (Reserve, derzeit nicht eingeschaltet)
