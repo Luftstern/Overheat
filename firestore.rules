@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me(uid) { return request.auth != null && request.auth.uid == uid; }
+    function google() { return request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+
+    // Rangliste: jeder liest (höchstens 100 auf einmal), jeder schreibt nur seinen eigenen Eintrag.
+    match /board/{uid} {
+      allow get: if true;
+      allow list: if request.query.limit <= 100;
+      allow create, update: if me(uid) && entry(request.resource.data);
+      allow delete: if me(uid);
+      function entry(d) {
+        return d.keys().hasAll(['v', 'name', 'avatar', 'total', 't', 'dr'])
+          && d.size() <= 700
+          && d.v == 1
+          && d.name is string && d.name.size() >= 2 && d.name.size() <= 20 && !d.name.matches('.*[<>&"\'].*')
+          && d.avatar is string && d.avatar.matches('^[a-z0-9-]{0,24}$')
+          && d.total is number && d.total >= 0 && d.total <= 15000
+          && d.t is map && d.t.size() <= 700
+          && d.dr is map && d.dr.size() <= 10;
+      }
+    }
+
+    // Private Sicherung: nur das eigene Google-Konto, sonst niemand.
+    match /data/users/{uid}/save {
+      allow read, delete: if me(uid);
+      allow create, update: if me(uid) && google()
+        && request.resource.data.keys().hasOnly(['v', 'epoch', 'save'])
+        && request.resource.data.v == 1
+        && request.resource.data.epoch is number
+        && request.resource.data.save is string && request.resource.data.save.size() <= 240000;
+    }
+  }
+}
