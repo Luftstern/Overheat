@@ -68,7 +68,7 @@ window.CK = (() => {
   const autosave = () => { if (!fremd) save(); }; // ohne Zutun des Spielers: nie den neueren Stand eines anderen Tabs überschreiben
   const isSave = o => { const ob = isObj; return ob(o) && o.v === 1 && Number.isFinite(o.xp) && o.xp >= 0 && ob(o.games) && Object.values(o.games).every(g => ob(g) && Object.values(g).every(r => ob(r) && Number.isFinite(r.best) && Number.isFinite(r.n) && Array.isArray(r.hist))); };
   const importSave = text => { let o; try { o = JSON.parse(text); } catch { return false; } if (!isSave(o)) return false; S = merge(o); S.id = Date.now(); save(); applySet(); return true; };
-  const applySet = () => { document.documentElement.dataset.set = themes.some(t => t.id === S.cfg.set) ? S.cfg.set : 'sunset'; document.documentElement.classList.toggle('calm', !!S.cfg.calm); for (const i of document.querySelectorAll('img[data-muster]')) i.src = musterUrl(i.dataset.muster); };
+  const applySet = () => { document.documentElement.dataset.set = themes.some(t => t.id === S.cfg.set) ? S.cfg.set : 'sunset'; document.documentElement.classList.toggle('calm', !!S.cfg.calm); };
   const touch = () => { fremd = false; };
   const reset = () => { const l = S.cfg.lang; S = blank(); S.id = Date.now(); S.cfg.lang = l; save(); applySet(); };
 
@@ -79,37 +79,25 @@ window.CK = (() => {
   const RANKS = [[1, T('Kalt', 'Cold')], [3, T('Lauwarm', 'Lukewarm')], [6, 'Warm'], [10, T('Heiß', 'Hot')], [15, T('Rotglut', 'Red Heat')], [20, T('Gelbglut', 'Yellow Heat')], [27, T('Weißglut', 'White Heat')], [35, T('Kernschmelze', 'Meltdown')]];
   const rank = (l = level().l) => { let i = 0; while (RANKS[i + 1] && l >= RANKS[i + 1][0]) i++; return { i, name: RANKS[i][1], from: RANKS[i][0], next: RANKS[i + 1] ? RANKS[i + 1][0] : null }; };
 
-  /* ---------- Themes: Paletten der Wärmebildkamera (Farben in core/waerme.js) ---------- */
+  /* ---------- Themes: Farbe der Glut (Farben in style.css und core/waerme.js) ---------- */
   // need: {} frei, {level}, {ach: Erfolgs-id} oder {secret: name} (gesetzt über CK.S.data.secrets[name]). Farben: html[data-set=id] in style.css.
   const themes = [
-    { id: 'sunset', name: 'Ironbow', need: {} }, { id: 'obsidian', name: 'White Hot', need: {} }, { id: 'asche', name: 'Black Hot', need: {} }, { id: 'lagune', name: 'Rainbow', need: {} },
-    { id: 'zucker', name: 'Sepia', need: { level: 2 } }, { id: 'mitternacht', name: 'Fusion', need: { level: 4 } }, { id: 'magma', name: T('Rotglut', 'Red Heat'), need: { level: 7 } },
-    { id: 'dschungel', name: T('Nachtsicht', 'Night Vision'), need: { level: 10 } }, { id: 'gletscher', name: 'Arctic', need: { level: 14 } }
+    { id: 'sunset', name: T('Vier Flammen', 'Four Flames'), need: {} }, { id: 'obsidian', name: T('Weißglut', 'White Heat'), need: {} }, { id: 'asche', name: T('Bernstein', 'Amber'), need: {} }, { id: 'lagune', name: T('Türkis', 'Turquoise'), need: {} },
+    { id: 'zucker', name: 'Magenta', need: { level: 2 } }, { id: 'mitternacht', name: T('Violett', 'Violet'), need: { level: 4 } }, { id: 'magma', name: T('Rotglut', 'Red Heat'), need: { level: 7 } },
+    { id: 'dschungel', name: T('Limette', 'Lime'), need: { level: 10 } }, { id: 'gletscher', name: T('Eis', 'Ice'), need: { level: 14 } }
   ];
   const unlocked = t => { t = typeof t === 'string' ? themes.find(x => x.id === t) : t; if (!t) return false; const n = t.need || {}; return (!n.level || level().l >= n.level) && (!n.ach || !!S.ach[n.ach]) && (!n.secret || !!(S.data.secrets || {})[n.secret]); };
 
 
   const toast = t => { const e = h('<div class="toast"></div>'); e.textContent = t = String(t); if (t.length > 170) e.textContent = t.slice(0, 165).replace(/[\s,]+\S*$/, '') + ' …'; $('#toasts').append(e); while ($('#toasts').children.length > 3) $('#toasts').firstElementChild.remove(); setTimeout(() => e.remove(), 4200); };
-  /* ---------- Wärmemuster: das Bild eines Spielers ---------- */
-  // Aus der Kennung berechnet, in der Palette der Seite. Die zwölf wählbaren haben feste Formen, jede andere Kennung bekommt eigene Flecken.
-  const fleck = (x, y, r, k = 1, q = r) => (u, v) => k * Math.exp(-(((u - x) / r) ** 2 + ((v - y) / q) ** 2)), ring = (r, b, k = 1) => (u, v) => k * Math.exp(-(((Math.hypot(u - .5, v - .5) - r) / b) ** 2));
-  const FORM = {
-    krabbe: [T('Punkt', 'Point'), [fleck(.5, .5, .2, 1.05), fleck(.5, .5, .42, .25)]], papagei: [T('Bogen', 'Arc'), [(u, v) => 1.05 * Math.exp(-(((Math.hypot(u - .12, v - .9) - .62) / .12) ** 2)) * (1.15 - v * .7)]],
-    kokos: ['Ring', [ring(.29, .1, .95)]], gecko: [T('Zwilling', 'Twin'), [fleck(.3, .36, .16), fleck(.7, .66, .16, .8), fleck(.5, .5, .3, .28)]],
-    tiki: [T('Säule', 'Column'), [fleck(.5, .62, .12, .95, .5), fleck(.5, .9, .3, .5, .2)]], tukan: [T('Schräge', 'Diagonal'), [(u, v) => Math.exp(-(((u + v - 1) / .19) ** 2)) * (.35 + u * .75)]],
-    affe: [T('Drilling', 'Triplet'), [fleck(.5, .25, .14, .95), fleck(.26, .7, .14, .75), fleck(.75, .72, .14, .6), fleck(.5, .55, .34, .22)]], kroete: [T('Horizont', 'Horizon'), [(u, v) => 1.1 * Math.max(0, v - .34 - .07 * Math.sin(u * 7)) ** .7]],
-    krake: [T('Kreuz', 'Cross'), [fleck(.5, .5, .5, .6, .08), fleck(.5, .5, .08, .6, .5)]], kugelfisch: [T('Rand', 'Edge'), [(u, v) => Math.min(1, (Math.hypot(u - .5, v - .5) / .66) ** 3.2)]],
-    lava: [T('Glutkern', 'Core'), [ring(.36, .07, .5), fleck(.5, .5, .15, 1.1)]], vulkan: [T('Überlast', 'Overload'), [fleck(.5, .5, .52, 1), fleck(.68, .3, .16, .3), fleck(.3, .7, .12, -.75)]]
+  /* ---------- Tastenkappe: das Bild eines Spielers ---------- */
+  // Zwölf besondere Kappen zum Wählen (Kennungen sind alt und bleiben), jede andere Kennung bekommt immer dieselbe aus v1…v36. Bilder: tools/kunst/tasten.js
+  const KAPPEN = {
+    krabbe: T('Nachtschwarz', 'Night Black'), papagei: T('Kupfer', 'Copper'), kokos: 'Kintsugi', gecko: 'Jade', tiki: T('Damast', 'Damascus'), tukan: T('Gletschereis', 'Glacier Ice'),
+    affe: T('Anlassstahl', 'Tempered Steel'), kroete: 'Obsidian', krake: T('Amethyst', 'Amethyst'), kugelfisch: 'Gold', lava: T('Glutriss', 'Ember Crack'), vulkan: T('Geschmolzen', 'Molten')
   };
-  const formOf = id => { if (Object.hasOwn(FORM, id)) return FORM[id][1]; const r = seeded('muster-' + id), l = []; for (let i = 0, n = 3 + (r() * 3 | 0); i < n; i++) l.push(fleck(.12 + r() * .76, .12 + r() * .76, .09 + r() * .2, .35 + r() * .65, .09 + r() * .2)); return l; };
-  const bilder = new Map();
-  const musterUrl = id => {
-    id = String(id || 'krabbe'); const key = (document.documentElement.dataset.set || '') + ' ' + id; if (bilder.has(key)) return bilder.get(key);
-    const n = 128, c = document.createElement('canvas'), x = (c.width = c.height = n, c.getContext('2d')), im = x.createImageData(n, n), f = formOf(id);
-    for (let i = 0; i < n * n; i++) { const u = (i % n + .5) / n, v = ((i / n | 0) + .5) / n; let w = .07; for (const g of f) w += g(u, v); const q = CK.heatRGB(w); im.data.set([q[0], q[1], q[2], 255], i * 4); }
-    x.putImageData(im, 0, 0); const url = c.toDataURL(); if (bilder.size > 300) bilder.clear(); bilder.set(key, url); return url;
-  };
-  const musterHtml = (id, px) => `<img class="av muster" data-muster="${esc(id || 'krabbe')}" src="${musterUrl(id)}" alt="" draggable="false"${px ? ` width="${px}" height="${px}" style="width:${px}px;height:${px}px"` : ''}>`;
+  const musterUrl = id => { id = String(id || 'krabbe'); return `art/bilder/tasten/${Object.hasOwn(KAPPEN, id) ? id : 'v' + (1 + (seeded('muster-' + id)() * 36 | 0))}.webp`; };
+  const musterHtml = (id, px) => `<img class="av muster" data-muster="${esc(id || 'krabbe')}" src="${musterUrl(id)}" alt="" draggable="false" decoding="async"${px ? ` width="${px}" height="${px}" style="width:${px}px;height:${px}px"` : ''}>`;
   const muster = (id, px = 48) => h(musterHtml(id, px));
 
   const css = t => { const s = document.createElement('style'); s.textContent = t; document.head.append(s); };
@@ -201,7 +189,7 @@ window.CK = (() => {
 
   const CK = {
     get S() { return S; }, T, EN, lang, locale, setLang, $, esc, h, rand, seeded, seedRand, rnd, pick, shuffle, num, day, on, emit,
-    save, autosave, touch, importSave, reset, level, rank, RANKS, HEAT, themes, unlocked, applySet, toast, css, muster, avatar: id => musterHtml(id), AVATARS: Object.keys(FORM).map(id => ({ id, name: FORM[id][0] })), zones, game, games, byId, optsOf, variant, record, better, fmt, parOf, ratio, bestRatio, plays,
+    save, autosave, touch, importSave, reset, level, rank, RANKS, HEAT, themes, unlocked, applySet, toast, css, muster, avatar: id => musterHtml(id), AVATARS: Object.keys(KAPPEN).map(id => ({ id, name: KAPPEN[id] })), zones, game, games, byId, optsOf, variant, record, better, fmt, parOf, ratio, bestRatio, plays,
     tasks, taskText, taskDone, updateTasks, streak, ACH, checkAch, addXp,
     pages: Object.create(null), nav: [], resultExtras: [], homeBlocks: [], settings: []
   };

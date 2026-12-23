@@ -1,33 +1,43 @@
-/* Overheat – Wärmebild. Eine einzige Farbskala für alles: Farbe bedeutet Hitze, Hitze bedeutet Leistung.
+/* Overheat – Flammen. Eine Farbskala je Bereich: Farbe bedeutet Hitze, Hitze bedeutet Leistung.
+   CK.flamme(zone)    die sechs Stützfarben (kalt → heiß) des Bereichs, ohne Angabe die der aktuellen Seite
    CK.heat(v)         Wert 0..1 → 'rgb(…)' der aktuellen Palette (Wärmebildkamera)
    CK.heatRGB(v)      dasselbe als [r,g,b]
    CK.heatText(v)     wie heat, aber immer lesbar auf der Seite (nie dunkler als Kontrast 4,5)
    CK.heatCss(dir)    'linear-gradient(…)' der Skala für Balken
    CK.waerme(canvas, {zelle, kalt, leit})  Wärmefeld: add(x, y, kraft, radius) in CSS-Pixeln, kühlt von selbst ab, schläft ohne Hitze
      .linie(x0, y0, x1, y1, kraft, radius)  lückenlose Spur zwischen zwei Punkten
-   CK.feld            das Feld hinter der ganzen Seite: Zeiger hinterlässt eine schwache Spur, Klick einen Fleck */
+   CK.feld            weiches Licht hinter der ganzen Seite: add(x, y, kraft, radius), Klick macht einen Fleck
+   CK.glut(0..1)      Schein von unten über die ganze Seite, folgt im Spiel der Hitzeleiste */
 {
+  const root = document.documentElement;
   // Stützfarben von kalt nach heiß, wie bei echten Wärmebildkameras. Schlüssel = Theme-Kennung.
   const P = {
-    sunset: ['#14183a', '#4b1d6b', '#b0245c', '#f0592a', '#ffb52e', '#fff6d8'], // Ironbow
-    obsidian: ['#1c1c1f', '#45454a', '#77777c', '#a9a9ac', '#d9d9da', '#ffffff'], // White Hot
-    asche: ['#d9dad8', '#b4b6b4', '#8b8d8c', '#606263', '#36383a', '#0c0d0f'], // Black Hot (helle Seite)
-    gletscher: ['#0d1b3e', '#164a8c', '#1f8bc4', '#6fc7d9', '#f2c14e', '#fff3cf'], // Arctic
-    lagune: ['#101a3c', '#1d4f8f', '#1c9a8a', '#8fc93a', '#f6c026', '#f4482f'], // Rainbow
-    dschungel: ['#08160d', '#0f3d22', '#1f7a3a', '#5cb82f', '#c3e53a', '#fbffd6'], // Nachtsicht
-    magma: ['#1a0a0a', '#54110f', '#a51d12', '#e4481a', '#ffa032', '#fff0c4'], // Rotglut
-    mitternacht: ['#0b1030', '#24308a', '#5a3fc0', '#bd4897', '#ff8d6a', '#ffe9cf'], // Fusion
-    zucker: ['#17131a', '#5b2140', '#a33a52', '#d97757', '#eec07a', '#fbf1da'], // Sepia
-    krakatau: ['#020203', '#2a0508', '#7d0a10', '#ff2b12', '#ffd000', '#ffffff'] // geheim
+    obsidian: ['#161517', '#3c3a3c', '#767274', '#c9c4be', '#e6e1da', '#ffffff'],
+    asche: ['#17130f', '#46382a', '#8a6a45', '#d9a566', '#edc795', '#fff1dc'],
+    gletscher: ['#07141a', '#0b3c4e', '#12809e', '#3cc8ea', '#8be2f5', '#e2f9ff'],
+    lagune: ['#061614', '#0a423b', '#108a7a', '#26d3bb', '#7ce9d9', '#dcfcf7'],
+    dschungel: ['#10150a', '#2f420e', '#668c14', '#aede2a', '#cdee75', '#f3fcd9'],
+    magma: ['#1a0605', '#560d08', '#ad1a0c', '#ff3b1e', '#ff8064', '#ffe0d6'],
+    mitternacht: ['#0f0a1c', '#2e1a63', '#5a31c0', '#8d5cff', '#b396ff', '#ebe2ff'],
+    zucker: ['#1a0a15', '#521640', '#a5287c', '#f04fb6', '#f78fd0', '#ffe0f3'],
+    krakatau: ['#171204', '#4d3a06', '#a37c08', '#ffcf1c', '#ffe06c', '#fff8d9']
   };
-  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), root = document.documentElement;
+  // Standard „Vier Flammen“ (sunset): jeder Bereich hat seine eigene
+  const Z = {
+    type: ['#1a0d08', '#4a1408', '#a52a08', '#ff5a1c', '#ff9a4a', '#ffe3c4'],
+    click: ['#080d1c', '#0b2358', '#1446b8', '#2a7bff', '#74a9ff', '#dbe8ff'],
+    reflex: ['#1a080d', '#500a1c', '#a30c34', '#ff2a50', '#ff7089', '#ffdbe1'],
+    mind: ['#07150d', '#0a3a20', '#0f7a41', '#22d07a', '#73e8a9', '#d8fbe6']
+  };
+  const flamme = z => P[root.dataset.set] || Z[z || root.dataset.zone] || Z.type; // z: type, click, reflex, mind
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
   let set = '', lut = null, text = 0;
   const table = () => {
-    const s = root.dataset.set || 'sunset'; if (s === set && lut) return lut; set = s;
-    const p = (P[s] || P.sunset).map(rgb), l = new Uint8Array(256 * 3);
+    const s = (root.dataset.set || '') + '/' + (root.dataset.zone || ''); if (s === set && lut) return lut; set = s;
+    const p = flamme().map(rgb), l = new Uint8Array(256 * 3);
     for (let i = 0; i < 256; i++) { const x = i / 255 * 5, k = Math.min(4, x | 0), f = x - k; for (let c = 0; c < 3; c++) l[i * 3 + c] = p[k][c] + (p[k + 1][c] - p[k][c]) * f; }
-    lut = l; const bg = lum(s === 'asche' ? [231, 232, 230] : [12, 13, 16]);
+    lut = l; const bg = lum([12, 11, 12]);
     text = 0; for (let i = 0; i < 256; i++) { const a = lum([l[i * 3], l[i * 3 + 1], l[i * 3 + 2]]); if ((Math.max(a, bg) + .05) / (Math.min(a, bg) + .05) >= 4.6) { text = i / 255; break; } }
     return l;
   };
@@ -35,8 +45,8 @@
   CK.heatRGB = v => { const l = table(), i = Math.round(cl(v) * 255) * 3; return [l[i], l[i + 1], l[i + 2]]; };
   CK.heat = v => `rgb(${CK.heatRGB(v).join(' ')})`;
   CK.heatText = v => { table(); return CK.heat(text + cl(v) * (1 - text)); };
-  CK.heatCss = (dir = '90deg') => `linear-gradient(${dir},${(P[root.dataset.set] || P.sunset).join(',')})`;
-  CK.heatPalettes = P;
+  CK.heatCss = (dir = '90deg') => `linear-gradient(${dir},${flamme().join(',')})`;
+  CK.heatPalettes = { ...P, sunset: Z.type }; CK.flamme = flamme;
 
   const calm = () => root.classList.contains('calm') || matchMedia('(prefers-reduced-motion:reduce)').matches;
   CK.waerme = (cv, { zelle = 9, kalt = .965, leit = .16, staerke = 1 } = {}) => {
@@ -74,16 +84,25 @@
     };
   };
 
-  /* ---------- Feld hinter der Seite ---------- */
+  /* ---------- Licht hinter der Seite ----------
+     #feld: weiche Lichtflecken (CK.feld.add), kühlen aus. #glut: Schein des Bereichs von unten, Stärke setzt core/hitze.js über CK.glut(0..1). */
   const cv = document.getElementById('feld');
   if (cv) {
-    const f = CK.feld = CK.waerme(cv, { zelle: innerWidth > 1700 ? 12 : 9, kalt: .972, leit: .2 }), spielt = () => document.body.classList.contains('playing');
-    let lx = 0, ly = 0, lt = 0;
-    addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse' || calm() || spielt()) return; const t = performance.now(), d = Math.hypot(e.clientX - lx, e.clientY - ly); if (d < 6) return;
-      if (t - lt < 120) f.linie(lx, ly, e.clientX, e.clientY, Math.min(.05, .012 + d * .0006), 34); lx = e.clientX; ly = e.clientY; lt = t;
-    }, { passive: true });
-    // Erst im nächsten Bild zeichnen: Klick- und Reaktionsmessungen laufen vorher. Spiele auf der Bühne färben selbst.
-    addEventListener('pointerdown', e => { if (!spielt()) { const { clientX: x, clientY: y } = e; requestAnimationFrame(() => f.add(x, y, .62, 40)); } }, { passive: true });
+    const T = 8, x = cv.getContext('2d'); let l = [], raf = 0, alt = 0, neu = true; const spielt = () => document.body.classList.contains('playing');
+    addEventListener('resize', () => { neu = true; });
+    const male = t => {
+      raf = 0; const dt = Math.min(60, alt ? t - alt : 16); alt = t; if (neu) { neu = false; cv.width = Math.ceil(innerWidth / T); cv.height = Math.ceil(innerHeight / T); }
+      x.clearRect(0, 0, cv.width, cv.height); l = l.filter(p => (p.a += dt) < p.d);
+      if (document.hidden) l = []; for (const p of l) { const k = (1 - p.a / p.d) ** 2; CK.stoff.schein(x, p.x / T, p.y / T, p.r / T * (1 + .25 * p.a / p.d), p.k * k); }
+      if (l.length) raf = requestAnimationFrame(male); else alt = 0;
+    };
+    const add = (X, Y, kraft = .5, radius = 40) => { if (!isFinite(X + Y) || !CK.stoff) return; if (l.length > 40) l.shift(); l.push({ x: X, y: Y, k: Math.min(.8, kraft * .8), r: 60 + radius * 4, a: 0, d: calm() ? 260 : 700 }); if (!raf) raf = requestAnimationFrame(male); };
+    CK.feld = { add, linie(x0, y0, x1, y1, k, r) { add(x1, y1, k, r); }, clear() { l = []; }, size() { neu = true; }, get aktiv() { return !!raf; } };
+    // Erst im nächsten Bild zeichnen: Klick- und Reaktionsmessungen laufen vorher. Spiele auf der Bühne leuchten selbst.
+    addEventListener('pointerdown', e => { if (!spielt()) add(e.clientX, e.clientY, .3, 18); }, { passive: true });
+    const g = document.createElement('div'); g.id = 'glut'; g.setAttribute('aria-hidden', 'true'); cv.before(g); // davor, damit das Korn des Felds auch diesen Verlauf bricht
+    { const n = document.createElement('canvas'), q = n.getContext('2d'); n.width = n.height = 128; const im = q.createImageData(128, 128); for (let i = 0; i < 16384; i++) im.data.set(Math.random() < .5 ? [255, 255, 255, Math.random() * 5 | 0] : [0, 0, 0, Math.random() * 16 | 0], i * 4); q.putImageData(im, 0, 0); cv.style.setProperty('--korn', `url(${n.toDataURL()})`); }
+    let war = -1;
+    CK.glut = v => { v = Math.round(cl(v) * 50) / 50; if (v !== war) { war = v; g.style.opacity = .22 + v * .78; } }; CK.glut(0);
   }
 }

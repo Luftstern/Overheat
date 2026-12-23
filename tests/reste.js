@@ -1,7 +1,7 @@
 // Aufruf: node tests/reste.js – sucht im Quelltext nach Wörtern der alten Inselwelt und nach festen Farben. Kennungen, Kommentare und Tippwörter sind ausgenommen.
 const fs = require('fs'), path = require('path'), R = path.resolve(__dirname, '..'); let bad = 0;
-const alt = /insel|vulkan|volcan|lava|krabbe|krabbig|\bcrab|tiki|dschungel|jungle|tempel\b|temple|küste|shore|krater|crater|palme|\bpalm tree|island|eruption|ausbruch|truhe|(?<![-\w])chest\b|kiesel|pebble|glutschreib|fackel|Dela Gothic|Outfit|JetBrains/i;
-const dateien = d => fs.readdirSync(path.join(R, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? (['vendor', 'tests', 'board', 'board2', 'board3', 'design', '.git'].includes(e.name) ? [] : dateien(path.join(d, e.name))) : /\.(js|css|html)$/.test(e.name) && !/words\.js|code-snippets/.test(e.name) ? [path.join(d, e.name)] : []);
+const alt = /insel|vulkan|volcan|lava|krabbe|krabbig|\bcrab|tiki|dschungel|jungle|(?<!s)tempel\b|temple|küste|shore|krater|crater|palme|\bpalm tree|island|eruption|ausbruch|truhe|(?<![-\w])chest\b|kiesel|pebble|glutschreib|fackel|Dela Gothic|Outfit|JetBrains/i;
+const dateien = d => fs.readdirSync(path.join(R, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? (['vendor', 'tests', 'board', 'board2', 'board3', 'board4', 'node_modules', 'design', '.git'].includes(e.name) ? [] : dateien(path.join(d, e.name))) : /\.(js|css|html)$/.test(e.name) && !/words\.js|code-snippets/.test(e.name) ? [path.join(d, e.name)] : []);
 for (const f of dateien('')) {
   const t = fs.readFileSync(path.join(R, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, '')).replace(/(^|\s)\/\/ .*$/gm, '');
   // nur sichtbare Texte: Zeichenketten mit Leerzeichen oder großem Anfang, dazu HTML

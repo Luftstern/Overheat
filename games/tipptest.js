@@ -1,19 +1,29 @@
-/* Tipptest, zugleich Startseite: zehn Modi (Zeit, Wörter, Text, Code, Fehlerfrei, Hitzefront, Blind, Fehlertraining, Zeichen, eigener Text),
+/* Tipptest: zehn Modi (Zeit, Wörter, Text, Code, Fehlerfrei, Hitzefront, Blind, Fehlertraining, Zeichen, eigener Text),
    eigene Bedienleiste, ausführliches Ergebnis und Langzeit-Statistik (CK.typing, Daten in CK.S.data.typing).
    Alle Modi werten in WPM: richtige Zeichen / 5 / Minuten. Alte Rekord-Schlüssel (zeit-30-de, satz-de, code-lua …) gelten weiter. */
 {
   const { T, h, num, esc, pick, rnd, $ } = CK, obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  /* Kleine Tastenkappe .kk für alle Tippspiele: --g = Glut 0…1, --d = Höhe, .on gedrückt. Geglüht wird nur über die Deckkraft einer fertigen Ebene, das kostet beim Tippen fast nichts. */
+  CK.css(`
+  .kk{--d:6px;position:relative;display:grid;place-items:center;min-width:0;border-radius:7px;color:var(--ink);font:600 15px/1 var(--ui);font-style:normal;white-space:nowrap;background:linear-gradient(170deg,#373438,#262428 55%,#1f1d20);box-shadow:inset 0 1px 0 #ffffff2b,0 var(--d) 0 #121113,0 calc(var(--d) + 3px) 8px #0009;transition:transform .07s}
+  .kk::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(170deg,color-mix(in srgb,var(--h3),var(--h4) 40%),var(--h3));box-shadow:inset 0 1px 0 #ffffff70,0 var(--d) 0 var(--h4),0 var(--d) 24px 3px color-mix(in srgb,var(--h3),transparent 45%);opacity:var(--g,0);transition:opacity .5s ease-out;pointer-events:none}
+  .kk>b{position:relative;font:inherit;transition:color .12s}
+  .kk.on{transform:translateY(calc(var(--d) - 1px));box-shadow:inset 0 1px 0 #ffffff2b,0 1px 0 #121113}
+  .kk.on::before{transition-duration:0s;box-shadow:inset 0 1px 0 #ffffff70,0 1px 0 var(--h4),0 0 22px 3px color-mix(in srgb,var(--h3),transparent 45%)}
+  .kk.heiss>b{color:#140806;transition-duration:0s}
+  .kk.kalt{color:var(--err);box-shadow:inset 0 0 0 2px var(--err),0 1px 0 #121113}`);
   CK.css(`
   main:has(>.p-tipp){padding-bottom:calc(6px + var(--tabbar,0px))}
   .p-tipp{display:flex;flex-direction:column;position:relative}
   .p-tipp>.ghead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0}
-  .p-tipp>.foot{display:none}.p-tipp>.opts{display:block;margin:clamp(14px,5vh,52px) 0 0;padding:0;background:none;transition:opacity .2s}
+  .p-tipp>.foot{display:none}.p-tipp>.opts{display:block;margin:clamp(6px,1.6vh,22px) 0 0;padding:0;background:none;box-shadow:none;transition:opacity .2s}
   .p-tipp>.stage{flex:1;display:flex;flex-direction:column;min-height:0;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
   .p-tipp>.stage>.root{animation:none;padding-top:0}.p-tipp .hitze{display:none}
   .g-tipptest{padding:0;flex:1;display:flex;flex-direction:column;position:relative}
   .g-tipptest .body{flex:1;display:flex;flex-direction:column;position:relative}
   .tt-view{margin-top:clamp(14px,3vh,24px);position:relative;z-index:2;cursor:text;transition:opacity .12s;font-family:var(--mono);font-stretch:87%;font-variant-ligatures:none}
-  .tt-words{height:calc(3 * 1.72em);overflow:hidden;font-size:clamp(21px,2.27vw,36px);line-height:1.72;color:var(--tt-kalt);max-width:35.5em}
+  .tt-words{height:calc(3 * 1.72em);overflow:hidden;font-size:var(--tt-gr);line-height:1.72;color:var(--tt-kalt);max-width:35.5em}
+  .g-tipptest{--tt-gr:clamp(22px,2.6vw,42px)}
   .g-tipptest,.tt-pan{--tt-kalt:color-mix(in srgb,var(--mute) 88%,var(--bg))}
   .tt-in{position:relative}.tt-in.weich{transition:transform .14s ease-out}
   .tt-words .w{display:inline-block;margin-right:1ch;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;border-bottom:2px solid transparent;line-height:1.35}
@@ -26,19 +36,26 @@
   .tt-front{width:4px;background:var(--acc)}.tt-front.weich{transition:transform .1s linear}
   .idle .tt-car{animation:ttblink 1.1s infinite}@keyframes ttblink{50%{opacity:.15}}.blind .tt-car{display:none}
   .off .tt-view{opacity:.3}
-  .tt-lost{position:absolute;inset:0 0 auto;height:calc(3 * 1.72 * clamp(21px,2.27vw,36px) + 24px);z-index:4;display:none;align-items:center;font-weight:600;font-size:17px;pointer-events:none}.off .tt-lost{display:flex}
+  .tt-lost{position:absolute;inset:0 0 auto;height:calc(3 * 1.72 * var(--tt-gr) + 24px);z-index:4;display:none;align-items:center;font-weight:600;font-size:17px;pointer-events:none}.off .tt-lost{display:flex}
   .tt-hint{margin-top:14px;color:var(--mute);font-size:15px;min-height:24px;max-width:70ch}.tt-hint kbd{margin-inline:1px;text-transform:none}
-  .tt-unten{margin-top:auto;padding:28px 0 26px;display:flex;align-items:flex-end;justify-content:space-between;gap:26px 56px}
-  .tt-live{display:flex;align-items:flex-end;gap:clamp(24px,4.6vw,64px);color:var(--mute);font-size:15px;line-height:1.35}
-  .tt-live b{display:block;font:700 clamp(28px,3.2vw,44px)/.95 var(--display);font-stretch:115%;letter-spacing:-.03em;color:color-mix(in srgb,var(--ink) 90%,var(--mute));font-variant-numeric:tabular-nums;white-space:nowrap}
-  .tt-live span:first-child b{font-size:clamp(64px,6.75vw,108px);line-height:.88;letter-spacing:-.045em;color:var(--ink);min-width:1.25em}
+  .tt-unten{margin-top:auto;padding:22px 0 24px;display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,900px);align-items:end;gap:18px clamp(24px,4vw,64px)}
+  .tt-live{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px clamp(22px,2.6vw,40px);color:var(--mute);font-size:15px;line-height:1.35}
+  .tt-live b{display:block;font:800 clamp(30px,3.2vw,46px)/.95 var(--display);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tt-live span:first-child{flex:1 0 100%}.tt-live span:nth-child(2){order:3}
+  .tt-live span:first-child b{font-weight:900;font-size:clamp(92px,12.5vw,190px);line-height:.84;letter-spacing:-.015em;margin-bottom:.06em}
   .tt-live span:empty{display:none}.idle .tt-live span:first-child b{color:var(--tt-kalt)}
-  .tt-skala{flex:0 1 520px;min-width:0;color:var(--mute);font-size:13px;line-height:1.35}
-  .tt-skala .bk{position:relative;height:12px}.tt-skala .bk i{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--bg);left:var(--x)}
-  .tt-skala .bk b{position:absolute;left:0;width:3px;margin-left:-1.5px;top:-7px;bottom:-7px;background:var(--ink);transition:left .2s ease-out}
-  .tt-skala p{position:relative;display:flex;justify-content:space-between;margin-top:10px;white-space:nowrap}.tt-skala p .mi{position:absolute;left:var(--x);transform:translateX(-50%)}
+  .tt-rechts{min-width:0;display:grid;gap:18px}
+  .tt-kb{--kh:clamp(34px,5.9vh,58px);position:relative;display:grid;gap:10px;padding:14px 14px 20px;border-radius:14px;background:linear-gradient(#1a181b,#100f11);box-shadow:inset 0 1px 0 #ffffff1f,0 8px 0 #0a090a,0 22px 44px #000c;transform:perspective(1500px) rotateX(16deg);transform-origin:50% 100%;user-select:none}
+  .tt-kb::before{content:'';position:absolute;inset:-70px -10px -30px;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--h3),transparent 45%),transparent);opacity:var(--warm,0);transition:opacity .5s;pointer-events:none}
+  .tt-kb div{display:flex;gap:7px}.tt-kb .kk{flex:var(--w,1) 1 0;height:var(--kh);font-size:clamp(14px,1.3vw,18px)}.tt-kb .kk.mod{color:var(--mute);font-size:13px;justify-content:start;padding-left:10px}
+  .tt-kb .kk:not(.on)::before{transition-duration:.35s}.tt-kb.sparsam{transform:none}.tt-kb.sparsam,.tt-kb.sparsam *,.tt-kb.sparsam::before,.tt-kb.sparsam .kk::before{transition:none}.tt-kb.sparsam .kk::before{box-shadow:0 var(--d) 0 var(--h4)}
+  .tt-skala{min-width:0;color:var(--mute);font-size:13px;line-height:1.35}
+  .tt-skala .bk{position:relative;height:10px;border-radius:5px;box-shadow:0 0 0 3px #0a090a,0 1px 0 3px #ffffff1c}.tt-skala .bk i{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--bg);left:var(--x)}
+  .tt-skala .bk b{position:absolute;left:0;width:12px;margin-left:-6px;top:-7px;bottom:-7px;border-radius:3px;background:linear-gradient(#fbf6ef,#cfc7bd);box-shadow:0 3px 6px #000c;transition:left .2s ease-out}
+  .tt-skala p{position:relative;display:flex;justify-content:space-between;margin-top:9px;white-space:nowrap}.tt-skala p .mi{position:absolute;left:var(--x);transform:translateX(-50%)}
   .tt-code{--hoch:11;display:grid;grid-template-columns:auto minmax(0,1fr);font-size:clamp(15px,1.4vw,20px);line-height:1.7;height:calc(min(var(--hoch),max(4,var(--zeilen))) * 1.7em);overflow:hidden;width:100%}
   @media(max-height:900px){.tt-code{--hoch:8}}
+  @media(max-height:830px) and (min-width:901px){.tt-code{--hoch:6}.g-tipptest.code .tt-kb{--kh:36px;gap:9px}.g-tipptest.code .tt-unten{padding:12px 0 14px}.g-tipptest.code .tt-live span:first-child b{font-size:120px}}
   .tt-code .nrs,.tt-code .src{overflow:hidden;position:relative}.tt-code .nrs{padding:0 18px 0 0;color:var(--mute);text-align:right;user-select:none}
   .tt-code .nrs i{display:block;font-style:normal}.tt-code .nrs i.cur{color:var(--ink)}
   .tt-code .cl{display:block;white-space:pre;width:max-content;min-width:100%;height:1.7em}
@@ -50,18 +67,24 @@
   body.tt-fokus.playing header,body.tt-fokus.playing .p-tipp>.opts,body.tt-fokus.playing .st-zuletzt{opacity:0}
   body.tt-fokus.playing .p-tipp>.opts:hover,body.tt-fokus.playing header:hover,body.tt-fokus.playing .p-tipp>.opts:focus-within{opacity:1}
 
-  .ttbar{display:grid;gap:2px}.ttbar .rest,.ttbar .gr{display:flex;flex-wrap:wrap;align-items:center}.ttbar .rest{gap:0 11px}.ttbar .gr{gap:0 22px}
-  .ttbar .rest>.gr+.gr::before{content:'';width:1px;height:16px;background:var(--line);margin-right:-11px}
-  .ttbar button{border:0;background:none;box-shadow:none;border-radius:0;padding:0;min-height:32px;font:500 15px/1.3 var(--ui);color:var(--mute);cursor:pointer;transition:color .1s;display:inline-flex;align-items:center;gap:7px}
-  .ttbar button:hover{color:var(--ink)}.ttbar button[aria-pressed=true]{color:var(--acc);font-weight:600}.ttbar .tt-wahl{color:var(--ink)}.ttbar .tt-wahl::after,.ttbar .optbtn::after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
-  .ttbar .anz{margin-left:auto}.ttbar .rest>.gr.anz::before{content:none}
+  .ttbar{display:grid;gap:7px}.ttbar .rest,.ttbar .gr{display:flex;flex-wrap:wrap;align-items:center}.ttbar .rest{gap:7px 10px}
+  .ttbar .gr{gap:2px;padding:3px 4px 6px;border-radius:10px;background:#0a090a99;box-shadow:inset 0 1px 3px #000,inset 0 0 0 1px #ffffff0a}
+  .ttbar button{border:0;background:none;box-shadow:none;border-radius:7px;padding:0 11px;min-height:32px;font:500 15px/1.2 var(--ui);color:var(--mute);cursor:pointer;transition:color .1s;display:inline-flex;align-items:center;gap:7px}
+  .ttbar button:hover{color:var(--ink)}.ttbar button[aria-pressed=true]{color:var(--weiss);font-weight:600;background:linear-gradient(170deg,#3d393e,#2a272b);box-shadow:inset 0 1px 0 #ffffff2e,0 3px 0 #0b0a0b}
+  .ttbar .modi button[aria-pressed=true]{color:#140806;background:linear-gradient(170deg,color-mix(in srgb,var(--h3),var(--h4) 35%),var(--h3));box-shadow:inset 0 1px 0 #ffffff66,0 3px 0 var(--h2),0 2px 16px color-mix(in srgb,var(--h3),transparent 65%)}
+  .ttbar .tt-wahl{color:var(--ink)}.ttbar .tt-wahl::after,.ttbar .optbtn::after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+  .ttbar .anz{margin-left:auto}
   @media(pointer:coarse){.ttbar button{min-height:44px}}
   @media(min-width:901px){.ttbar .optbtn{display:none}}
-  @media(max-width:900px){.ttbar .falt{display:none}.ttbar.auf .falt{display:flex}.ttbar.auf .rest:last-child{display:grid;gap:0}.ttbar .rest>.gr+.gr::before{content:none}.ttbar button{min-height:44px}.ttbar .kopf{display:flex;flex-wrap:wrap;gap:0 24px}.ttbar .kopf button{color:var(--ink);font-weight:600}.ttbar .anz{margin-left:0}.ttbar.auf .rest .gr{border-top:1px solid var(--line)}}
+  @media(max-width:900px){.ttbar .falt{display:none}.ttbar.auf .falt{display:flex}.ttbar.auf .rest:last-child{display:flex}.ttbar button{min-height:44px}.ttbar .kopf{display:flex;flex-wrap:wrap;gap:0 8px}.ttbar .kopf button{color:var(--ink);font-weight:600;padding-inline:0 14px}.ttbar .anz{margin-left:0}}
+  @media(max-width:900px){.tt-unten{grid-template-columns:minmax(0,1fr)}.tt-live{flex-wrap:nowrap}.tt-live span:first-child{flex:none}.tt-live span:first-child b{font-size:clamp(72px,20vw,130px)}}
   @media(max-width:760px){
     .p-tipp>.opts{margin-top:6px}.tt-view{margin-top:8px}.tt-hint{margin-top:10px;min-height:0}
-    .tt-unten{margin-top:0;padding:20px 0 26px;flex-direction:column;align-items:stretch}.tt-skala{flex:none;order:2}.tt-live{gap:26px}.g-tipptest .body{justify-content:flex-start}
+    .tt-unten{margin-top:0;padding:24px 0 26px}.tt-live{gap:22px}.g-tipptest .body{justify-content:flex-start}
+    .tt-rechts{gap:30px}.tt-skala{order:-1}.tt-kb{--kh:36px;gap:9px;padding:10px 8px 15px}.tt-kb div{gap:4px}.tt-kb .kk{--d:5px;border-radius:5px;font-size:14px}.tt-kb .mod>b{display:none}
     .tt-code{--hoch:8}.tt-code .nrs{padding-right:10px}}
+
+  @media(max-height:480px){.tt-kb{display:none}.tt-unten{grid-template-columns:auto minmax(0,1fr);align-items:end;padding:8px 0 10px}.tt-live{flex-wrap:nowrap}.tt-live span:first-child{flex:none}.tt-live span:first-child b{font-size:56px!important}.tt-live b{font-size:28px}.tt-hint{margin-top:4px}.p-tipp>.opts{margin-top:4px}}
 
   .ttp h2{margin-bottom:12px}.ttp .txt{width:100%}.ttp ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 20px;max-height:min(46vh,400px);overflow:auto}
   .ttp li button{width:100%;min-height:48px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:5px 0;text-align:left;font:500 15px/1.3 var(--ui);color:var(--ink);cursor:pointer}.ttp li button small{display:block;font-size:13px;color:var(--mute)}
@@ -70,14 +93,14 @@
   .tt-erg{display:grid;gap:30px;min-width:0}.tt-erg h3,.tt-pan h3{margin-bottom:8px}.tt-zwei{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:26px 48px}
   .tt-fl{list-style:none;margin:0;padding:0;font-size:15px}.tt-fl li{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;justify-content:space-between;border-top:1px solid var(--line);padding:7px 0}
   .tt-fl code{font:500 15px/1.35 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}.tt-fl code u{color:var(--err);text-decoration-thickness:2px;text-underline-offset:3px}.tt-fl span{color:var(--mute)}
-  .tt-heat{display:grid;gap:3px;max-width:600px;container-type:inline-size}.tt-heat>div{display:flex;gap:3px}.tt-heat i{font:500 clamp(13px,3cqw,16px)/1 var(--mono);flex:0 1 calc((100% - 36px)/13);aspect-ratio:1;display:grid;place-items:center;border-radius:2px;background:var(--hz);color:var(--hi)}
-  .tt-heat i.leer{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--mute)}
+  .tt-heat{display:grid;gap:8px;max-width:600px;container-type:inline-size}.tt-heat>div{display:flex;gap:4px}.tt-heat i{font:500 clamp(13px,3cqw,16px)/1 var(--mono);flex:0 1 calc((100% - 48px)/13);aspect-ratio:1;display:grid;place-items:center;border-radius:6px;background:var(--hz);color:var(--hi);box-shadow:inset 0 1px 0 #ffffff4d,0 4px 0 color-mix(in srgb,var(--hz),#000 45%)}
+  .tt-heat i.leer{background:linear-gradient(170deg,#2c292d,#1d1b1e);box-shadow:inset 0 1px 0 #ffffff1c,0 4px 0 #111012;color:var(--mute)}
   .tt-heat .sp{flex:0 0 45%;aspect-ratio:auto;min-height:26px;margin-left:24%;font-family:var(--ui);font-size:13px}
   .tt-leg{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:14px;color:var(--mute);margin-top:9px}.tt-leg i{width:110px;height:8px}
   .tgraph svg{width:100%;height:210px;display:block;overflow:visible}.tgraph text{font:13px var(--ui);fill:var(--mute)}.tgraph h3{margin:0}
   .tgraph p{display:flex;gap:4px 20px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:10px}.tgraph p i{display:inline-block;width:18px;height:3px;margin-right:7px;vertical-align:middle}
   .tt-pan{display:grid;gap:26px;min-width:0}.tt-pan>.tabs{margin-bottom:-10px}.tt-pan .btn{justify-self:start}
-  .calm .tt-car,.calm .tt-pace,.calm .tt-in,.calm .tt-front,.calm .tt-skala b{transition:none}`);
+  .calm .tt-kb .kk,.calm .tt-kb .kk::before,.calm .tt-car,.calm .tt-pace,.calm .tt-in,.calm .tt-front,.calm .tt-skala b{transition:none}`);
 
   /* ---------- Langzeit-Statistik ---------- */
   const store = () => {
@@ -114,6 +137,20 @@
   const LAY = CK.lang === 'de' ? ['^1234567890ß´', 'qwertzuiopü+', 'asdfghjklöä#', '<yxcvbnm,.-'] : ['`1234567890-=', 'qwertyuiop[]\\', 'asdfghjkl;\'', 'zxcvbnm,./'];
   const SHIFT = CK.lang === 'de' ? { '°': '^', '!': 1, '"': 2, '§': 3, $: 4, '%': 5, '&': 6, '/': 7, '(': 8, ')': 9, '=': 0, '?': 'ß', '`': '´', '{': 7, '[': 8, ']': 9, '}': 0, '\\': 'ß', '*': '+', '~': '+', '@': 'q', '€': 'e', "'": '#', '>': '<', '|': '<', ';': ',', ':': '.', _: '-' }
     : { '~': '`', '!': 1, '@': 2, '#': 3, $: 4, '%': 5, '^': 6, '&': 7, '*': 8, '(': 9, ')': 0, _: '-', '+': '=', '{': '[', '}': ']', '|': '\\', ':': ';', '"': "'", '<': ',', '>': '.', '?': '/' };
+  // Tastatur unter dem Text: zeigt jeden Anschlag, glüht nach Tempo. Liest beim Tippen nie das Layout.
+  const DE = CK.lang === 'de', MOD = DE ? [[['', 0], ['⌫', 1.9]], [['Tab', 1.45], ['', 1.45]], [['Fest', 1.7], ['Enter', 1.2]], [['Shift', 1.2], ['Shift', 2.7]]] : [[['', 0], ['⌫', 1.9]], [['Tab', 1.45], ['', 0]], [['Caps', 1.7], ['Enter', 2.2]], [['Shift', 2.2], ['Shift', 2.7]]];
+  const tastatur = voll => {
+    const mod = ([l, w]) => w ? `<i class="kk mod" style="--w:${w}"${l ? ` data-m="${l}"` : ''}><b>${l}</b></i>` : '';
+    const el = h(`<div class="tt-kb" aria-hidden="true">${LAY.map((z, i) => !i && !voll ? '' : `<div>${mod(MOD[i][0])}${[...z].map(c => `<i class="kk" data-k="${esc(c)}"><b>${esc(c === 'ß' ? c : c.toUpperCase())}</b></i>`).join('')}${mod(MOD[i][1])}</div>`).join('')}<div>${mod([DE ? 'Strg' : 'Ctrl', 1.3])}${mod(['Alt', 1.3])}<i class="kk" data-k=" " style="--w:7"></i>${mod(['Alt', 1.3])}${mod([DE ? 'Strg' : 'Ctrl', 1.3])}</div></div>`);
+    const m = new Map(); el.querySelectorAll('[data-k]').forEach(k => m.set(k.dataset.k, k)); el.querySelectorAll('[data-m]').forEach(k => m.set(k.dataset.m, k));
+    const uhr = new Map(), hoch = k => { k.classList.remove('on', 'heiss', 'kalt'); k.style.setProperty('--g', 0); uhr.delete(k); };
+    const an = (k, g) => { if (!k) return; clearTimeout(uhr.get(k)); k.classList.toggle('kalt', g < 0); k.classList.add('on'); if (g > 0) k.classList.add('heiss'); k.style.setProperty('--g', Math.max(0, g)); uhr.set(k, setTimeout(hoch, 110, k)); };
+    let warm = -1;
+    return {
+      el, warm(v) { v = Math.round(v * 10) / 10; if (v !== warm) el.style.setProperty('--warm', warm = v); },
+      an(c, g) { const b = c === '\n' ? 'Enter' : c === '\b' ? '⌫' : String(SHIFT[c] ?? low(c)); an(m.get(b), g); if (SHIFT[c] !== undefined || c !== low(c)) an(m.get('Shift'), g > 0 ? g * .6 : 0); }
+    };
+  };
   const heat = (keys, by = 'err') => { // keys: Einträge [zeichen, [richtig, falsch, msSumme, msAnzahl]]
     const m = {}; for (const [c, k] of keys) { const b = String(SHIFT[c] ?? c), e = m[b] = m[b] || [0, 0, 0, 0]; k.forEach((v, i) => e[i] += v); }
     const all = Object.values(m), mean = all.reduce((s, k) => s + k[2], 0) / Math.max(1, all.reduce((s, k) => s + k[3], 0));
@@ -277,7 +314,7 @@
     if (has(o, 'zeit')) rest.append(vals('zeit')); if (has(o, 'anzahl')) rest.append(vals('anzahl')); if (has(o, 'stufe')) rest.append(vals('stufe')); if (has(o, 'sprache')) rest.append(vals('sprache'));
     if (has(o, 'form')) rest.append(group(T('Übung', 'Exercise'), btn('formvoll', T('Ganzer Code', 'Full code'), o.form === 'voll', () => setOpts({ form: 'voll' })), btn('formueb', CK.codeDrill(o.code).name, o.form === 'uebung', () => setOpts({ form: 'uebung' })), ...(LINES[o.code] ? [btn('formz', T('Einzelne Zeilen', 'Single lines'), o.form === 'zeilen', () => setOpts({ form: 'zeilen', stufe: 'schwer' }))] : [])));
     if (has(o, 'zeichen')) rest.append(group(T('Zusätze', 'Extras'), btn('satz', T('Satzzeichen', 'Punctuation'), o.zeichen === 'an', () => setOpts({ zeichen: o.zeichen === 'an' ? 'aus' : 'an' })), btn('zahl', T('Zahlen', 'Numbers'), o.zahlen === 'an', () => setOpts({ zahlen: o.zahlen === 'an' ? 'aus' : 'an' }))));
-    const anz = group(T('Anzeige', 'Display'), ...[['live', T('Live-Werte', 'Live stats'), T('Tempo und Genauigkeit beim Tippen zeigen', 'Show speed and accuracy while typing')], ['pace', T('Geist', 'Ghost'), T('Zweiter Cursor im Tempo deines Rekords', 'Second cursor at the speed of your record')], ['fokus', T('Fokus', 'Focus'), T('Beim Tippen alles andere ausblenden', 'Hide everything else while typing')]].map(([k, l, tip]) => { const b = btn('v' + k, l, cfg(k), () => { store().cfg[k] = !cfg(k); setOpts({}); }); b.title = tip; return b; }));
+    const anz = group(T('Anzeige', 'Display'), ...[['live', T('Live-Werte', 'Live stats'), T('Tempo und Genauigkeit beim Tippen zeigen', 'Show speed and accuracy while typing')], ['tasten', T('Tastatur', 'Keyboard'), T('Tastatur unter dem Text, die mitdrückt', 'Keyboard below the text that presses along')], ['pace', T('Geist', 'Ghost'), T('Zweiter Cursor im Tempo deines Rekords', 'Second cursor at the speed of your record')], ['fokus', T('Fokus', 'Focus'), T('Beim Tippen alles andere ausblenden', 'Hide everything else while typing')]].map(([k, l, tip]) => { const b = btn('v' + k, l, cfg(k), () => { store().cfg[k] = !cfg(k); setOpts({}); }); b.title = tip; return b; }));
     anz.classList.add('anz'); (matchMedia('(max-width:900px)').matches ? rest : $('.rest', el)).append(anz);
     box.classList.add('auf'); box.replaceChildren(el); if (foc) { const b = [...box.querySelectorAll('[data-o]')].find(x => x.dataset.o === foc); if (b) b.focus({ preventScroll: true }); }
   };
@@ -401,7 +438,9 @@
       const hintOf = MODES.find(x => x[0] === m)[2] + '', drill = m === 'code' && o.form === 'uebung' ? CK.codeDrill(o.code) : null;
       const hint = drill ? drill.how : m === 'training' ? (o.eigen ? hintOf : T('Noch kenne ich deine schwachen Tasten nicht genau. Zum Start:', 'I do not know your weak keys well yet. To begin with:')) + ' ' + o.ziel.map(c => `<kbd>${esc(c)}</kbd>`).join(' ') : lines(o) && m === 'code' ? T('Einzelne Zeilen, Leertaste statt Enter.', 'Single lines, space instead of Enter.') : hintOf;
       const finger = matchMedia('(pointer:coarse)').matches ? T('Tipp auf den Text, dann kommt die Tastatur. ', 'Tap the text to open the keyboard. ') : '';
-      ctx.el.classList.add('idle', m); const body = h(`<div class="body"><div class="tt-hint">${finger}${hint}</div><div class="tt-lost">${finger ? T('Tipp auf den Text, um weiterzuschreiben', 'Tap the text to keep typing') : T('Drück eine Taste, um weiterzuschreiben', 'Press a key to keep typing')}</div><div class="tt-unten"><div class="tt-live"><span></span><span></span><span></span></div></div></div>`);
+      ctx.el.classList.add('idle', m); const body = h(`<div class="body"><div class="tt-hint">${finger}${hint}</div><div class="tt-lost">${finger ? T('Tipp auf den Text, um weiterzuschreiben', 'Tap the text to keep typing') : T('Drück eine Taste, um weiterzuschreiben', 'Press a key to keep typing')}</div><div class="tt-unten"><div class="tt-live"><span></span><span></span><span></span></div><div class="tt-rechts"></div></div></div>`);
+      // Im Modus Blind würde die Tastatur verraten, was du tippst.
+      const kb = cfg('tasten') && !R.blind ? tastatur(['code', 'zeichen', 'eigen', 'zitat'].includes(m) || o.zahlen === 'an') : null;
       body.prepend(view.el); ctx.el.append(body); const [A, B, C] = $('.tt-live', body).children, hintEl = $('.tt-hint', body), avg = rec && rec.n ? rec.sum / rec.n : 0;
 
       // Seite: füllt genau das Fenster. Höhe über und unter dem Abschnitt messen, der Rahmen gehört dem Fundament.
@@ -410,11 +449,11 @@
 
       // Skala: links Stillstand, rechts Rekord (ohne Rekord der Richtwert), dazwischen der eigene Schnitt
       const x = v => Math.max(0, Math.min(1, v / ref)), sk = h(`<div class="tt-skala"><div class="bk" style="background:${CK.heatCss()}">${avg ? `<i style="--x:${x(avg) * 100}%"></i>` : ''}<b hidden></b></div><p><span>${T('langsam', 'slow')}</span>${avg ? `<span class="mi" style="--x:${Math.max(30, Math.min(64, x(avg) * 100))}%">${T('dein Schnitt', 'your average')} ${num(avg)}</span>` : ''}<span>${rec ? T('Rekord', 'Record') : T('Richtwert', 'Target')} ${num(ref)}</span></p></div>`), zeiger = $('b', sk), bk = $('.bk', sk); 
-      $('.tt-unten', body).append(sk);
+      $('.tt-rechts', body).append(...(kb ? [kb.el] : []), sk);
       const zeig = v => { zeiger.hidden = false; zeiger.style.left = x(v) * 100 + '%'; };
       // Jeder richtige Anschlag heizt über der Skala, dort, wo dein Tempo gerade steht
       let feld = null; const glut = () => {
-        if (!CK.fx || !CK.fx.heiss) return; if (!feld || R.right % 12 === 0) { const b = bk.getBoundingClientRect(); feld = b.top < innerHeight && b.width ? b : null; } if (!feld) return;
+        if (kb || !CK.fx || !CK.fx.heiss) return; if (!feld || R.right % 12 === 0) { const b = bk.getBoundingClientRect(); feld = b.top < innerHeight && b.width ? b : null; } if (!feld) return;
         const q = R.v, rad = Math.min(95, feld.width * .17); CK.fx.heiss(feld.left + feld.width * (.12 + .8 * q) + (Math.random() - .5) * rad * 1.8, feld.top - rad * (.3 + Math.random() * 1.1), (.08 + .12 * q) * Math.min(3, Math.max(.7, ms / 80)), rad * (.45 + q * .35));
       };
       document.body.classList.toggle('tt-fokus', cfg('fokus')); ctx.clean(() => document.body.classList.remove('tt-fokus')); bar();
@@ -442,7 +481,7 @@
         if (!t0) show(A, num(zuletzt), zuletzt ? T('WPM, letzte Runde', 'WPM, last round') : 'WPM'); else if (on || chase) show(A, num(w), 'WPM'); else A.replaceChildren();
         if (t0 && on) show(B, acc, T('genau', 'accurate')); else B.replaceChildren();
         if (chase) show(C, num(need(s)), T('WPM Mindesttempo', 'WPM minimum speed')); else if (timed) show(C, Math.max(0, Math.ceil(limit - s)), T('Sekunden', 'seconds')); else show(C, view.label().replace(/^\D+/, ''), view.code ? T('Zeile', 'line') : T('Wörter', 'words'));
-        if (los && (on || chase)) zeig(w);
+        if (los && (on || chase)) zeig(w); if (kb && los) kb.warm(.25 + .75 * x(w));
       };
       const end = () => {
         if (R.over) return; R.over = true; const s0 = t0 ? secs() : 0, out = timed && m === 'tod' && slips.length > 0, s = timed && !out ? limit : Math.max(.001, s0), ok = view.correct(), all = R.right + R.wrong, acc = R.right / Math.max(1, all) * 100;
@@ -460,15 +499,16 @@
       const begin = () => {
         t0 = last = performance.now(); ctx.start(); ctx.el.classList.remove('idle'); hintEl.style.visibility = 'hidden'; let lastKeys = 0;
         ctx.every(() => { if (R.over) return; const s = secs(), all = R.right + R.wrong; samples.push({ t: samples.length + 1, wpm: view.correct() / 5 / s * 60, raw: (all - lastKeys) / 5 * 60, err: secErr }); lastKeys = all; secErr = 0; }, 1000);
+        if (kb) { let n = 0, zaeh = 0; ctx.frame(dt => { n++; if (dt > 24) zaeh++; if (n < 45) return; if (zaeh > 8) { kb.el.classList.add('sparsam'); return false; } n = zaeh = 0; }); } // langsames Gerät: Tastatur ohne Nachglühen
         ctx.every(live, 200); if (pace) ctx.every(ghost, 120); if (chase) ctx.every(flow, 100); if (timed) ctx.after(end, limit * 1000);
       };
 
       let composing = false, held1 = ''; // tote Tasten (´ ` ^ ¨ ~) erst werten, wenn das fertige Zeichen da ist
-      const type = c => { if (R.over) return; if (!t0) { if (plain(c) === ' ' && !view.code) return; begin(); } view.char(c); if (!R.over) live(); };
+      const type = c => { if (R.over) return; if (!t0) { if (plain(c) === ' ' && !view.code) return; begin(); } const vor = R.right; view.char(c); if (kb) kb.an(c, R.right > vor ? .6 + .4 * R.v : -1); if (!R.over) live(); };
       const ty = ctx.typer({
         char(c) { if (composing && /[´`^¨~]/.test(c) && !same(c, view.expect() || '')) { held1 = c; return; } type(c); },
-        back() { if (held1) { held1 = ''; return; } if (!R.over && t0) { prev = ''; view.back(); } }, backWord() { if (!R.over && t0) { prev = ''; view.backWord(); } },
-        enter() { if (R.over || !view.code) return; if (!t0) begin(); view.enter(); if (!R.over) live(); },
+        back() { if (held1) { held1 = ''; return; } if (!R.over && t0) { prev = ''; view.back(); if (kb) kb.an('\b', 0); } }, backWord() { if (!R.over && t0) { prev = ''; view.backWord(); } },
+        enter() { if (R.over || !view.code) return; if (!t0) begin(); const vor = R.right; view.enter(); if (kb) kb.an('\n', R.right > vor ? .6 + .4 * R.v : -1); if (!R.over) live(); },
         blur(b) { body.classList.toggle('off', b && !!t0); }
       });
       const inp = ty && ty.input;

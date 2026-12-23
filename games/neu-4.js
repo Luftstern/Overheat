@@ -1,6 +1,6 @@
 /* Neue Spiele 4: Kopfrechnen, Farbton, Anagramm, Blitzwort. Braucht CK.denk aus denken.js, CK.neu aus neu-1.js und neu-3.js. */
 {
-  const { T, h, num, $ } = CK, N = CK.neu, D = CK.denk, { klemm } = N;
+  const { T, h, num, $ } = CK, N = CK.neu, D = CK.denk, { klemm } = N, { TASTE, HEISS, HOVER, UNTEN, MULDE, KASTEN, BREIT } = D;
   const ohneStrg = e => !e.ctrlKey && !e.metaKey && !e.altKey;
   const GROSS = s => s.toLocaleUpperCase('de-DE');
   // Wörter der aktuellen Sprache nach Länge, ohne ß (hat keinen Großbuchstaben auf jeder Tastatur).
@@ -9,16 +9,17 @@
   /* ================= Kopfrechnen ================= */
   const I_RECHNEN = '<path d="M6 24h36M24 6v36M10 14h9M14.500 9.500v9M29 14h9M11 30l7 7M18 30l-7 7M29 33.500h9"/><circle cx="33.500" cy="29.500" r="1" fill="currentColor"/><circle cx="33.500" cy="37.500" r="1" fill="currentColor"/>';
   CK.css(`
-  ${D.fuer('rechnen farbton anagramm blitzwort', '.nx-zeit', 'height:2px;border-radius:0;background:var(--line);margin:0 0 12px')}
-  ${D.fuer('rechnen farbton anagramm blitzwort', '.nx-zeit i', 'border-radius:0;background:var(--ink)')}
-  .g-rechnen .nx-feld{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:8px;padding:14px 10px;min-height:420px}
-  .g-rechnen .aufg{font:700 clamp(34px,9.5vw,92px)/1.1 var(--display);font-stretch:115%;letter-spacing:-.04em;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
-  .g-rechnen .aufg b{display:inline-block;min-width:2ch;font-weight:700;color:var(--ink);border-bottom:3px solid var(--rand);text-align:left;padding:0 .06em}
-  .g-rechnen .pad10{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:min(100%,320px)}
-  .g-rechnen .pad10 button{height:54px;border:0;border-radius:2px;background:var(--zelle);color:var(--ink);font:500 21px/1 var(--mono);font-stretch:87%;box-shadow:none;touch-action:manipulation;cursor:pointer;transition:background-color .15s ease-out}
-  @media(hover:hover){.g-rechnen .pad10 button:hover{background:var(--zelle2)}}
-  .g-rechnen .pad10 button:active{background:var(--ink);color:var(--bg);transition:none}.g-rechnen .pad10 .neben{background:none;color:var(--mute);font-family:var(--ui);font-stretch:100%;font-size:15px}
-  @media(min-width:760px) and (max-height:900px){.g-rechnen .pad10 button{height:46px}}`);
+  ${D.fuer('rechnen farbton anagramm blitzwort', '.nx-zeit', 'height:6px;border-radius:3px;background:#080708;box-shadow:inset 0 0 0 1px #ffffff0d;margin:0 0 12px')}
+  ${D.fuer('rechnen farbton anagramm blitzwort', '.nx-zeit i', 'border-radius:3px;background:linear-gradient(var(--h4),var(--h3))')}
+  .g-rechnen .nx-feld{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:12px;padding:14px 4px 24px;min-height:420px}
+  .g-rechnen .aufg{display:flex;align-items:center;gap:.18em;font:900 clamp(58px,17vw,92px)/1 var(--display);color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .g-rechnen .aufg b{--t:.09em;--kr:.13em;${TASTE};${HEISS};--w:var(--h3);display:grid;place-items:center;min-width:1.5ch;height:1.12em;padding:0 .16em;font-weight:900}
+  .g-rechnen .aufg b:empty{${MULDE};color:var(--ink)}
+  .g-rechnen .pad10{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 9px;width:min(100%,340px)}
+  .g-rechnen .pad10 button{--t:9px;${TASTE};height:54px;padding:0;font:800 32px/1 var(--display);touch-action:manipulation;cursor:pointer}
+  @media(hover:hover){.g-rechnen .pad10 button:hover{${HOVER}}}
+  .g-rechnen .pad10 button:is(:active,.down){${UNTEN}}.g-rechnen .pad10 button.down{${HEISS}}.g-rechnen .pad10 .neben{color:var(--mute);font:600 15px/1 var(--ui)}
+  ${BREIT}{.g-rechnen .nx-feld{flex-direction:row;justify-content:space-between;gap:40px;padding:10px 0 26px}.g-rechnen .aufg{flex:1;justify-content:center;font-size:clamp(76px,10.5vw,190px)}.g-rechnen .pad10{flex:none;width:clamp(260px,26vw,360px);gap:22px 11px}.g-rechnen .pad10 button{height:clamp(58px,9.4vh,86px);font-size:42px}.g-rechnen .pad10 .neben{font-size:16px}}`);
   CK.game({
     id: 'rechnen', key: '', name: T('Kopfrechnen', 'Mental Maths'), group: 'mind', desc: T('40 Sekunden rechnen', '40 seconds of sums'), scoreLabel: T('Punkte', 'Points'),
     how: T('Rechne, so viel du in 40 Sekunden schaffst. Die Aufgaben werden schwerer und bringen mehr. Ein Fehler kostet zwei Sekunden.', 'Solve as many as you can in 40 seconds. The tasks get harder and worth more. A mistake costs two seconds.'),
@@ -29,12 +30,12 @@
       const REIHEN = { leicht: [[() => PLUS(9)], [() => PLUS(10), () => MINUS(9)], [() => PLUS(15), () => MINUS(12)], [() => PLUS(20), () => MINUS(20), () => MAL(5, 5)]], mittel: [[() => PLUS(15), () => MINUS(12)], [() => PLUS(30), () => MINUS(25), () => MAL(6, 9)], [() => MAL(9, 9), () => DURCH(6, 9), () => PLUS(50)], [() => MAL(9, 12), () => DURCH(9, 9), () => DREI(30), () => MINUS(60)]], schwer: [[() => MAL(9, 9), () => PLUS(60), () => MINUS(50)], [() => DURCH(9, 12), () => MAL(9, 13), () => DREI(40)], [() => PUNKTSTRICH(), () => QUAD(), () => MINUS(95), () => DURCH(12, 12)], [() => PUNKTSTRICH(), () => MAL(12, 19), () => DREI(90), () => QUAD()]] }[stufe];
       ctx.el.innerHTML = N.hud([['p', 0, T('Punkte', 'Points')], ['k', 0, T('in Folge', 'in a row')], ['t', num(40, 1) + ' s', T('Zeit', 'Time')]]) + `<div class="nx-zeit"><i></i></div><div class="nx-feld"><div class="aufg" aria-live="polite"><span>7 + 5</span> = <b></b></div><div class="pad10">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(x => `<button type="button" data-z="${x}">${x}</button>`).join('')}<button type="button" class="neben" data-z="C">${T('Löschen', 'Clear')}</button><button type="button" data-z="0">0</button><button type="button" class="neben" data-z="W">${T('Weiter', 'Skip')}</button></div></div>`;
       const feld = $('.nx-feld', ctx.el), auf = $('.aufg span', feld), aus = $('.aufg b', feld), balken = $('.nx-zeit i', ctx.el), set = N.setzer(ctx); const glut = D.glut(ctx), kopf = D.kopf(ctx);
-      let z = 'start', bis = 0, a = null, ein = '', punkte = 0, folge = 0, maxF = 0, richtig = 0, falsch = 0, t0 = 0, zeiten = [], schwerste = ['', 0], vor = '';
+      let z = 'start', bis = 0, a = null, ein = '', punkte = 0, folge = 0, maxF = 0, richtig = 0, falsch = 0, t0 = 0, zeiten = [], schwerste = ['', 0], vor = ''; const tief = {};
       const melde = () => N.daten(feld, { zustand: z, loesung: a ? a[1] : '', nr: richtig, punkte });
       const neu = () => { const s = Math.min(REIHEN.length - 1, Math.floor(richtig / 5)); do a = CK.pick(REIHEN[s])(); while (a[0] === vor); vor = a[0]; a.s = s; ein = ''; auf.textContent = a[0]; aus.textContent = ''; t0 = performance.now(); melde(); N.anim(ctx, $('.aufg', feld), [{ opacity: 0 }, { opacity: 1 }], 90); };
       const daneben = () => { folge = 0; falsch++; bis -= 2000; set('k', 0); CK.sound('error'); ein = ''; aus.textContent = ''; };
       const taste = c => {
-        if (z !== 'spiel') return; if (c === 'C') { ein = ein.slice(0, -1); aus.textContent = ein; return; } if (c === 'W') { daneben(); return neu(); }
+        if (z !== 'spiel') return; { const b = $(`.pad10 [data-z="${c}"]`, feld); b.classList.add('down'); clearTimeout(tief[c]); tief[c] = ctx.after(() => b.classList.remove('down'), 90); } if (c === 'C') { ein = ein.slice(0, -1); aus.textContent = ein; return; } if (c === 'W') { daneben(); return neu(); }
         ein += c; aus.textContent = ein; const l = String(a[1]); if (ein === l) { const s = (performance.now() - t0) / 1000; zeiten.push(s); if (s > schwerste[1]) schwerste = [a[0], s]; richtig++; folge++; maxF = Math.max(maxF, folge); const p = 10 + a.s * 6 + Math.min(10, folge - 1); punkte += p; set('p', num(punkte)); set('k', num(folge)); kopf('p', punkte); N.gut(folge); { const q = D.tempo(s, .7, 5); glut.an(aus, .2 + q * .3, 50 + q * 40); } return neu(); }
         if (ein.length >= l.length) daneben(); else CK.sound('tick');
       };
@@ -51,9 +52,10 @@
   const I_FARB = '<path d="M6 6h16v16H6zM26 6h16v16H26zM6 26h16v16H6zM26 26h16v16H26z"/><path d="M26 34l8-8M26 42l16-16M34 42l8-8"/>';
   CK.css(`
   .g-farbton .nx-brett{display:grid;grid-template-columns:repeat(var(--n),var(--z))}
-  .g-farbton .nx-brett button{width:var(--z);height:var(--z);border:0;background:none;padding:2px;cursor:pointer;touch-action:manipulation}
-  .g-farbton .nx-brett span{display:block;height:100%;border-radius:2px;background:var(--f)}
-  .g-farbton .nx-brett .zeig{position:relative;z-index:1}.g-farbton .nx-brett .zeig span{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}`);
+  .g-farbton .nx-brett button{display:block;width:var(--z);height:var(--z);border:0;background:none;padding:4px;--t:calc(var(--z)*.09);cursor:pointer;touch-action:manipulation}
+  .g-farbton .nx-brett span{--kr:calc(var(--z)*.12);${TASTE};display:block;height:calc(100% - var(--t));background:var(--f);--kc:var(--f);--ks:color-mix(in srgb,var(--f),#000 48%);box-shadow:inset 0 2px 0 #ffffff59,0 var(--d) 0 var(--ks),0 calc(var(--d) + 4px) 10px #000a;transition:transform .06s,--d .06s}
+  .g-farbton .nx-brett button:active span{${UNTEN}}
+  .g-farbton .nx-brett .zeig{position:relative;z-index:1}.g-farbton .nx-brett .zeig span{outline:6px solid var(--ink);outline-offset:3px}`);
   CK.game({
     id: 'farbton', key: '', name: T('Farbton', 'Odd Shade'), group: 'mind', desc: T('Ein Feld ist anders', 'One tile is different'), scoreLabel: T('Gefundene Farben', 'Shades found'),
     how: T('Ein Feld hat einen etwas anderen Farbton. Finde es. Jeder Treffer gibt etwas Zeit zurück, jeder Fehlgriff kostet drei Sekunden.', 'One tile has a slightly different shade. Find it. Each hit gives back a little time, each miss costs three seconds.'),
@@ -62,7 +64,7 @@
       const K = { leicht: { d0: 24, d1: 6, q: .93, t: 22, plus: .7 }, mittel: { d0: 18, d1: 4, q: .9, t: 20, plus: .6 }, schwer: { d0: 12, d1: 3, q: .88, t: 18, plus: .5 } }[ctx.opts.stufe], MAX = K.t * 1000;
       ctx.el.innerHTML = N.hud([['n', 0, T('gefunden', 'found')], ['d', '–', T('Unterschied', 'Difference')], ['t', num(K.t, 1) + ' s', T('Zeit', 'Time')]]) + `<div class="nx-zeit"><i></i></div><div class="nx-feld nx-denk"><div class="nx-brett" role="group" aria-label="${T('Farbfelder', 'Colour tiles')}"></div></div>`;
       const feld = $('.nx-feld', ctx.el), brett = $('.nx-brett', feld), balken = $('.nx-zeit i', ctx.el), set = N.setzer(ctx); let n = 2, z = 'start', nr = 0, ziel = 0, bis = 0, t0 = 0, fehl = 0, zeiten = [], fein = 99, alt = -90;
-      const groesse = () => brett.style.setProperty('--z', Math.floor(Math.min((feld.clientWidth - 20) / n, (feld.clientHeight - 20) / n, 460 / n)) + 'px'); const ro = new ResizeObserver(groesse); ro.observe(feld); ctx.clean(() => ro.disconnect());
+      const groesse = () => brett.style.setProperty('--z', Math.floor(Math.min((feld.clientWidth - 24) / n, (feld.clientHeight - 50) / n, 620 / n)) + 'px'); const ro = new ResizeObserver(groesse); ro.observe(feld); ctx.clean(() => ro.disconnect());
       const bau = () => {
         n = Math.min(6, 2 + Math.floor((nr + 1) / 3)); let hue; do hue = CK.rnd(0, 359); while (Math.abs(hue - alt) < 50); alt = hue; const s = CK.rnd(55, 80), l = CK.rnd(46, 62), d = Math.max(K.d1, K.d0 * Math.pow(K.q, nr)), art = CK.rand() < .7, v = CK.rand() < .5 ? -1 : 1; ziel = CK.rnd(0, n * n - 1);
         const a = `hsl(${hue} ${s}% ${l}%)`, b = art ? `hsl(${hue} ${s}% ${l + v * d}%)` : `hsl(${hue} ${s - Math.min(s - 5, d * 2.2)}% ${l + v * d * .45}%)`; brett.style.setProperty('--n', n);
@@ -83,16 +85,18 @@
   const I_ANAGRAMM = '<path d="M6 8h14v14H6zM28 8h14v14H28z"/><path d="M13 28l22 10M35 28L13 38"/><path d="M6 43h14M28 43h14"/>';
   CK.css(`
   .g-anagramm .nx-feld{display:flex;flex-direction:column;justify-content:center;min-height:380px;touch-action:manipulation}
-  .g-anagramm .ziel{flex:42 1 0;display:flex;align-items:center;justify-content:center;gap:clamp(3px,1vw,8px);padding:10px}
-  .g-anagramm .ziel i{flex:0 1 62px;aspect-ratio:.82;display:grid;place-items:center;font:500 clamp(24px,7vw,48px)/1 var(--mono);font-stretch:87%;font-style:normal;color:var(--ink);border-bottom:2px solid var(--rand);cursor:pointer}
-  .g-anagramm .ziel .voll{border-color:var(--ink)}
-  .g-anagramm .ziel .fest{border-bottom:6px double var(--ink);cursor:default}
-  .g-anagramm .ziel.gut i{color:var(--wt,var(--heiss));border-color:var(--wt,var(--heiss))}
-  .g-anagramm .holz{flex:58 1 0;width:100%;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:4px;padding:12px;max-width:520px;margin:0 auto}
-  .g-anagramm .holz button{width:64px;height:64px;border:0;border-radius:2px;background:var(--zelle);color:var(--ink);font:500 26px/1 var(--mono);font-stretch:87%;box-shadow:none;cursor:pointer;transition:opacity .1s ease-out,background-color .1s ease-out}
-  @media(hover:hover){.g-anagramm .holz button:hover{background:var(--zelle2)}}
-  .g-anagramm .holz .weg{opacity:.18;pointer-events:none}
-  @media(max-width:480px){.g-anagramm .holz button{width:56px;height:56px;font-size:23px}}`);
+  .g-anagramm .ziel{flex:46 1 0;display:flex;align-items:center;justify-content:center;gap:clamp(4px,1vw,12px);padding:10px 0;--t:clamp(5px,1vw,12px);--kr:clamp(6px,1vw,14px)}
+  .g-anagramm .ziel i{flex:0 1 112px;aspect-ratio:.86;min-width:0;display:grid;place-items:center;font:900 clamp(28px,9vw,88px)/1 var(--display);font-style:normal;${MULDE};cursor:pointer}
+  .g-anagramm .ziel .voll{${TASTE};${HEISS}}
+  .g-anagramm .ziel .fest{--kc:#f1ebe3;--ks:#9d968e;--kg:transparent;color:#1b1a1c;cursor:default}
+  .g-anagramm .ziel.gut .voll{--kc:var(--wt,var(--h4));--ks:var(--h5);color:#140806}
+  .g-anagramm .holz{flex:54 1 0;width:100%;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:20px 10px;padding:8px 0 16px;max-width:min(100%,860px);margin:0 auto}
+  .g-anagramm .holz button{--t:11px;--kr:12px;${TASTE};width:80px;height:78px;padding:0;font:800 44px/1 var(--display);cursor:pointer}
+  @media(hover:hover){.g-anagramm .holz button:hover{${HOVER}}}
+  .g-anagramm .holz button:active{${UNTEN}}
+  .g-anagramm .holz button.weg{${UNTEN};--kc:#0d0c0e;--ks:#0d0c0e;color:#4a464a;pointer-events:none}
+  @media(max-width:480px){.g-anagramm .holz{gap:16px 7px}.g-anagramm .holz button{--t:9px;width:58px;height:58px;font-size:32px}}
+  @media(max-height:480px){.g-anagramm .ziel i{flex-basis:56px;font-size:34px}.g-anagramm .holz button{width:52px;height:48px;font-size:28px;--t:6px}}`);
   CK.game({
     id: 'anagramm', key: '', name: T('Anagramm', 'Anagram'), group: 'type', desc: T('Buchstaben zu Wörtern', 'Letters into words'), scoreLabel: T('Punkte aus 8 Wörtern', 'Points from 8 words'),
     how: T('Die Buchstaben sind vertauscht. Tippe das richtige Wort. Schnell gelöst gibt mehr Punkte, Tipps kosten welche.', 'The letters are scrambled. Type the right word. Solving fast gives more points, hints cost some.'),
@@ -133,10 +137,13 @@
   const glatt = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   CK.css(`
   .g-blitzwort .nx-feld{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,6vh,52px);padding:16px 8px;min-height:300px}
-  .g-blitzwort .wort{position:relative;min-height:1.2em;font:600 clamp(26px,8vw,76px)/1.2 var(--mono);font-stretch:87%;color:var(--ink);text-align:center;white-space:nowrap}
-  .g-blitzwort .ein{position:relative;display:flex;gap:clamp(2px,.7vw,7px);justify-content:center;width:100%;min-height:56px}
-  .g-blitzwort .ein i{flex:0 1 44px;height:54px;border-bottom:2px solid var(--rand);color:var(--ink);display:grid;place-items:center;font:500 clamp(18px,5vw,30px)/1 var(--mono);font-stretch:87%;font-style:normal}
-  .g-blitzwort .ein .da{border-bottom:4px solid var(--ink)}.g-blitzwort .ein .voll{border-color:var(--ink)}.g-blitzwort .ein .ok{color:var(--wt,var(--heiss));border-color:var(--wt,var(--heiss))}.g-blitzwort .ein .nein{color:var(--err);border-color:var(--err);text-decoration:line-through}.g-blitzwort .ein .luecke{flex:0 0 12px;border:0}`);
+  .g-blitzwort .wort{--t:16px;--kr:20px;${TASTE};position:relative;display:grid;place-items:center;width:100%;max-width:980px;height:clamp(130px,29vh,250px);font:700 clamp(26px,8vw,92px)/1.2 var(--mono);text-align:center;white-space:nowrap}
+  .g-blitzwort .wort.an{--w:var(--h3);${HEISS};transition:none}
+  .g-blitzwort .ein{position:relative;display:flex;gap:clamp(3px,.7vw,9px);justify-content:center;width:100%;min-height:76px;--t:clamp(4px,.8vw,9px);--kr:clamp(5px,.8vw,10px)}
+  .g-blitzwort .ein i{flex:0 1 66px;min-width:0;height:clamp(50px,9vh,74px);${MULDE};color:var(--ink);display:grid;place-items:center;font:800 clamp(24px,6.5vw,52px)/1 var(--display);font-style:normal}
+  .g-blitzwort .ein .da{box-shadow:inset 0 3px 8px #000,inset 0 0 0 2px var(--h3)}.g-blitzwort .ein .voll,.g-blitzwort .ein .ok,.g-blitzwort .ein .nein{${TASTE}}
+  .g-blitzwort .ein .ok{${HEISS};--kc:var(--wt,var(--h3));color:#140806}.g-blitzwort .ein .nein{color:var(--err);text-decoration:line-through;outline:2px solid var(--err);outline-offset:-2px;${UNTEN}}.g-blitzwort .ein .luecke{flex:0 0 12px;background:none;box-shadow:none}
+  @media(max-height:480px){.g-blitzwort .wort{height:96px}}`);
   CK.game({
     id: 'blitzwort', key: '', name: T('Blitzwort', 'Flash Word'), group: 'type', desc: T('Sehen, merken, tippen', 'See, remember, type'), scoreLabel: T('Punkte aus 12 Wörtern', 'Points from 12 words'),
     how: T('Ein Wort erscheint für einen Augenblick. Tippe es aus dem Kopf. Die Zeiten werden kürzer und die Wörter länger.', 'A word appears for an instant. Type it from memory. The times get shorter and the words longer.'),
@@ -152,8 +159,8 @@
       const blitz = () => {
         const p = plan[nr]; soll = p.w; ist = ''; z = 'bereit'; set('n', `${nr + 1}/${ANZ}`); wort.textContent = ''; balken.style.transform = 'scaleX(1)'; felder(); melde();
         ctx.after(() => {
-          z = 'blitz'; melde(); wort.textContent = soll; N.puff(.12, .3, 2600);
-          ctx.after(() => { /* das Wort verglüht: der Fleck deckt den Nachglanz im Auge ab */ { const b = wort.getBoundingClientRect(), k = Math.max(2, Math.round(b.width / 60)); for (let i = 0; i < k; i++) glut.an([b.left + b.width * (i + .5) / k, b.top + b.height / 2], .5, 42); } wort.textContent = [...soll].map(c => c === ' ' ? ' ' : '#').join(''); wort.style.opacity = .35; z = 'tippen'; frist = 3500 + soll.length * 550; t0 = performance.now(); bis = t0 + frist; felder(); melde(); ctx.after(() => { if (z === 'tippen') wort.textContent = ''; wort.style.opacity = 1; }, 160); }, p.ms);
+          z = 'blitz'; melde(); wort.classList.add('an'); wort.textContent = soll; N.puff(.12, .3, 2600);
+          ctx.after(() => { /* das Wort verglüht: der Fleck deckt den Nachglanz im Auge ab */ { const b = wort.getBoundingClientRect(), k = Math.max(2, Math.round(b.width / 60)); for (let i = 0; i < k; i++) glut.an([b.left + b.width * (i + .5) / k, b.top + b.height / 2], .5, 42); } wort.textContent = [...soll].map(c => c === ' ' ? ' ' : '#').join(''); wort.classList.remove('an'); z = 'tippen'; frist = 3500 + soll.length * 550; t0 = performance.now(); bis = t0 + frist; felder(); melde(); ctx.after(() => { if (z === 'tippen') wort.textContent = ''; }, 160); }, p.ms);
         }, 700 + Math.random() * 500);
       };
       const ab = () => {

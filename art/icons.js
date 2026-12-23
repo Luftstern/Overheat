@@ -1,4 +1,4 @@
-/* Overheat – Icons: dünne, präzise Linien im 24er-Raster, 1,5 px, gerade Enden. Dazu die Rang-Zeichen.
+/* Overheat – Icons: kräftige Linien im 24er-Raster, 2 px, gerade Enden. Dazu die Rang-Zeichen.
    CK.art.icon(name) → SVG-String (currentColor) · CK.art.emblem(0..7) → SVG-String */
 {
   const A = window.CK.art = window.CK.art || {};
@@ -52,10 +52,13 @@
   };
   // Bereiche und alte Namen
   Object.assign(I, { grid: I.games, shore: I.keyboard, crater: I.mouse, jungle: I.target, temple: I.brain });
-  A.icon = name => `<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="${I[name] || I.games}"/></svg>`;
+  A.icon = name => `<svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="${I[name] || I.games}"/></svg>`;
   A.logo = () => ''; // Das Logo ist der Schriftzug
 
-  /* Ränge: Höhenlinien eines Wärmeflecks. Je höher der Rang, desto mehr Linien und desto heißer der Kern. */
-  const STUFE = ['var(--h1)', 'color-mix(in srgb,var(--h1),var(--h2))', 'var(--h2)', 'color-mix(in srgb,var(--h2),var(--h3))', 'var(--h3)', 'color-mix(in srgb,var(--h3),var(--h4))', 'var(--h4)', 'var(--h5)'];
-  A.emblem = (i = 0) => { i = Math.max(0, Math.min(7, i | 0)); return `<svg class="emblem" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true" focusable="false"><circle cx="28" cy="28" r="26.5" fill="none" style="stroke:var(--line)"/>${STUFE.slice(0, i + 1).map((c, k) => `<circle cx="28" cy="28" r="${(26 - k * 24 / (i + 1.4)).toFixed(1)}" style="fill:${c}"/>`).join('')}</svg>`; };
+  /* Ränge: eine Tastenkappe, die von Rang zu Rang heißer wird. Auf ihr steht die Nummer des Rangs. */
+  const STUFE = [0, 14, 30, 48, 68, 86, 100, 100];
+  A.emblem = (i = 0) => {
+    i = Math.max(0, Math.min(7, i | 0)); const k = STUFE[i] + '%', heiss = i > 3, w = i === 7, f = (h, c) => `color-mix(in srgb,${h} ${k},${c})`;
+    return `<svg class="emblem" viewBox="0 0 56 56" width="56" height="56" aria-hidden="true" focusable="false"><path d="M4 45l6-31q1-6 7-6h22q6 0 7 6l6 31q1 7-6 7H10q-7 0-6-7z" style="fill:${w ? 'var(--h4)' : f('var(--h2)', '#141315')}"/><path d="M12 13q1-6 7-6h18q6 0 7 6l3 21q1 6-6 6H15q-7 0-6-6z" style="fill:${w ? 'var(--h5)' : f('var(--h3)', '#37343a')}"/><path d="M18 8.500h20" stroke="#fff" stroke-opacity=".4" stroke-width="1.200" stroke-linecap="round"/><text x="28" y="33" text-anchor="middle" style="font:900 26px var(--display);fill:${heiss ? '#140806' : 'var(--ink)'}">${i + 1}</text></svg>`;
+  };
 }

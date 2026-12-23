@@ -1,6 +1,6 @@
-/* Overheat – Effekte. Alles ist Wärme im Feld hinter der Seite (CK.feld, core/waerme.js).
+/* Overheat – Effekte. Alles ist weiches Licht hinter der Seite (CK.feld, core/waerme.js).
    CK.fx.heiss(x, y, kraft 0..1, radius)  Fleck an einer Stelle des Bildschirms, kühlt aus
-   CK.fx.burst / erupt                    alte Namen: kurzer bzw. großer Wärmeimpuls · shake / confetti tun nichts mehr
+   CK.fx.burst / erupt                    alte Namen: kurzer bzw. großer Lichtstoß · shake / confetti tun nichts mehr
    CK.fx.count(el, von, bis, ms, fmt)     Zahl läuft hoch */
 {
   const CK = window.CK, ruhig = () => CK.calm ? CK.calm() : matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -1,24 +1,24 @@
 /* Neue Spiele 3: Schmelze 2048 (magma), Gitter (lichter), Leitungen (rohre), Minenfeld (minen). Braucht CK.denk aus denken.js und CK.neu aus neu-1.js. */
 {
-  const { T, h, num, $ } = CK, N = CK.neu, D = CK.denk, { klemm } = N;
+  const { T, h, num, $ } = CK, N = CK.neu, D = CK.denk, { klemm } = N, { TASTE, HEISS, HOVER, UNTEN, MULDE, KASTEN, BREIT } = D;
   const ohneStrg = e => !e.ctrlKey && !e.metaKey && !e.altKey;
   // Brett mittig ins Feld einpassen: --z ist die Kantenlänge einer Zelle.
   const passt = N.passt = (ctx, feld, brett, sp, ze, o = {}) => {
-    const rand = o.rand ?? 20, unten = o.unten || 0; if (o.min) feld.style.minHeight = ze * o.min + rand + unten + 'px';
-    const f = () => { const z = Math.floor(Math.min((feld.clientWidth - rand) / sp, (feld.clientHeight - rand - unten) / ze, o.max || 96)); brett.style.setProperty('--z', z + 'px'); };
+    const rand = o.rand ?? 44, unten = o.unten || 0; if (o.min) feld.style.minHeight = ze * o.min + rand + unten + 'px';
+    const f = () => { const z = Math.floor(Math.min((feld.clientWidth - Math.min(rand, 24)) / sp, (feld.clientHeight - rand - unten) / ze, o.max || 96)); brett.style.setProperty('--z', z + 'px'); };
     f(); const r = new ResizeObserver(f); r.observe(feld); ctx.clean(() => r.disconnect());
   };
   CK.css(`
   .nx-denk{display:grid;place-items:center;padding-bottom:var(--unten,0px)}
   .nx-brett{position:relative;--z:60px}
   .nx-brett button{color:var(--ink)}
-  .nx-brett button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;z-index:1}
-  .nx-leiste{display:flex;gap:4px 10px;flex-wrap:wrap;justify-content:center;padding:4px 12px 18px}
-  .nx-leiste .btn{min-height:44px;padding:8px 14px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;box-shadow:none;color:var(--mute);font-weight:500;font-size:15px;transform:none}
-  .nx-leiste .btn:hover:not(:disabled){color:var(--ink)}.nx-leiste .btn:disabled{opacity:.5}
-  .nx-leiste .btn[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--heiss)}
+  .nx-brett::before{content:'';position:absolute;inset:-11px;${KASTEN}}
+  .nx-brett>*{position:relative}
+  .nx-brett button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:8px;z-index:2}
+  .nx-leiste{display:flex;gap:8px 12px;flex-wrap:wrap;justify-content:center;padding:6px 12px 18px}
+  .nx-leiste .btn:disabled{opacity:.5}
   .nx-jubel{position:absolute;inset:0;z-index:6;display:grid;place-items:center;pointer-events:none;text-align:center}
-  .nx-jubel b{padding:.1em .5em .16em;background:var(--bg);color:var(--ink);font:700 clamp(30px,8vw,56px)/1.1 var(--display);font-stretch:115%;letter-spacing:-.03em;font-variant-numeric:tabular-nums}`);
+  .nx-jubel b{padding:.06em .4em .1em;border-radius:16px;background:linear-gradient(170deg,var(--h4),var(--h3));box-shadow:inset 0 1px 0 #ffffff80,0 12px 0 var(--h2),0 16px 60px color-mix(in srgb,var(--h3),transparent 40%);color:#140806;font:900 clamp(56px,12vw,120px)/1 var(--display);font-variant-numeric:tabular-nums}`);
   // Kurze Meldung über dem Brett
   const jubel = N.jubel = (ctx, feld, text, ms = 900) => { const e = h('<div class="nx-jubel"><b></b></div>'); e.firstChild.textContent = text; feld.append(e); N.anim(ctx, e, [{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .8 }, { opacity: 0 }], ms); ctx.after(() => e.remove(), ms - 20); };
 
@@ -27,10 +27,10 @@
   CK.css(`
   .g-magma .nx-feld{touch-action:none}
   .g-magma .nx-brett{width:calc(var(--z)*4);height:calc(var(--z)*4)}
-  .g-magma .grund{position:absolute;inset:0;display:grid;grid-template:repeat(4,1fr)/repeat(4,1fr)}.g-magma .grund i{margin:2px;border-radius:2px;background:var(--zelle)}
-  .g-magma .st{position:absolute;left:0;top:0;width:var(--z);height:var(--z);padding:2px;transform:translate(calc(var(--x)*var(--z)),calc(var(--y)*var(--z)));transition:transform .1s ease-out}
-  .g-magma .st b{display:grid;place-items:center;height:100%;border-radius:2px;background:var(--w);color:var(--ws);font:700 calc(var(--z)*var(--gr,.42))/1 var(--display);font-stretch:115%;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-  .g-magma .st.stein b{background:repeating-linear-gradient(135deg,var(--rand) 0 1.5px,transparent 1.5px 9px),var(--bg);box-shadow:inset 0 0 0 2px var(--rand)}
+  .g-magma .grund{position:absolute;inset:0;display:grid;grid-template:repeat(4,1fr)/repeat(4,1fr)}.g-magma .grund i{margin:4px;--kr:calc(var(--z)*.13);${MULDE}}
+  .g-magma .st{position:absolute;left:0;top:0;width:var(--z);height:var(--z);padding:4px;--t:calc(var(--z)*.11);transform:translate(calc(var(--x)*var(--z)),calc(var(--y)*var(--z)));transition:transform .1s ease-out;z-index:calc(1 + var(--y))}
+  .g-magma .st b{--kr:calc(var(--z)*.13);${TASTE};--kc:var(--w);--ks:var(--ws2);--kg:var(--wg);color:var(--ws);display:grid;place-items:center;height:calc(100% - var(--t));font:900 calc(var(--z)*var(--gr,.42))/1 var(--display);font-variant-numeric:tabular-nums}
+  .g-magma .st.stein b{--kc:#9a938c;--ks:#5d5852;--kg:transparent;background:repeating-linear-gradient(135deg,#0006 0 4px,transparent 4px 13px),linear-gradient(172deg,#b9b2aa,#8f8881)}
   .g-magma .calm .st,.calm .g-magma .st{transition:none}`);
   CK.game({
     id: 'magma', key: '', name: T('Schmelze 2048', 'Melt 2048'), group: 'mind', desc: T('Gleiche Blöcke verschmelzen', 'Merge matching blocks'), scoreLabel: T('Punkte', 'Points'),
@@ -39,13 +39,16 @@
     mount(ctx) {
       const K = { leicht: { b: 0, u: 3 }, mittel: { b: 20, u: 2 }, schwer: { b: 10, u: 1 } }[ctx.opts.stufe], M = 4;
       ctx.el.innerHTML = N.hud([['p', 0, T('Punkte', 'Points')], ['g', 2, T('Größter Block', 'Biggest block')], ...(K.b ? [['b', K.b, T('Züge bis Kaltblock', 'Moves to cold block')]] : [['z', 0, T('Züge', 'Moves')]])]) + `<div class="nx-feld nx-denk"><div class="nx-brett" role="application" aria-label="${T('Spielfeld 4 mal 4, Pfeiltasten schieben', 'Board 4 by 4, arrow keys slide')}"><div class="grund">${'<i></i>'.repeat(16)}</div></div></div><div class="nx-leiste"><button class="btn small" type="button" data-zur></button><button class="btn small" type="button" data-aus>${T('Runde beenden', 'End round')}</button></div>`;
-      const feld = $('.nx-feld', ctx.el), brett = $('.nx-brett', feld), set = N.setzer(ctx), glut = D.glut(ctx), kopf = D.kopf(ctx), kZur = $('[data-zur]', ctx.el), kAus = $('[data-aus]', ctx.el); passt(ctx, feld, brett, 4, 4, { rand: 34, max: 104 });
+      const feld = $('.nx-feld', ctx.el), brett = $('.nx-brett', feld), set = N.setzer(ctx), glut = D.glut(ctx), kopf = D.kopf(ctx), kZur = $('[data-zur]', ctx.el), kAus = $('[data-aus]', ctx.el); passt(ctx, feld, brett, 4, 4, { rand: 50, max: 140 });
       let st = [], z = 'start', punkte = 0, zuege = 0, bis = K.b, frei = K.u, alt = null, gr = 2, merges = 0, basalt = 0, maxM = 0, zeigP = 0;
       const bei = (x, y) => st.find(s => s.x === x && s.y === y && !s.weg), leer = () => { const l = []; for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) if (!bei(x, y)) l.push([x, y]); return l; };
       // Temperatur = Stufe auf dem Weg zur 2048
       const grad = v => klemm(.06 + (Math.log2(v) - 1) / 10 * .94, 0, 1);
-      const male = s => { if (s.v) { D.warm(s.el, grad(s.v)); s.el.style.setProperty('--gr', [.44, .4, .31, .235, .19, .16][String(s.v).length - 1]); s.el.firstChild.textContent = s.v; } s.el.style.setProperty('--x', s.x); s.el.style.setProperty('--y', s.y); };
-      const neu = (x, y, v) => { const s = { x, y, v, el: h(`<div class="st${v ? '' : ' stein'}"${v ? '' : ` role="img" aria-label="${T('Kaltblock', 'Cold block')}"`}><b></b></div>`) }; st.push(s); male(s); brett.append(s.el); N.anim(ctx, s.el.firstChild, [{ transform: 'scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], 120, { delay: 70, fill: 'backwards' }); return s; };
+      // Kleine Zahlen sind noch dunkle Kappen, ab 64 glüht der Block und wirft Schein
+      const misch = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(' ')})`;
+      const farbe = (el, v) => { const c = CK.heatRGB(v), k = klemm(v * 1.9 - .12, 0, 1); el.style.setProperty('--w', misch([45, 42, 46], c, k)); el.style.setProperty('--ws2', misch([23, 21, 24], CK.heatRGB(Math.min(1, v + .22)), k)); el.style.setProperty('--wg', v > .5 ? `rgb(${CK.heatRGB(.6).join(' ')} / ${((v - .4) * .8).toFixed(2)})` : 'transparent'); };
+      const male = s => { if (s.v) { D.warm(s.el, grad(s.v)); farbe(s.el, grad(s.v)); s.el.style.setProperty('--gr', [.72, .66, .52, .4, .32, .27][String(s.v).length - 1]); s.el.firstChild.textContent = s.v; } s.el.style.setProperty('--x', s.x); s.el.style.setProperty('--y', s.y); };
+      const neu = (x, y, v) => { const s = { x, y, v, el: h(`<div class="st${v ? '' : ' stein'}"${v ? '' : ` role="img" aria-label="${T('Kaltblock', 'Cold block')}"`}><b></b></div>`) }; st.push(s); male(s); brett.append(s.el); N.anim(ctx, s.el.firstChild, [{ transform: 'translateY(-10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 120, { delay: 70, fill: 'backwards' }); return s; };
       const zufall = () => { const l = leer(); if (l.length) neu(...CK.pick(l), CK.rand() < .9 ? 2 : 4); };
       const melde = () => { const r = []; for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) { const s = bei(x, y); r.push(s ? s.v || 'x' : 0); } N.daten(feld, { zustand: z, brett: r.join(','), punkte, zuege }); };
       const anzeige = () => { if (CK.fx?.count) CK.fx.count($('[data-p]', ctx.el), zeigP, punkte, 260); else set('p', num(punkte)); zeigP = punkte; kopf('p', punkte); set('g', num(gr)); if (K.b) set('b', num(bis)); else set('z', num(zuege)); kZur.textContent = T(`Zug zurück (${frei})`, `Undo (${frei})`); kZur.disabled = !frei || !alt || z !== 'spiel'; kAus.disabled = z !== 'spiel'; };
@@ -83,13 +86,16 @@
   /* ================= Gitter ================= */
   const I_GITTER = '<path d="M6 6h10v10H6zM32 6h10v10H32zM6 32h10v10H6zM32 32h10v10H32z"/><path fill="currentColor" d="M19 6h10v10H19zM6 19h10v10H6zM19 19h10v10H19zM32 19h10v10H32zM19 32h10v10H19z"/>';
   CK.css(`
+  ${BREIT}{.g-lichter .hud [data-z]{font-size:32px;white-space:nowrap}}
   .g-lichter .nx-brett{display:grid;grid-template-columns:repeat(var(--n),var(--z))}
-  .g-lichter .nx-brett button{width:var(--z);height:var(--z);padding:2px;border:0;background:none;cursor:pointer;touch-action:manipulation}
-  .g-lichter .nx-brett span{display:grid;place-items:center;height:100%;border-radius:2px;background:var(--zelle);transition:background-color .12s ease-out}
-  .g-lichter .nx-brett span::after{content:'';width:22%;aspect-ratio:1;border-radius:50%;border:2px solid var(--mute)}
-  @media(hover:hover){.g-lichter .nx-brett button:not(.an):hover span{background:var(--zelle2)}}
-  .g-lichter .nx-brett .an span{background:var(--w,var(--heiss))}.g-lichter .nx-brett .an span::after{opacity:0}
-  .g-lichter .nx-brett .tipp span{outline:3px solid var(--ink);outline-offset:-3px;box-shadow:inset 0 0 0 6px var(--bg)}`);
+  .g-lichter .nx-brett button{width:var(--z);height:var(--z);padding:4px;border:0;background:none;cursor:pointer;touch-action:manipulation}
+  .g-lichter .nx-brett button{display:block;--t:calc(var(--z)*.1)}
+  .g-lichter .nx-brett span{--kr:calc(var(--z)*.13);${TASTE};display:grid;place-items:center;height:calc(100% - var(--t))}
+  .g-lichter .nx-brett span::after{content:'';width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 36% 28%,#8c868c 0 5%,#3a373b 26%,#0d0c0e 72%);box-shadow:0 0 0 3px #a59ea2,0 0 0 5px #0009,0 5px 8px 4px #0008}
+  @media(hover:hover){.g-lichter .nx-brett button:not(.an):hover span{${HOVER}}}
+  .g-lichter .nx-brett button:active span{${UNTEN}}
+  .g-lichter .nx-brett .an{z-index:1}.g-lichter .nx-brett .an span{${HEISS}}.g-lichter .nx-brett .an span::after{background:radial-gradient(circle at 38% 30%,#fff,var(--h5) 22%,var(--h4) 78%);box-shadow:0 0 18px 2px var(--h4)}
+  .g-lichter .nx-brett .tipp span{outline:4px solid var(--weiss);outline-offset:-4px}`);
   // Nullraum der Druckmatrix: Kombinationen, die nichts ändern. Damit lässt sich die kürzeste Lösung bestimmen.
   const nullraum = n => {
     const A = n * n, kreuz = i => { const x = i % n, y = Math.floor(i / n); let m = 1 << i; if (x) m |= 1 << (i - 1); if (x < n - 1) m |= 1 << (i + 1); if (y) m |= 1 << (i - n); if (y < n - 1) m |= 1 << (i + n); return m; };
@@ -106,7 +112,7 @@
       const kurz = m => alle.reduce((b, a) => bits(m ^ a) < bits(b) ? m ^ a : b, m);
       const raeume = K.k.map(k => { let w = 0, v = 0; do { w = CK.shuffle([...Array(A).keys()]).slice(0, k).reduce((m, i) => m | 1 << i, 0); } while (bits(kurz(w)) < k && ++v < 60); return w; });
       ctx.el.innerHTML = N.hud([['r', `1/${RAUM}`, T('Gitter', 'Grid')], ['p', 0, T('Punkte', 'Points')], ['z', '0', T('Züge', 'Moves')]]) + `<div class="nx-feld nx-denk"><div class="nx-brett" role="group" aria-label="${T('Gitter', 'Grid')}" style="--n:${n}">${Array.from({ length: A }, () => `<button type="button"><span></span></button>`).join('')}</div></div><div class="nx-leiste"><button class="btn small" type="button" data-tipp>${T('Tipp', 'Hint')}</button><button class="btn small" type="button" data-neu>${T('Von vorn', 'Restart grid')}</button></div>`;
-      const feld = $('.nx-feld', ctx.el), brett = $('.nx-brett', feld), kn = [...brett.children], set = N.setzer(ctx); passt(ctx, feld, brett, n, n, { max: 104 }); const glut = D.glut(ctx), kopf = D.kopf(ctx);
+      const feld = $('.nx-feld', ctx.el), brett = $('.nx-brett', feld), kn = [...brett.children], set = N.setzer(ctx); passt(ctx, feld, brett, n, n, { rand: 50, max: 150 }); const glut = D.glut(ctx), kopf = D.kopf(ctx);
       let raum = 0, an = 0, rest = 0, zuege = 0, minZ = 0, tipps = 0, z = 'start', t0 = 0, punkte = 0, alleZ = 0, alleMin = 0, alleT = 0, perfekt = 0, start = performance.now();
       const zeig = () => { kn.forEach((b, i) => { const a = !!(an >> i & 1); b.classList.toggle('an', a); if (a) D.warm(b, .5 + .5 * bits(an) / A); b.setAttribute('aria-pressed', a); b.setAttribute('aria-label', T(`Reihe ${Math.floor(i / n) + 1}, Spalte ${i % n + 1}`, `Row ${Math.floor(i / n) + 1}, column ${i % n + 1}`)); }); set('z', T(`${zuege} (mind. ${minZ})`, `${zuege} (min. ${minZ})`)); N.daten(feld, { zustand: z, raum: raum + 1, loesung: kurz(rest).toString(2).padStart(A, '0').split('').reverse().join('') }); };
       const bau = () => { rest = raeume[raum]; an = VOLL; for (let i = 0; i < A; i++) if (rest >> i & 1) an ^= kreuz(i); minZ = bits(kurz(rest)); zuege = 0; kn.forEach(b => b.classList.remove('tipp')); set('r', `${raum + 1}/${RAUM}`); zeig(); };
@@ -127,15 +133,18 @@
   /* ================= Leitungen ================= */
   const I_ROHR = '<path d="M6 24h12M30 24h12M24 6v12M24 30v12"/><path d="M18 18h12v12H18z" fill="currentColor"/><path d="M42 18v12M18 6h12M18 42h12"/>';
   CK.css(`
-  .g-rohre .nx-brett{display:grid;grid-template-columns:repeat(var(--n),var(--z));box-shadow:0 0 0 1px var(--line)}
-  .g-rohre .nx-brett button{width:var(--z);height:var(--z);border:solid var(--line);border-width:0 1px 1px 0;border-radius:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
-  @media(hover:hover){.g-rohre .nx-brett button:hover{background:var(--zelle)}}
+  .g-rohre .nx-brett{display:grid;grid-template-columns:repeat(var(--n),var(--z))}
+  .g-rohre .nx-brett button{width:var(--z);height:var(--z);border:0;border-radius:7px;padding:0;background:linear-gradient(172deg,#2f2c31,#232125 50%,#1a181b);box-shadow:inset 0 1px 0 #ffffff24,inset 0 0 0 1px #0a090a,inset 0 -4px 0 #111012;cursor:pointer;touch-action:manipulation}
+  @media(hover:hover){.g-rohre .nx-brett button:hover{background:linear-gradient(172deg,#403c42,#312e33 50%,#262327)}}
+  .g-rohre .nx-brett .an{background:linear-gradient(172deg,color-mix(in srgb,var(--h3) 17%,#2a282c),color-mix(in srgb,var(--h3) 9%,#1b191c))}
   .g-rohre .nx-brett button>svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
   .g-rohre .d{transition:transform .12s ease-out;transform-origin:50px 50px}
-  .g-rohre .r1{stroke:var(--mute);stroke-width:7;transition:stroke .12s ease-out,stroke-width .12s ease-out}
-  .g-rohre .an .r1{stroke:var(--w,var(--heiss));stroke-width:17}
-  .g-rohre .topf{fill:var(--bg);stroke:var(--mute);stroke-width:7}.g-rohre .an .topf{fill:var(--w,var(--heiss));stroke:var(--w,var(--heiss))}
-  .g-rohre .quelle{fill:var(--gluh);stroke:var(--bg);stroke-width:5}`);
+  .g-rohre .r0{stroke:#050405;stroke-width:29;opacity:.75}
+  .g-rohre .r1{stroke:#6d676c;stroke-width:16;transition:stroke .12s ease-out,stroke-width .12s ease-out}
+  .g-rohre .r2{stroke:#fff;stroke-width:4;opacity:.3}.g-rohre .r3{stroke:#8d868b;stroke-width:27}
+  .g-rohre .an .r0{stroke:var(--h2);stroke-width:36;opacity:.5}.g-rohre .an .r1{stroke:var(--w,var(--heiss));stroke-width:25}.g-rohre .an .r2{stroke:var(--h5);stroke-width:8;opacity:.75}.g-rohre .an .r3{stroke:#3b383c;stroke-width:34}
+  .g-rohre .topf{fill:#1a181b;stroke:#8d868b;stroke-width:7}.g-rohre .an .topf{fill:var(--h5);stroke:var(--w,var(--heiss));stroke-width:9}
+  .g-rohre .quelle{fill:var(--h5);stroke:var(--h3);stroke-width:7}`);
   CK.game({
     id: 'rohre', key: '', name: T('Leitungen', 'Conduits'), group: 'mind', desc: T('Drehen, bis alles verbunden ist', 'Turn until it all connects'), scoreLabel: T('Zeit für drei Netze', 'Time for three networks'),
     how: T('Dreh die Leitungen, bis die Hitze aus der Quelle (Quadrat) jedes Stück erreicht. Verbundene Stücke sind dick und heiß. Drei Netze, die Zeit läuft.', 'Turn the conduits until heat from the source (square) reaches every piece. Connected pieces are thick and hot. Three networks against the clock.'),
@@ -150,17 +159,17 @@
       const glut = CK.denk.glut(ctx);
       // Verbundene Stücke mit ihrem Abstand zur Quelle: je weiter weg, desto kühler
       const fluss = () => { const s = new Map([[a.q, 0]]), l = [a.q]; while (l.length) { const i = l.shift(), x = i % a.n, y = Math.floor(i / a.n); D.forEach(([dx, dy], d) => { if (!(maske[i] >> d & 1)) return; const u = x + dx, v = y + dy; if (u < 0 || v < 0 || u >= a.n || v >= a.n) return; const j = v * a.n + u; if (!s.has(j) && maske[j] >> ((d + 2) & 3) & 1) { s.set(j, s.get(i) + 1); l.push(j); } }); } return s; };
-      const zeig = () => { const neu = fluss(); [...brett.children].forEach((b, i) => { const da = neu.has(i); b.classList.toggle('an', da); if (da) { CK.denk.warm(b, 1 - .55 * Math.min(1, neu.get(i) / (a.n * 2.6))); if (z !== 'start' && !an.has(i)) glut.an(b, .4); } }); const mehr = neu.size - an.size; an = neu; set('f', `${an.size}/${a.n * a.n}`); N.daten(feld, { zustand: z, netz: nr + 1, rest: a.soll.map((s, i) => { let k = 0; while (dreh(maske[i], k) !== s) k++; return k; }).join('') }); return mehr; };
+      const zeig = () => { const neu = fluss(); [...brett.children].forEach((b, i) => { const da = neu.has(i); b.classList.toggle('an', da); if (da) { CK.denk.warm(b, .78 - .3 * Math.min(1, neu.get(i) / (a.n * 2.6))); if (z !== 'start' && !an.has(i)) glut.an(b, .4); } }); const mehr = neu.size - an.size; an = neu; set('f', `${an.size}/${a.n * a.n}`); N.daten(feld, { zustand: z, netz: nr + 1, rest: a.soll.map((s, i) => { let k = 0; while (dreh(maske[i], k) !== s) k++; return k; }).join('') }); return mehr; };
       const bau = () => {
         a = netze[nr]; an = new Map(); maske = a.soll.map((s, i) => dreh(s, a.k[i])); winkel = a.k.map(k => k * 90); a.soll.forEach((s, i) => { let k = 0; while (dreh(maske[i], k) !== s) k++; noetig += k; });
-        const e = h(`<div class="nx-brett" role="group" aria-label="${T('Leitungen', 'Conduits')}" style="--n:${a.n}">${a.soll.map((m, i) => { const w = D.map(([x, y], d) => m >> d & 1 ? `M50 50L${50 + x * 52} ${50 + y * 52}` : '').join(''); return `<button type="button" aria-label="${T(`Leitung Reihe ${Math.floor(i / a.n) + 1}, Spalte ${i % a.n + 1}`, `Conduit row ${Math.floor(i / a.n) + 1}, column ${i % a.n + 1}`)}"><svg viewBox="0 0 100 100" aria-hidden="true"><g class="d" style="transform:rotate(${winkel[i]}deg)" fill="none" stroke-linecap="butt" stroke-linejoin="miter"><path class="r1" d="${w}"/></g>${i === a.q ? '<path class="quelle" d="M28 28h44v44H28z"/>' : bits(m) === 1 ? '<circle class="topf" cx="50" cy="50" r="17"/>' : ''}</svg></button>`; }).join('')}</div>`); brett.replaceWith(e); brett = e; set('n', `${nr + 1}/3`); zeig();
+        const e = h(`<div class="nx-brett" role="group" aria-label="${T('Leitungen', 'Conduits')}" style="--n:${a.n}">${a.soll.map((m, i) => { const arm = D.filter((_, d) => m >> d & 1).map(([x, y]) => `${50 + x * 52} ${50 + y * 52}`), w = arm.length > 1 ? `M${arm[0]}L50 50L${arm[1]}` + arm.slice(2).map(e => `M50 50L${e}`).join('') : `M50 50L${arm[0]}`; return `<button type="button" aria-label="${T(`Leitung Reihe ${Math.floor(i / a.n) + 1}, Spalte ${i % a.n + 1}`, `Conduit row ${Math.floor(i / a.n) + 1}, column ${i % a.n + 1}`)}"><svg viewBox="0 0 100 100" aria-hidden="true"><g class="d" style="transform:rotate(${winkel[i]}deg)" fill="none" stroke-linecap="butt" stroke-linejoin="round"><path class="r0" d="${w}"/><path class="r1" d="${w}"/><path class="r2" d="${w}"/><path class="r3" d="${D.map(([x, y], d) => m >> d & 1 ? `M${50 + x * 39} ${50 + y * 39}L${50 + x * 48} ${50 + y * 48}` : '').join('')}"/></g>${i === a.q ? '<path class="quelle" d="M33 27h34q6 0 6 6v34q0 6-6 6H33q-6 0-6-6V33q0-6 6-6z"/>' : bits(m) === 1 ? '<circle class="topf" cx="50" cy="50" r="17"/>' : ''}</svg></button>`; }).join('')}</div>`); brett.replaceWith(e); brett = e; set('n', `${nr + 1}/3`); zeig();
       };
       const dreheEins = (b, rueck) => {
         if (z !== 'spiel') return; const i = [...brett.children].indexOf(b); if (i < 0) return; maske[i] = dreh(maske[i], rueck ? 3 : 1); winkel[i] += rueck ? -90 : 90; $('.d', b).style.transform = `rotate(${winkel[i]}deg)`; zuege++; const m = zeig(); if (m > 0) N.gut(Math.min(14, Math.floor(an.size / (a.n * a.n) * 12) + 1)); else N.ton(260, .05, 'triangle', .2, 190);
         if (an.size < a.n * a.n) return; const s = (performance.now() - t0) / 1000; summe += s; zeiten.push(s); z = 'pause'; zeig(); CK.sound('win'); jubel(ctx, feld, nr < 2 ? T('Verbunden', 'Connected') : N.uhr(summe * 1000), 1000); for (const b of brett.children) glut.an(b, .35); nr++;
         ctx.after(() => { if (nr > 2) { z = 'ende'; return ctx.finish({ score: Math.round(summe * 10) / 10, facts: [[T('Schnellstes Netz', 'Fastest network'), N.uhr(Math.min(...zeiten) * 1000)], [T('Drehungen', 'Turns'), num(zuege)], [T('Nötig gewesen', 'Turns needed'), num(noetig)], [T('Zeit je Stück', 'Time per piece'), num(summe / G.reduce((q, n) => q + n * n, 0), 1) + ' s']] }); } bau(); z = 'spiel'; zeig(); t0 = performance.now(); groesse(); }, 1050);
       };
-      const groesse = () => { const n = a.n, w = Math.floor(Math.min((feld.clientWidth - 26) / n, (feld.clientHeight - 30) / n, 92)); brett.style.setProperty('--z', w + 'px'); };
+      const groesse = () => { const n = a.n, w = Math.floor(Math.min((feld.clientWidth - 24) / n, (feld.clientHeight - 50) / n, 120)); brett.style.setProperty('--z', w + 'px'); };
       bau(); groesse(); const ro = new ResizeObserver(groesse); ro.observe(feld); ctx.clean(() => ro.disconnect());
       N.los(ctx, feld, { icon: I_ROHR, zu: true, text: T('Tippen dreht ein Stück. Alle müssen mit der Quelle verbunden sein.', 'Tap to turn a piece. All of them have to connect to the source.'), fn() {
         z = 'spiel'; t0 = performance.now(); zeig(); N.druck(ctx, feld, b => dreheEins(b), '.nx-brett button'); N.raster(ctx, feld, () => a.n); ctx.on(feld, 'contextmenu', e => { e.preventDefault(); const b = e.target.closest('.nx-brett button'); if (b && e.button === 2) dreheEins(b, true); });
@@ -186,12 +195,13 @@
   };
   CK.css(`
   .g-minen .nx-brett{display:grid;grid-template-columns:repeat(var(--n),var(--z));touch-action:manipulation}
-  .g-minen .nx-brett button{width:var(--z);height:var(--z);border:0;padding:1px;background:none;cursor:pointer;-webkit-touch-callout:none}
-  .g-minen .nx-brett span{display:grid;place-items:center;height:100%;border-radius:2px;background:color-mix(in srgb,var(--ink) 17%,var(--bg));font:600 calc(var(--z)*.44)/1 var(--mono);font-stretch:87%}
-  @media(hover:hover){.g-minen .nx-brett button:not(.auf,.bumm):hover span{background:color-mix(in srgb,var(--ink) 27%,var(--bg))}}
-  .g-minen .nx-brett .auf span{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)}
-  .g-minen .nx-brett .bumm span{background:var(--heiss);box-shadow:inset 0 0 0 3px var(--ink)}
-  .g-minen .nx-brett svg{width:62%;height:62%;overflow:visible}`);
+  .g-minen .nx-brett button{width:var(--z);height:var(--z);display:block;border:0;padding:2px;--t:calc(var(--z)*.11);background:none;cursor:pointer;-webkit-touch-callout:none}
+  .g-minen .nx-brett span{--kr:calc(var(--z)*.14);${TASTE};display:grid;place-items:center;height:calc(100% - var(--t));font:800 calc(var(--z)*.52)/1 var(--ui);transition:none}
+  @media(hover:hover){.g-minen .nx-brett button:not(.auf,.bumm):hover span{${HOVER}}}
+  .g-minen .nx-brett button:not(.auf):active span{${UNTEN}}
+  .g-minen .nx-brett .auf span{${MULDE};height:100%;transform:none}
+  .g-minen .nx-brett .bumm{z-index:1}.g-minen .nx-brett .bumm span{--w:var(--h3);${HEISS};outline:3px solid var(--ink)}
+  .g-minen .nx-brett svg{width:74%;height:74%;overflow:visible}`);
   CK.game({
     id: 'minen', key: '', name: T('Minenfeld', 'Minefield'), group: 'mind', desc: T('Aufdecken ohne Raten', 'Uncover without guessing'), scoreLabel: T('Punkte', 'Points'),
     how: T('Jede Zahl sagt, wie viele Minen direkt daneben liegen. Je mehr, desto heißer. Deck alles andere auf. Du musst nie raten, es geht immer mit Logik.', 'Each number tells you how many mines touch it. The more, the hotter. Uncover everything else. You never have to guess, logic always works.'),
@@ -199,11 +209,11 @@
     mount(ctx) {
       const K = { leicht: { a: 7, b: 8, m: 8, s: 60 }, mittel: { a: 7, b: 10, m: 13, s: 130 }, schwer: { a: 7, b: 12, m: 18, s: 240 } }[ctx.opts.stufe];
       ctx.el.innerHTML = N.hud([['m', K.m, T('Minen übrig', 'Mines left')], ['f', '0 %', T('aufgedeckt', 'uncovered')], ['t', num(0, 1) + ' s', T('Zeit', 'Time')]]) + `<div class="nx-feld nx-denk"><div class="nx-brett" role="group" aria-label="${T('Minenfeld', 'Minefield')}"></div></div><div class="nx-leiste"><button class="btn small" type="button" data-graben aria-pressed="true">${T('Aufdecken', 'Uncover')}</button><button class="btn small" type="button" data-flagge aria-pressed="false">${T('Flagge setzen', 'Place flag')}</button></div>`;
-      const feld = $('.nx-feld', ctx.el), brett = $('.nx-brett', feld), set = N.setzer(ctx), hoch = feld.clientWidth < 620, n = hoch ? K.a : K.b, r = hoch ? K.b : K.a, A = n * r, FREI = A - K.m; passt(ctx, feld, brett, n, r, { min: hoch ? 45 : 50, max: 62 }); brett.style.setProperty('--n', n); const glut = D.glut(ctx);
+      const feld = $('.nx-feld', ctx.el), brett = $('.nx-brett', feld), set = N.setzer(ctx), hoch = feld.clientWidth < 620, n = hoch ? K.a : K.b, r = hoch ? K.b : K.a, A = n * r, FREI = A - K.m; passt(ctx, feld, brett, n, r, { rand: 50, min: hoch ? 45 : 50, max: 92 }); brett.style.setProperty('--n', n); const glut = D.glut(ctx);
       brett.innerHTML = Array.from({ length: A }, () => '<button type="button"><span></span></button>').join(''); const kn = [...brett.children];
       const nb = kn.map((_, i) => { const x = i % n, y = Math.floor(i / n), l = []; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if ((a || b) && x + a >= 0 && x + a < n && y + b >= 0 && y + b < r) l.push(i + b * n + a); return l; });
       let minen = null, z = 'start', offen = new Set(), flaggen = new Set(), t0 = 0, modus = 'graben', graben = 0, schnell = 0;
-      const FLAGGE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 45V4" stroke="var(--ink)" stroke-width="5"/><path d="M14 6l26 10-26 10z" fill="var(--ink)"/></svg>', MINE = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15" fill="var(--ink)" stroke="var(--bg)" stroke-width="4"/></svg>';
+      const FLAGGE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 45V4" stroke="#efe9e2" stroke-width="5" stroke-linecap="round"/><path d="M14 5l28 11-28 11z" fill="var(--h3)" stroke="var(--h5)" stroke-width="1.500"/></svg>', MINE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2v44M2 24h44M8.500 8.500l31 31M39.500 8.500l-31 31" stroke="var(--h4)" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="24" r="14" fill="#0d0c0e" stroke="var(--h3)" stroke-width="2"/><circle cx="19" cy="18" r="3.500" fill="#efe9e2" opacity=".8"/></svg>';
       const zahl = i => nb[i].reduce((s, j) => s + minen.has(j), 0);
       const name = i => { const p = T(`Reihe ${Math.floor(i / n) + 1}, Spalte ${i % n + 1}: `, `Row ${Math.floor(i / n) + 1}, column ${i % n + 1}: `); kn[i].setAttribute('aria-label', p + (offen.has(i) ? (zahl(i) || T('leer', 'empty')) : flaggen.has(i) ? T('Flagge', 'flag') : T('zugedeckt', 'covered'))); };
       const melde = () => { set('m', num(K.m - flaggen.size)); set('f', num(offen.size / FREI * 100) + ' %'); N.daten(feld, { zustand: z, offen: offen.size, sicher: minen && z === 'spiel' ? kn.findIndex((_, i) => !offen.has(i) && !minen.has(i)) : '', mine: minen ? [...minen][0] : '' }); };

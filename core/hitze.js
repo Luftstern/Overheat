@@ -29,7 +29,7 @@
     zeig();
   };
   const zeig = () => {
-    const p = Math.round(r.wert * 250) / 250; if (p !== r.p) { r.p = p; r.kalt.style.transform = `scaleX(${1 - p})`; }
+    const p = Math.round(r.wert * 250) / 250; if (p !== r.p) { r.p = p; r.kalt.style.transform = `scaleX(${1 - p})`; r.spitze.style.transform = `translateX(${p * 100}%)`; r.spitze.style.opacity = Math.min(1, p * 4); if (CK.glut && !r.leise) CK.glut(r.an ? 1 : p * .7); }
     // Solange Overheat läuft, strahlt die Leiste Wärme auf die Seite ab
     if (r.an && !r.leise && !CK.calm() && !document.hidden && CK.fx && CK.fx.heiss) { const b = r.bar.getBoundingClientRect(); if (b.top > 0 && b.width) CK.fx.heiss(b.left + Math.random() * b.width, b.top, .22, 34); }
   };
@@ -39,11 +39,11 @@
     CK.emit('overheat', { an, g: r.g });
   };
 
-  const ende = () => { if (!r) return; clearInterval(r.uhr); const mal = r.mal; if (r.an) { r.an = false; CK.emit('overheat', { an: false, g: r.g }); } r.stage.classList.remove('overheat'); document.body.classList.remove('overheat'); r.bar.remove(); r = null; CK.musik && CK.musik.stop(); return mal; };
+  const ende = () => { if (!r) return; clearInterval(r.uhr); const mal = r.mal; if (r.an) { r.an = false; CK.emit('overheat', { an: false, g: r.g }); } r.stage.classList.remove('overheat'); document.body.classList.remove('overheat'); r.bar.remove(); r = null; if (CK.glut) CK.glut(0); CK.musik && CK.musik.stop(); return mal; };
   // Vom Kern beim Aufbau jeder Runde gerufen
   const mount = (g, stage) => {
-    ende(); if (OHNE.has(g.id)) return; const bar = h('<div class="hitze" aria-hidden="true"><i></i></div>'), t = performance.now();
-    stage.append(bar); r = { g, stage, bar, kalt: bar.firstElementChild, wert: 0, p: -1, an: false, rest: 0, mal: 0, vor: t, takt: t, k: TEMPO[g.id] || 1, leise: LEISE.has(g.id) };
+    ende(); if (OHNE.has(g.id)) return; const bar = h('<div class="hitze" aria-hidden="true"><span><i></i></span><b></b></div>'), t = performance.now();
+    stage.append(bar); r = { g, stage, bar, kalt: bar.querySelector('i'), spitze: bar.lastElementChild, wert: 0, p: -1, an: false, rest: 0, mal: 0, vor: t, takt: t, k: TEMPO[g.id] || 1, leise: LEISE.has(g.id) };
     r.uhr = setInterval(takt, 100); zeig();
   };
   CK.on('start', ({ g }) => { if (r) r.vor = r.takt = performance.now(); if (!STILL.has(g.id) && CK.musik) CK.musik.start(g.group); });
@@ -51,8 +51,11 @@
   CK.hitze = { gut, schlecht, ton, mount, ende, get wert() { return r ? r.wert : 0; }, get an() { return !!r && r.an; }, get mal() { return r ? r.mal : 0; } };
 
   CK.css(`
-  .stage>.root:not(:last-child){padding-top:14px}
-  .hitze{position:absolute;z-index:6;left:0;right:0;top:0;height:3px;pointer-events:none;background:linear-gradient(90deg,var(--h0),var(--h1) 22%,var(--h2) 45%,var(--h3) 66%,var(--h4) 83%,var(--h5))}
-  .hitze i{position:absolute;inset:0;background:color-mix(in srgb,var(--ink) 12%,var(--bg));transform-origin:right;transition:transform .16s linear}
-  .hitze.voll{height:5px;background:var(--h5)}`);
+  .stage>.root:not(:last-child){padding-top:20px}
+  .hitze{position:absolute;z-index:6;left:0;right:0;top:2px;height:8px;pointer-events:none}
+  .hitze span{position:absolute;inset:0;overflow:hidden;border-radius:4px;background:linear-gradient(#ffffff38,transparent 45%),linear-gradient(90deg,var(--h1),var(--h2) 35%,var(--h3) 70%,var(--h4) 92%,var(--h5))}
+  .hitze i{position:absolute;inset:0;background:linear-gradient(#0f0e10,#232125);transform-origin:right;transition:transform .16s linear}
+  .hitze b{position:absolute;inset:0;transition:transform .16s linear,opacity .2s}
+  .hitze b::before{content:"";position:absolute;left:-70px;top:-32px;width:100px;height:72px;background:radial-gradient(closest-side,color-mix(in srgb,var(--h3),transparent 45%),transparent)}
+  .hitze.voll span{background:linear-gradient(var(--h5),var(--h4));box-shadow:0 0 30px 4px color-mix(in srgb,var(--h3),transparent 35%)}.hitze.voll b{display:none}`);
 }

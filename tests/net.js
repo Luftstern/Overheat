@@ -1,6 +1,6 @@
 // Aufruf: node tests/net.js  (braucht Playwright). Prüft CK.board gegen eine nachgebaute Datenbank mit denselben Regeln wie in DB.md.
 const { chromium } = require('playwright'), path = require('path');
-const url = 'file://' + path.resolve(__dirname, '../index.html'), out = process.env.SHOTS;
+const url = 'file://' + path.resolve(__dirname, '../index.html') + '#optionen', out = process.env.SHOTS; // nicht die Startseite: die fragt die Rangliste schon beim Laden ab und füllt den 45-s-Speicher
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FEHLER ') + t); if (!c) bad++; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const until = async (f, ms = 9000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await f()) return true; await wait(100); } return false; };

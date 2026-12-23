@@ -69,64 +69,68 @@
 
   CK.css(`
   .g-fabrik svg{fill:none;stroke:currentColor;stroke-linecap:square;stroke-linejoin:miter}
-  .g-fabrik .szene{position:relative;height:54px;flex:none;overflow:hidden;border-bottom:1px solid var(--line)}
-  .g-fabrik .bahn{position:absolute;left:-44px;right:-44px;bottom:0;height:4px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 44px)}
-  .g-fabrik .lauf{position:absolute;inset:0 0 6px}
-  .g-fabrik .lauf i{position:absolute;left:0;bottom:0;width:30px;height:30px;background:var(--h4);color:var(--acci);font:500 14px/30px var(--mono);font-style:normal;text-align:center;will-change:transform}
-  .g-fabrik .lauf i::before,.g-fabrik .lauf i::after{content:"";position:absolute;inset:0;background:var(--h2);opacity:var(--w,0)}.g-fabrik .lauf i::after{background:var(--c3);opacity:var(--k,0)}
+  .g-fabrik .szene{position:relative;height:108px;flex:none;overflow:hidden;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}
+  .g-fabrik .bahn{position:absolute;left:-44px;right:-44px;bottom:0;height:46px;background:linear-gradient(#ffffff2b 0 1px,transparent 1px 24px,#0b0a0c 24px 26px,transparent 26px),radial-gradient(circle at 22px 35px,#4a464c 0 3px,#0b0a0c 4px 6px,transparent 7px) 0 0/44px 46px,repeating-linear-gradient(90deg,#0a090b 0 3px,#ffffff14 3px 4px,transparent 4px 44px),linear-gradient(#2d2a2f,#1e1c20 24px,#19171b 26px,#0f0e10)}
+  .g-fabrik .presse{position:absolute;left:0;top:0;bottom:0;width:104px;z-index:2;border-radius:0 0 10px 0;background:linear-gradient(90deg,#1b191d,#39363b 55%,#232125);box-shadow:inset -1px 0 0 #ffffff26,10px 0 22px #000c}
+  .g-fabrik .presse::before{content:"";position:absolute;left:0;right:0;top:26px;height:5px;background:linear-gradient(var(--h4),var(--h3));box-shadow:0 0 18px var(--h3)}
+  .g-fabrik .presse::after{content:"";position:absolute;right:0;top:42px;bottom:18px;width:9px;border-radius:4px 0 0 4px;background:linear-gradient(90deg,var(--h3),var(--h5));box-shadow:0 0 26px 4px var(--h3)}
+  .g-fabrik .lauf{position:absolute;inset:0 0 30px}
+  .g-fabrik .lauf i{position:absolute;left:0;bottom:0;width:48px;height:58px;color:#140806;font:800 24px/36px var(--display);font-style:normal;text-align:center;will-change:transform}
+  .g-fabrik .lauf i::before,.g-fabrik .lauf i::after{content:"";position:absolute;inset:0;border-radius:9px;clip-path:polygon(13% 0,87% 0,100% 88%,97% 100%,3% 100%,0 88%)}
+  .g-fabrik .lauf i::before{background:linear-gradient(#ffffff80 0 1px,transparent 1px) 50% 0/72% 100% no-repeat,linear-gradient(170deg,var(--h4),var(--h3) 60%) 50% 0/76% 38px no-repeat,linear-gradient(var(--h3) 30%,var(--h4) 65%,var(--h5))}
+  .g-fabrik .lauf i::after{opacity:var(--k,0);background:linear-gradient(#ffffff50 0 1px,transparent 1px) 50% 0/72% 100% no-repeat,linear-gradient(170deg,#454248,#262428 70%) 50% 0/76% 38px no-repeat,linear-gradient(#2a272c 40%,#19171b 70%,#0d0c0e)}
   .g-fabrik .lauf i span{position:relative;z-index:1}.g-fabrik .lauf i.aus{color:var(--ink)}
   .g-fabrik .halle{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.080fr);gap:clamp(24px,4vw,64px);position:relative}
-  .g-fabrik .werk{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:20px 0}
-  .g-fabrik .stand b{display:block;font:700 clamp(44px,5.500vw,76px)/.92 var(--ui);font-stretch:var(--breit,115%);letter-spacing:-.045em;color:var(--weiss,var(--ink));font-variant-numeric:tabular-nums;white-space:nowrap;margin-bottom:7px}
+  .g-fabrik .werk{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px 0}
+  .g-fabrik .stand b{display:block;font:900 clamp(60px,6.200vw,88px)/.9 var(--display);color:var(--weiss,var(--ink));font-variant-numeric:tabular-nums;white-space:nowrap;margin-bottom:7px}
   .g-fabrik .stand span{color:var(--mute)}
   .g-fabrik .boost{height:22px;visibility:hidden}.g-fabrik .boost.an{visibility:visible}
   .g-fabrik .boost em{font-style:normal;font-weight:600;font-size:15px;color:var(--acc);font-variant-numeric:tabular-nums}
-  .g-fabrik .platz{position:relative;width:100%;display:grid;min-height:176px;flex:1;max-height:290px}
-  .g-fabrik .kappe{position:relative;width:100%;height:100%;border:0;padding:0;border-radius:var(--r3,4px);color:var(--ink);background:var(--case);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:background .12s}
-  .g-fabrik .kappe:hover{background:var(--deep)}.g-fabrik .kappe.down{background:var(--c3)}
-  .g-fabrik .kappe .flaeche{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:14px 18px 16px;pointer-events:none}
-  .g-fabrik .kappe b{font:500 72px/1 var(--mono);color:var(--weiss,var(--ink))}
-  .g-fabrik .kappe small{font-size:16px;font-weight:600;white-space:nowrap}
-  .g-fabrik .flug{position:absolute;z-index:3;pointer-events:none;font:600 17px/1 var(--ui);color:var(--ink);white-space:nowrap;transform:translate(-50%,-50%);animation:fabrikflug .7s ease-out forwards}
-  .g-fabrik .flug.wort{color:var(--acc);font-size:20px}
+  .g-fabrik .platz{position:relative;width:100%;display:grid;min-height:220px;flex:1;max-height:244px}
+  .g-fabrik .kappe{position:relative;width:100%;height:100%;border:0;padding:0;background:none;color:var(--ink);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  .g-fabrik .kappe .nx-cv{-webkit-mask:radial-gradient(closest-side,#000 74%,transparent);mask:radial-gradient(closest-side,#000 74%,transparent)}
+  .g-fabrik .kappe b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .g-fabrik .kappe small{position:absolute;right:8px;bottom:8px;font:800 26px/1 var(--display);color:var(--acc);white-space:nowrap;pointer-events:none}
+  .g-fabrik .flug{position:absolute;z-index:3;pointer-events:none;font:800 26px/1 var(--display);color:var(--weiss);white-space:nowrap;transform:translate(-50%,-50%);animation:fabrikflug .7s ease-out forwards}
+  .g-fabrik .flug.wort{color:var(--acc);font-size:34px}
   @keyframes fabrikflug{to{transform:translate(-50%,-64px);opacity:0}}
-  .g-fabrik .goldtaste{position:absolute;z-index:4;width:60px;height:60px;border:2px solid var(--weiss,var(--ink));padding:0;border-radius:50%;background:radial-gradient(circle,var(--h5) 0 24%,var(--h4) 42%,var(--h3) 62%,transparent 72%)}
-  .g-fabrik .wortfeld{position:relative;width:100%;border-bottom:1px solid var(--line);padding:4px 0 10px;cursor:text}
-  .g-fabrik .wortfeld.an{border-color:var(--mute)}
-  .g-fabrik .wort{font:400 31px/1.35 var(--mono);font-stretch:87%;white-space:nowrap}
+  .g-fabrik .goldtaste{position:absolute;z-index:4;width:64px;height:60px;border:0;outline:3px solid var(--weiss);outline-offset:5px;padding:0;border-radius:12px;background:linear-gradient(170deg,#fff,var(--h5));box-shadow:0 8px 0 var(--h4),0 8px 34px 8px var(--h3)}
+  .g-fabrik .wortfeld{position:relative;width:100%;border-radius:10px;padding:10px 16px 12px;cursor:text;background:#0a090a;box-shadow:inset 0 2px 5px #000,0 1px 0 #ffffff17}
+  .g-fabrik .wortfeld.an{box-shadow:inset 0 2px 5px #000,0 0 0 2px color-mix(in srgb,var(--h3),transparent 30%)}
+  .g-fabrik .wort{font:400 31px/1.35 var(--mono);white-space:nowrap}
   .g-fabrik .wort i{font-style:normal;color:var(--mute)}.g-fabrik .wort i.ok{color:var(--acc);padding:0;margin:0}
   .g-fabrik .wort i.jetzt{color:var(--ink);box-shadow:-2px 0 0 var(--ink)}.g-fabrik .wort i.falsch{color:var(--err);text-decoration:line-through}
   .g-fabrik .wortfeld p{margin:3px 0 0;font-size:14px;color:var(--mute)}
   .g-fabrik .fserie{font-size:15px;color:var(--mute);min-height:23px}
   .g-fabrik .laden{padding:14px 0 20px;display:flex;flex-direction:column;gap:8px}
-  .g-fabrik .fwahl{display:flex;gap:4px}.g-fabrik .fwahl:first-child{margin-left:-10px}
-  .g-fabrik .fwahl button{position:relative;border:0;background:none;min-height:44px;min-width:44px;padding:4px 10px;color:var(--mute);font-weight:500;font-size:15px}
-  .g-fabrik .fwahl button:hover{color:var(--weiss,var(--ink))}.g-fabrik .fwahl button[aria-pressed=true]{color:var(--acc);font-weight:600}
-  .g-fabrik .fwahl em{font-style:normal;font-weight:600;font-size:13px;color:var(--ink);margin-left:6px;font-variant-numeric:tabular-nums}
-  .g-fabrik .fkopf{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);padding-bottom:6px;border-bottom:1px solid var(--line)}
-  .g-fabrik .fkopf .fwahl{flex:none;margin:0 -10px 0 0}
-  .g-fabrik .fkopf b{color:var(--ink);font-size:16px;margin-right:6px;font-variant-numeric:tabular-nums}
-  .g-fabrik .liste{display:grid;align-content:start}
-  .g-fabrik .ware{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:2px 14px;width:100%;min-height:58px;border:0;border-bottom:1px solid var(--line);padding:8px 0;text-align:left;background:none;color:var(--ink);user-select:none;-webkit-user-select:none;transition:background .1s}
-  .g-fabrik .ware svg{width:24px;height:24px;stroke-width:1.5}
-  .g-fabrik .ware strong{display:block;font-weight:600;font-size:16px;line-height:1.250}
-  .g-fabrik .ware strong em{font-style:normal;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .g-fabrik .ware small{display:block;font-size:13px;line-height:1.350;color:var(--mute);font-variant-numeric:tabular-nums}
-  .g-fabrik .ware .preis{text-align:right;white-space:nowrap;font-weight:600;font-size:15px;color:var(--acc);font-variant-numeric:tabular-nums}
-  .g-fabrik .ware .preis i{font-style:normal;display:block;font-size:13px;font-weight:500;line-height:1.2;color:var(--ink)}
-  .g-fabrik .ware:not(:disabled):hover{background:var(--deep)}.g-fabrik .ware:not(:disabled):active{background:var(--c3)}
-  .g-fabrik .ware:disabled{cursor:default;opacity:1}.g-fabrik .ware:disabled :is(strong,svg,.preis,.preis i){color:var(--mute)}
-  .g-fabrik .ware .anteil{position:absolute;left:0;bottom:-1px;height:2px;width:100%;transform-origin:left;transform:scaleX(0);transition:transform .2s}
+  .g-fabrik .fwahl{display:flex;gap:2px;padding:3px 4px 6px;border-radius:10px;background:#0a090a99;box-shadow:inset 0 1px 3px #000,inset 0 0 0 1px #ffffff0a;align-self:flex-start}
+  .g-fabrik .fwahl button{position:relative;border:0;border-radius:7px;background:none;min-height:44px;min-width:44px;padding:4px 10px;color:var(--mute);font-weight:500;font-size:15px}
+  .g-fabrik .fwahl button:hover{color:var(--weiss,var(--ink))}.g-fabrik .fwahl button[aria-pressed=true]{color:var(--weiss);font-weight:600;background:linear-gradient(170deg,#3d393e,#2a272b);box-shadow:inset 0 1px 0 #ffffff2e,0 3px 0 #0b0a0b}
+  .g-fabrik .fwahl em{font-style:normal;font-weight:600;font-size:13px;color:var(--acc);margin-left:6px;font-variant-numeric:tabular-nums}
+  .g-fabrik .fkopf{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);padding-bottom:4px}
+  .g-fabrik .fkopf .fwahl{flex:none;margin:0}
+  .g-fabrik .fkopf b{color:var(--ink);font:800 26px/1 var(--display);margin-right:6px;font-variant-numeric:tabular-nums}
+  .g-fabrik .liste{display:grid;align-content:start;gap:11px}
+  .g-fabrik .ware{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:2px 14px;width:100%;min-height:62px;border:0;border-radius:9px;padding:8px 16px 10px 14px;text-align:left;color:var(--ink);background:linear-gradient(170deg,#38353a,#262428 55%,#201e22);box-shadow:inset 0 1px 0 #ffffff2e,0 6px 0 #121113,0 10px 16px #0009;user-select:none;-webkit-user-select:none;transition:transform .05s,box-shadow .05s}
+  .g-fabrik .ware svg{width:30px;height:30px;stroke-width:1.4;color:var(--acc)}
+  .g-fabrik .ware strong{display:block;font:800 21px/1.150 var(--display)}
+  .g-fabrik .ware strong em{font-style:normal;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .g-fabrik .ware small{display:block;font-size:13px;line-height:1.350;color:#aaa39b;font-variant-numeric:tabular-nums}
+  .g-fabrik .ware .preis{text-align:right;white-space:nowrap;font:800 21px/1.1 var(--display);color:var(--acc);font-variant-numeric:tabular-nums}
+  .g-fabrik .ware .preis i{font-style:normal;display:block;font:500 13px/1.3 var(--ui);color:var(--ink)}
+  .g-fabrik .ware:not(:disabled):hover{background:linear-gradient(170deg,#454147,#302d32 55%,#29272b)}.g-fabrik .ware:not(:disabled):active{transform:translateY(4px);box-shadow:inset 0 1px 0 #ffffff1f,0 2px 0 #121113}
+  .g-fabrik .ware:disabled{cursor:default;opacity:1;background:#161517;transform:translateY(4px);box-shadow:inset 0 1px 0 #ffffff12,0 2px 0 #0b0a0b}.g-fabrik .ware:disabled :is(strong,svg,.preis,.preis i){color:var(--mute)}
+  .g-fabrik .ware .anteil{position:absolute;left:14px;bottom:4px;height:3px;border-radius:2px;width:calc(100% - 28px);transform-origin:left;transform:scaleX(0);transition:transform .2s}
   .g-fabrik .leer{color:var(--mute);font-size:15px;padding:10px 0}
   .g-fabrik .fneu{display:grid;gap:14px;justify-items:start;padding-top:8px}
   .g-fabrik .fneu .fzwei{display:flex;gap:40px;width:100%}
-  .g-fabrik .fneu .fzwei div{font-size:14px;color:var(--mute)}.g-fabrik .fneu .fzwei b{display:block;font:700 32px/1.1 var(--ui);font-stretch:var(--breit,115%);letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
-  .g-fabrik .weg{width:100%;height:4px;background:var(--line);overflow:hidden}
-  .g-fabrik .weg i{display:block;height:100%;width:0;background:var(--acc)}
+  .g-fabrik .fneu .fzwei div{font-size:14px;color:var(--mute)}.g-fabrik .fneu .fzwei b{display:block;font:900 54px/1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+  .g-fabrik .weg{width:100%;height:12px;border-radius:4px;background:#0d0c0e;box-shadow:0 0 0 3px #0a090a,0 0 0 4px #ffffff14;overflow:hidden}
+  .g-fabrik .weg i{display:block;height:100%;width:0;background:linear-gradient(var(--h4),var(--h3))}
   .g-fabrik [hidden]{display:none!important}
   @media(max-width:760px){
   .g-fabrik .halle{grid-template-columns:minmax(0,1fr);gap:0}
-  .g-fabrik .szene{height:44px}.g-fabrik .werk{padding:14px 0 12px;gap:10px}.g-fabrik .platz{min-height:190px}}`);
+  .g-fabrik .szene{height:104px}.g-fabrik .presse{width:64px}.g-fabrik .werk{padding:14px 0 12px;gap:10px}.g-fabrik .platz{min-height:230px}}`);
 
   CK.game({
     id: 'fabrik', key: 'G', name: T('Werk', 'Works'), group: 'click', tags: ['idle'], desc: T('Tasten herstellen, Maschinen kaufen', 'Make keys, buy machines'),
@@ -136,10 +140,10 @@
       let d = ctx.data; if (typeof d !== 'object' || Array.isArray(d)) d = CK.S.data.fabrik = {};
       heal(d);
       ctx.el.innerHTML = `
-      <div class="szene" aria-hidden="true"><div class="bahn"></div><div class="lauf"></div></div>
+      <div class="szene" aria-hidden="true"><div class="bahn"></div><div class="lauf"></div><div class="presse"></div></div>
       <div class="halle"><div class="werk">
         <div class="stand"><b data-k>0</b><span data-r></span><div class="boost"><em></em></div></div>
-        <div class="platz"><button class="kappe" aria-label="${T('Taste herstellen', 'Make a key')}"><span class="flaeche"><b></b><small></small></span></button></div>
+        <div class="platz"><button class="kappe" aria-label="${T('Taste herstellen', 'Make a key')}"><b></b><small></small></button></div>
         <div class="wortfeld"><div class="wort"></div><p data-hin></p></div>
         <div class="fserie"></div>
       </div><div class="laden">
@@ -152,12 +156,19 @@
       const q = s => $(s, ctx.el), all = s => [...ctx.el.querySelectorAll(s)];
       const set = (e, t) => { if (e._t !== t) { e._t = t; e.textContent = t; } };
       const cls = (e, c, on) => { if (e.classList.contains(c) !== on) e.classList.toggle(c, on); };
-      const werk = q('.werk'), platz = q('.platz'), kappe = q('.kappe'), wort = q('.wort'), feld = q('.wortfeld'), G = CK.neu.glut(ctx, kappe, { zelle: 11, kalt: .974, staerke: .68 });
+      const werk = q('.werk'), platz = q('.platz'), kappe = q('.kappe'), wort = q('.wort'), feld = q('.wortfeld'), N = CK.neu, F = N.funken(ctx);
+      // Die große Taste: Zustand ändern die Eingaben, gemalt wird im nächsten Bild und nur, solange sich etwas bewegt
+      let gl = 0, druck = 0, unten = false, leg = '';
+      const male = (V, dt) => {
+        const g = V.g, h = Math.min(V.ph * .62, V.pw * .52), w = h * 1.14, X = V.pw / 2, Y = V.ph * .58; druck += ((unten ? 1 : 0) - druck) * (dt ? Math.min(1, dt / (unten ? 14 : 34)) : 0); if (!unten && druck < .01) druck = 0; gl = Math.max(0, gl - dt / 1500); const k = Math.min(1, gl * 1.15);
+        V.leer(); V.los(); CK.stoff.schein(g, X, Y, h * 1.7, .16 + k * .6); N.kappe(g, X, Y, w, h, { d: V.d, heiss: k, druck, text: leg, schrift: .62 }); F.step(dt / 1000); F.draw(V); return unten || druck > 0 || gl > 0;
+      };
+      const Z = N.tisch(ctx, kappe, male), glueh = (k, n = 0) => { gl = Math.min(1, gl + k); const V = Z.V; if (n) F.add(V.pw / 2, V.ph * .4, n, '', { v: 380, t: .7, a0: -Math.PI, a1: 0 }); Z.weck(); };
       const E = { k: all('[data-k]'), r: q('[data-r]'), boost: q('.boost'), boostT: q('.boost em'), leg: q('.kappe b'), val: q('.kappe small'), hin: q('[data-hin]'), serie: q('.fserie'), gek: q('[data-gek]'), leer: q('.leer'), gold: q('[data-gold]'), bonus: q('[data-bonus]'), plus: q('[data-plus]'), weg: q('.weg i'), ziel: q('[data-ziel]'), neu: q('[data-neu]'), ges: q('[data-gesamt]') };
 
       /* ---------- Rechnen ---------- */
       let combo = 0, typing = false, touch = false, typer, r = rate(d);
-      const hitze = () => { const x = kappe.clientWidth / 2, y = kappe.clientHeight / 2; for (const k of [-1, 0, 1]) G.add(x + k * x * .5, y, .16 + Math.min(.3, combo * .03), 70); };
+      const hitze = () => glueh(.3 + Math.min(.4, combo * .05), 14 + combo);
       const boosted = () => Date.now() < d.until ? BUFF : 1;
       const add = v => { d.keys += v; d.run += v; d.total += v; };
       const offline = ms => { const v = r * Math.min(ms, AWAY_MAX) / 1000 * .5; add(v); if (ms >= 60000 && v >= 1) CK.toast(T(`Während du weg warst, kamen ${big(v)} Tasten dazu.`, `While you were away you gained ${big(v)} keys.`)); };
@@ -173,33 +184,33 @@
       const lauf = q('.lauf'), band = q('.bahn'), caps = []; let width = lauf.clientWidth, queue = 0, off = 0, since = 1e9;
       const level = () => r <= 0 ? 0 : Math.min(1, .12 + Math.log10(1 + r) / 7);
       // Tasten kommen links heiß heraus und kühlen auf dem Weg nach rechts ab
-      const kuehl = c => { const f = Math.min(1, Math.max(0, c.x / Math.max(1, width - 30))), s = Math.round(f * 24); if (s === c.s) return; c.s = s; c.e.style.setProperty('--w', Math.min(1, s / 12)); c.e.style.setProperty('--k', Math.max(0, (s - 10) / 14)); c.e.classList.toggle('aus', s >= 9); };
+      const kuehl = c => { const f = Math.min(1, Math.max(0, c.x / Math.max(1, width * .7))), s = Math.round(f * 24); if (s === c.s) return; c.s = s; c.e.style.setProperty('--k', Math.min(1, s / 20)); c.e.classList.toggle('aus', s >= 11); };
       const cap = x => { const e = h(`<i><span>${pick([...'ASDFGHJKLQWERTZ'])}</span></i>`); e.style.transform = `translateX(${x}px)`; lauf.append(e); const c = { e, x }; caps.push(c); kuehl(c); };
-      const still = () => { const n = r <= 0 ? 0 : Math.max(1, Math.round(level() * width / 44)); if (caps.length === n) return; caps.splice(0).forEach(c => c.e.remove()); for (let i = 0; i < n; i++) cap((i + .5) * width / n - 15); };
+      const still = () => { const n = r <= 0 ? 0 : Math.max(1, Math.round(level() * width / 60)); if (caps.length === n) return; caps.splice(0).forEach(c => c.e.remove()); for (let i = 0; i < n; i++) cap((i + .5) * width / n - 24); };
       if (!ctx.reduced) ctx.frame(dt => {
         const l = level(), v = (l || caps.length || queue ? 45 + 75 * l : 0) * dt / 1000; if (!v) return;
         off = (off + v) % 44; band.style.transform = `translateX(${off}px)`; since += v;
         for (let i = caps.length - 1; i >= 0; i--) { const c = caps[i]; c.x += v; if (c.x > width) { c.e.remove(); caps.splice(i, 1); } else { c.e.style.transform = `translateX(${c.x}px)`; kuehl(c); } }
-        if (since >= 42 && queue || l && since >= 42 + 240 * (1 - l) ** 2) { queue = Math.max(0, queue - 1); since = 0; cap(-30); }
+        if (since >= 58 && queue || l && since >= 58 + 240 * (1 - l) ** 2) { queue = Math.max(0, queue - 1); since = 0; cap(q('.presse').clientWidth - 48); }
       });
       else ctx.every(still, 500);
-      if (!ctx.reduced && r > 0) for (let x = width - 40, g = 42 + 240 * (1 - level()) ** 2; x > 0; x -= g) cap(x); // Band läuft beim Öffnen schon
+      if (!ctx.reduced && r > 0) for (let x = width - 50, g = 58 + 240 * (1 - level()) ** 2; x > 70; x -= g) cap(x); // Band läuft beim Öffnen schon
       ctx.on(window, 'resize', () => { width = lauf.clientWidth; });
 
       /* ---------- Klicken ---------- */
       let press = 0;
-      const down = () => { kappe.classList.add('down'); const me = ++press; ctx.after(() => { if (me === press) kappe.classList.remove('down'); }, 90); };
+      const down = () => { unten = true; druck = Math.max(druck, .7); Z.weck(); const me = ++press; ctx.after(() => { if (me === press) unten = false; }, 80); };
       const fly = (t, x, y, c = '') => { if (ctx.reduced || werk.querySelectorAll('.flug').length > 16) return; const e = h(`<span class="flug ${c}"></span>`); e.textContent = t; e.style.left = x + 'px'; e.style.top = y + 'px'; werk.append(e); ctx.after(() => e.remove(), 900); };
       const mid = e => { const a = werk.getBoundingClientRect(), b = e.getBoundingClientRect(); return [b.left - a.left + b.width / 2, b.top - a.top + b.height / 2]; };
       const tap = (x, y) => { const v = klick(d) * boosted(); add(v); queue = Math.min(3, queue + 1); ctx.sound('click'); down(); fly('+' + small(v), x, y); paint(); };
-      ctx.on(kappe, 'pointerdown', e => { if (e.pointerType === 'mouse' && e.button) return; const b = werk.getBoundingClientRect(); tap(e.clientX - b.left + Math.random() * 28 - 14, e.clientY - b.top - 14); const k = kappe.getBoundingClientRect(); G.add(e.clientX - k.left, e.clientY - k.top, .34, 42); });
+      ctx.on(kappe, 'pointerdown', e => { if (e.pointerType === 'mouse' && e.button) return; const b = werk.getBoundingClientRect(); tap(e.clientX - b.left + (Math.random() < .5 ? -1 : 1) * (80 + Math.random() * 40), e.clientY - b.top - 24); glueh(.13); });
       ctx.on(kappe, 'keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); });
       ctx.on(kappe, 'click', e => { if (e.detail === 0) { tap(...mid(kappe)); hitze(); } });
 
       /* ---------- Tippen ---------- */
       let word = '', pos = 0, bad = false, wrong = false;
       const next = () => { let w; do w = pick(WORDS); while (w === word); word = w; pos = 0; bad = wrong = false; };
-      const drawWord = () => { wort.innerHTML = [...word].map((c, i) => `<i class="${i < pos ? 'ok' : i === pos ? (wrong ? 'falsch' : 'jetzt') : ''}">${c}</i>`).join(''); set(E.leg, word[pos] === 'ß' ? 'ß' : word[pos].toUpperCase()); };
+      const drawWord = () => { wort.innerHTML = [...word].map((c, i) => `<i class="${i < pos ? 'ok' : i === pos ? (wrong ? 'falsch' : 'jetzt') : ''}">${c}</i>`).join(''); leg = word[pos] === 'ß' ? 'ß' : word[pos].toUpperCase(); set(E.leg, leg); Z.weck(); };
       const char = c => {
         if (!c.trim()) return;
         if (c.toLowerCase() !== word[pos]) { if (!wrong) ctx.sound('error'); bad = wrong = true; combo = 0; drawWord(); paint(); return; }
@@ -229,7 +240,7 @@
         const me = gold;
         gold.style[pick(['left', 'right'])] = rnd(10, 90) + 'px'; gold.style.top = rnd(10, 100) + 'px'; platz.append(gold);
         gold.onclick = e => {
-          if (gold !== me) return; const [x, y] = mid(me); G.add(kappe.clientWidth / 2, kappe.clientHeight / 2, .9, 130); hide(); refocus(e); ctx.sound('win');
+          if (gold !== me) return; const [x, y] = mid(me); glueh(1, 60); hide(); refocus(e); ctx.sound('win');
           if (Math.random() < .5) { d.until = Date.now() + BUFF_MS; fly(T(`${BUFF}-fach`, `×${BUFF}`), x, y, 'wort'); CK.toast(T(`Heiße Taste: ${BUFF_MS / 1000} Sekunden lang alles ${BUFF}-fach`, `Hot key: everything ×${BUFF} for ${BUFF_MS / 1000} seconds`)); }
           else { const v = Math.max(25 * klick(d), r * 90); add(v); fly('+' + big(v), x, y, 'wort'); CK.toast(T(`Heiße Taste: ${big(v)} Tasten auf einen Schlag`, `Hot key: ${big(v)} keys at once`)); }
           paint();
@@ -267,7 +278,7 @@
         if (!armed) { const me = armed = performance.now(); ctx.after(() => { if (armed === me) disarm(); }, 6000); paint(); return; }
         if (performance.now() - armed < 400) return; // Doppelklick zählt nicht als Bestätigung
         d.gold += g; d.keys = d.run = d.until = 0; d.n = MACH.map(() => 0); d.up = {}; combo = 0; armed = 0; r = 0; hideGold();
-        caps.splice(0).forEach(c => c.e.remove()); open('mach'); setQty(1); ctx.sound('erupt', .8); G.add(kappe.clientWidth / 2, kappe.clientHeight / 2, 1, 200); CK.toast(T(`Neues Werk eröffnet, ${big(g)} Kerne dazu.`, `New works opened, ${big(g)} cores added.`)); paint(); save(); refocus(e);
+        caps.splice(0).forEach(c => c.e.remove()); open('mach'); setQty(1); ctx.sound('erupt', .8); glueh(1, 80); CK.toast(T(`Neues Werk eröffnet, ${big(g)} Kerne dazu.`, `New works opened, ${big(g)} cores added.`)); paint(); save(); refocus(e);
       });
       const hideGold = () => { if (gold) hide(); };
 

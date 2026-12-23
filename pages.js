@@ -1,4 +1,4 @@
-/* Seiten, Teil 1: gemeinsame Helfer (Bereiche, Medaillen, Spielzeilen, Messfeld, Schnellstart), Spiele-Bibliothek, Bereichsseiten.
+/* Seiten, Teil 1: gemeinsame Helfer (Bereiche, Medaillen, Cover-Kacheln, Schnellstart), Spiele-Bibliothek als Cover-Wand, Bereichsseiten.
    Startseite: pages/start.js. Profil, Statistik, Erfolge, Rangliste: pages/ich.js. Optionen: pages/optionen.js. */
 {
   const { T, $, esc, h, num, games, byId } = CK;
@@ -48,74 +48,31 @@
   const isFav = g => !!data('fav')[g.id];
   const toggleFav = g => { const f = data('fav'); if (f[g.id]) delete f[g.id]; else f[g.id] = Date.now(); CK.save(); CK.sound('click'); return !!f[g.id]; };
 
-  /* ---------- Messfeld: die Skala bis zum Richtwert (oder Rekord), darüber die eigenen Runden als Wärme ---------- */
-  const heat = v => CK.heatText ? CK.heatText(v) : 'var(--acc)';
-  const still = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion:reduce)').matches;
+  /* ---------- Cover-Kacheln ---------- */
   const warm = g => Math.min(1, CK.bestRatio(g)); // eigener Bestwert auf der Hitzeskala
-  const hash = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 11);
-  const FW = 88, FH = 30, RAND = .1; // Zellen; links und rechts bleibt Rand, damit die Wärme auslaufen kann
-  const wolke = g => {
-    const d = new Float32Array(FW * FH), b = g.par && bestOf(g); if (!b) return d;
-    const top = Math.max(1, b.ratio), runs = [...b.r.hist.slice(-24).map(x => CK.ratio(g, x.s, b.v)), b.ratio], k = hash(g.id); let max = 0;
-    runs.forEach((q, n) => {
-      const cx = (RAND + Math.min(1, q / top) * (1 - 2 * RAND)) * FW, cy = FH * (.62 - ((k >>> n % 9) + n * 7) % 10 * .03), r = 3.4 + (k + n * 5) % 4 * .7, p = .35 + .65 * (n + 1) / runs.length;
-      for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) d[y * FW + x] += p * Math.exp(-(((x - cx) / r) ** 2 + ((y - cy) / (r * .92)) ** 2));
-    });
-    for (const v of d) if (v > max) max = v; const f = Math.max(.3, Math.min(1, b.ratio)) * .92 / max; for (let i = 0; i < d.length; i++) d[i] *= f; return d;
-  };
-  const maleFeld = (cv, ziel) => {
-    const x = cv.getContext('2d'), img = x.createImageData(FW, FH), von = cv._d || new Float32Array(FW * FH), jetzt = cv._d = new Float32Array(FW * FH); cancelAnimationFrame(cv._r); const t0 = performance.now();
-    const step = () => {
-      const t = still() ? 1 : Math.min(1, (performance.now() - t0) / 180), e = 1 - (1 - t) ** 3;
-      for (let i = 0; i < ziel.length; i++) { const v = jetzt[i] = von[i] + (ziel[i] - von[i]) * e, c = CK.heatRGB(v), j = i * 4; img.data[j] = c[0]; img.data[j + 1] = c[1]; img.data[j + 2] = c[2]; img.data[j + 3] = Math.max(0, Math.min(255, (v - .02) * 640)); }
-      x.putImageData(img, 0, 0); if (t < 1) cv._r = requestAnimationFrame(step);
-    };
-    step();
-  };
-  // Ein Spiel groß: Name, eigener Wert, nächstes Ziel, Messfeld. zeig(g, label) tauscht den Inhalt.
-  const messung = (knopf = true) => {
-    const e = h(`<section class="sp-mf"><div class="sp-mt"><p class="sp-ml"></p><h2><a></a></h2><p class="sp-md"></p><p class="sp-mw"></p>${knopf ? `<div class="acts"><a class="btn go">${T('Spielen', 'Play')}</a></div>` : ''}</div><div class="sp-ms"><canvas width="${FW}" height="${FH}" aria-hidden="true"></canvas><div class="skala"><i hidden></i></div><p><span></span><span></span></p></div></section>`);
-    e.zeig = (g, label = '') => {
-      if (e._g === g && e._l === label) return; e._g = g; e._l = label; const b = g.par ? bestOf(g) : null, nx = nextText(g), v = b ? b.v : CK.variant(g, CK.optsOf(g)), par = g.par && CK.parOf(g, v), [a, z] = e.querySelectorAll('.sp-ms p span'), i = $('.skala i', e), vn = b && variantName(g, b.v);
-      $('.sp-ml', e).textContent = label; e.querySelectorAll('.sp-mt a').forEach(l => l.href = '#' + g.id); $('h2 a', e).textContent = g.name; $('.sp-md', e).textContent = g.desc;
-      $('.sp-mw', e).innerHTML = b ? `<b style="color:${heat(Math.min(1, b.ratio))}">${esc(CK.fmt(g, b.r.best))}</b><span>${[vn && esc(vn), nx && esc(nx)].filter(Boolean).join('<br>')}</span>` : `<span>${g.par ? `${T('Noch kein Wert.', 'No score yet.')} ${esc(nx)}` : T('Ohne Rekord', 'No records')}</span>`;
-      $('.sp-ms', e).style.visibility = g.par ? '' : 'hidden'; if (!g.par) return;
-      const over = b && b.ratio > 1; a.textContent = b ? T(`${num(b.r.n)} ${b.r.n === 1 ? 'Runde' : 'Runden'}`, `${num(b.r.n)} ${b.r.n === 1 ? 'round' : 'rounds'}`) : T('kalt', 'cold');
-      z.textContent = over ? `${T('Rekord', 'Best')} ${CK.fmt(g, b.r.best)}` : `${T('Richtwert', 'Target')} ${CK.fmt(g, par)}`;
-      i.hidden = !b; if (b) i.style.left = (over ? 1 / b.ratio : b.ratio) * 100 + '%'; i.title = over ? T('Richtwert', 'Target') : T('dein Rekord', 'your best');
-      maleFeld($('canvas', e), wolke(g));
-    };
-    return e;
-  };
-  const feature = (g, label) => { const e = messung(); e.classList.add('feat'); e.dataset.zone = zoneId(g); e.zeig(g, label); return e; };
-
-  /* ---------- Spielzeilen ---------- */
   const favBtn = g => { const b = h(`<button class="fav" type="button" aria-pressed="${isFav(g)}" aria-label="${esc(T(`${g.name} als Favorit merken`, `Mark ${g.name} as favourite`))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v16l-5-4.500L7 20z"/></svg></button>`); b.onclick = () => b.setAttribute('aria-pressed', toggleFav(g)); return b; };
-  const wert = g => !g.par ? '' : CK.plays(g) ? `<b style="color:${heat(warm(g))}">${esc(bestText(g))}</b>` : g.isNew ? T('neu', 'new') : '–';
-  const card = g => { const e = h(`<div class="sp-sz sp-kurz" data-id="${g.id}" data-zone="${zoneId(g)}"><a href="#${g.id}"><span class="sp-sn${CK.plays(g) ? ' an' : ''}">${esc(g.name)}</span><span class="sp-sw">${wert(g)}</span></a></div>`); e.append(favBtn(g)); return e; };
-  const zeile = (g, mitBereich) => {
-    const t = lastPlayed(g), e = h(`<div class="sp-sz sp-lang" data-id="${g.id}" data-zone="${zoneId(g)}"><a href="#${g.id}"><span class="sp-sn${CK.plays(g) ? ' an' : ''}">${esc(g.name)}</span><span class="sp-sd">${mitBereich ? `<i>${zoneOf(g).name}</i>` : ''}${esc(g.desc)}</span><span class="sp-sw">${wert(g)}</span><span class="sp-sm" aria-hidden="true">${g.par ? `<i style="clip-path:inset(0 ${100 - warm(g) * 100}% 0 0)"></i>` : ''}</span><span class="sp-sx">${g.par ? esc(nextText(g) || T('erreicht', 'reached')) : T('ohne Rekord', 'no records')}</span><span class="sp-st">${t ? ago(t) : ''}</span></a></div>`);
+  // Zeile unter dem Namen: Rekord, sonst Bereich. ziel: zusätzlich der Wert für die nächste Medaille. extra: Text darüber (HTML).
+  const info = (g, ziel, extra = '') => {
+    const nx = ziel && g.par ? nextText(g) : '', w = g.par && CK.plays(g) ? `<i class="sp-wert">${esc(bestText(g))}</i>` : g.isNew ? T('Neu', 'New') : ziel ? g.par ? T('Noch kein Wert', 'No score yet') : T('Ohne Rekord', 'No records') : zoneOf(g).name;
+    return `${extra}${w}${nx ? `<i class="sp-ziel">${esc(nx)}</i>` : ''}`;
+  };
+  const card = (g, { ziel, gross, label } = {}) => {
+    const e = h(`<div class="sp-sz${gross ? ' sp-gross' : ''}" data-id="${g.id}" data-zone="${zoneId(g)}">${CK.kachel(g, { klasse: 'sp-k', info: info(g, ziel || gross, label ? `<i class="sp-label">${label}</i>` : '') })}${g.par && CK.plays(g) ? `<span class="sp-glut fl-${zoneId(g)}" aria-hidden="true"><i style="width:${(warm(g) * 100).toFixed(1)}%"></i></span>` : ''}</div>`);
     e.append(favBtn(g)); return e;
   };
-  const tabelle = (l, mitBereich) => { const x = h(`<div class="sp-sliste"><div class="sp-skopf" aria-hidden="true"><span>${T('Spiel', 'Game')}</span><span></span><span class="sp-sw">${T('Bestwert', 'Best')}</span><span></span><span>${T('Nächstes Ziel', 'Next goal')}</span><span>${T('Zuletzt', 'Last')}</span></div></div>`); x.append(...l.map(g => zeile(g, mitBereich))); return x; };
-  const row = (g, sub) => h(`<a class="gl" href="#${g.id}" data-zone="${zoneId(g)}"><span class="gn"><strong>${esc(g.name)}</strong><small>${sub}</small></span>${g.par ? medalSvg(medal(g)) : ''}</a>`);
-  const poster = g => `<svg class="pic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.500" aria-hidden="true">${g.icon || ''}</svg>`;
+  const row = (g, sub) => h(`<a class="gl fl-${zoneId(g)}" href="#${g.id}" data-zone="${zoneId(g)}">${CK.cover(g.id, 'sp-klein')}<span class="gn"><strong>${esc(g.name)}</strong><small>${sub}</small></span>${g.par ? medalSvg(medal(g)) : ''}</a>`);
   // Am nächsten an der nächsten Medaille; ohne Werte das erste ungespielte Spiel.
   const naechstes = l => {
     const par = l.filter(g => g.par), fehlt = g => { const m = medal(g); return (CUT[m + 1] - CK.bestRatio(g)) / CUT[m + 1]; }, nah = par.filter(g => CK.plays(g) && nextMedal(g)).sort((a, b) => fehlt(a) - fehlt(b))[0];
     if (nah) return [nah, T('Kurz vor dem nächsten Ziel', 'Close to the next goal')]; const g = par.find(x => !CK.plays(x)) || l[0]; return [g, g && CK.plays(g) ? T('Alles erreicht', 'All goals reached') : T('Noch nicht gespielt', 'Not played yet')];
   };
-  // Überfahren oder Fokus zeigt das Spiel unten im Messfeld, Pfeiltasten wandern durch die Zeilen.
-  const verbinde = (el, liste, mess, leer) => {
-    const zeig = e => { const z = e.target.closest('.sp-sz'), g = z && byId[z.dataset.id]; if (g) mess.zeig(g, `${zoneOf(g).name}${lastPlayed(g) ? `, ${ago(lastPlayed(g))}` : ''}`); };
-    liste.addEventListener('pointerover', e => { if (e.pointerType !== 'touch') zeig(e); }); liste.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) zeig(e); });
-    liste.addEventListener('keydown', e => {
-      const z = e.target.closest('.sp-sz'), d = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 2, ArrowLeft: -2 }[e.key]; if (!z || !d || e.ctrlKey || e.metaKey || e.altKey) return; const all = [...liste.querySelectorAll('.sp-sz')], at = all.indexOf(z); let to;
-      if (Math.abs(d) === 1) { to = all[at + d]; if (!to && d < 0 && leer) { e.preventDefault(); return leer.focus(); } }
-      else { const r = z.getBoundingClientRect(), q = all.map(x => ({ x, r: x.getBoundingClientRect() })).filter(o => d > 0 ? o.r.left >= r.right - 1 : o.r.right <= r.left + 1); const kante = d > 0 ? Math.min(...q.map(o => o.r.left)) : Math.max(...q.map(o => o.r.left)); to = (q.filter(o => Math.abs(o.r.left - kante) < 4).sort((a, b) => Math.abs(a.r.top - r.top) - Math.abs(b.r.top - r.top))[0] || {}).x; }
-      if (to) { e.preventDefault(); $('a', to).focus(); }
-    });
-  };
+  // Pfeiltasten wandern durch die Wand: links und rechts der Reihe nach, hoch und runter in der Spalte.
+  const wandern = (liste, leer) => liste.addEventListener('keydown', e => {
+    const z = e.target.closest('.sp-sz,.sp-tor'), k = e.key; if (!z || !/^Arrow/.test(k) || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); const all = [...liste.querySelectorAll('.sp-sz,.sp-tor')], at = all.indexOf(z); let to;
+    if (k === 'ArrowLeft' || k === 'ArrowRight') to = all[at + (k === 'ArrowRight' ? 1 : -1)];
+    else { const r = z.getBoundingClientRect(), ab = k === 'ArrowDown', q = all.map(x => [x, x.getBoundingClientRect()]).filter(([, o]) => ab ? o.top >= r.bottom - 2 : o.bottom <= r.top + 2); if (!q.length) { if (!ab && leer) leer.focus(); return; } const y = ab ? Math.min(...q.map(o => o[1].top)) : Math.max(...q.map(o => o[1].bottom)); to = q.filter(o => Math.abs((ab ? o[1].top : o[1].bottom) - y) < 4).sort((a, b) => Math.abs(a[1].left - r.left) - Math.abs(b[1].left - r.left))[0][0]; }
+    if (to) { const a = to.matches('a') ? to : $('a', to); a.focus(); a.scrollIntoView({ block: 'nearest' }); }
+  });
 
   /* ---------- Suche ---------- */
   const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
@@ -166,18 +123,23 @@
   const FILTER = [['kurz', T('Unter 40 Sekunden', 'Under 40 seconds'), g => g.quick], ['neu', T('Neu', 'New'), g => g.isNew], ['nie', T('Nie gespielt', 'Never played'), g => !lastPlayed(g) && !CK.plays(g)], ['fav', T('Gemerkt', 'Saved'), isFav]];
   const SORT = [['zone', T('nach Bereich', 'by area')], ['name', 'A–Z'], ['offen', T('nächstes Ziel zuerst', 'closest goal first')], ['medaille', T('bester Wert zuerst', 'best score first')], ['zuletzt', T('zuletzt gespielt', 'last played')], ['oft', T('meistgespielt', 'most played')]];
   CK.pages.spiele = () => {
-    const el = h(`<section class="page lib"><h1 class="vh">${T('Spiele', 'Games')}</h1><label class="such"><input id="suche" type="search" placeholder="${T(`${games.length} Spiele durchsuchen`, `Search ${games.length} games`)}" aria-label="${T('Spiel suchen', 'Find a game')}" autocomplete="off" autocapitalize="off" spellcheck="false"></label><div class="sp-werkz"><div class="sp-zf" role="group" aria-label="${T('Bereich', 'Area')}">${[{ id: '', name: T('Alle', 'All') }, ...ZONES].map(z => `<button class="sp-wahl" type="button" data-z="${z.id}">${z.name}</button>`).join('')}</div><div class="sp-ff" role="group" aria-label="${T('Filter', 'Filters')}">${FILTER.map(([i, n]) => `<button class="sp-wahl" type="button" data-f="${i}">${n}</button>`).join('')}</div><label class="sp-sort"><span class="vh">${T('Sortieren', 'Sort')}</span><select>${SORT.map(([i, n]) => `<option value="${i}"${lib.sort === i ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div><p class="vh" id="anzahl" role="status"></p><div class="sp-aus"></div></section>`), inp = $('#suche', el), out = $('.sp-aus', el), mess = messung(false); mess.classList.add('sp-unten'); el.append(mess);
+    const el = h(`<section class="page lib"><div class="sp-kopf"><h1>${T('Spiele', 'Games')}</h1><div class="sp-zf" role="group" aria-label="${T('Bereich', 'Area')}">${[{ id: '', name: T('Alle', 'All') }, ...ZONES].map(z => `<button class="sp-wahl${z.id ? ' fl-' + z.id : ''}" type="button" data-z="${z.id}">${z.name}</button>`).join('')}</div><label class="such">${ico('search')}<input id="suche" type="search" placeholder="${T(`${games.length} Spiele durchsuchen`, `Search ${games.length} games`)}" aria-label="${T('Spiel suchen', 'Find a game')}" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>
+      <div class="sp-werkz"><div class="sp-ff" role="group" aria-label="${T('Filter', 'Filters')}">${FILTER.map(([i, n]) => `<button class="sp-wahl" type="button" data-f="${i}">${n}</button>`).join('')}</div><label class="sp-sort"><span class="vh">${T('Sortieren', 'Sort')}</span><select>${SORT.map(([i, n]) => `<option value="${i}"${lib.sort === i ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div><p class="vh" id="anzahl" role="status"></p><div class="sp-aus"></div></section>`), inp = $('#suche', el), out = $('.sp-aus', el);
     inp.value = lib.q; let list = [];
     const draw = () => {
-      const q = lib.q.trim(); let l = games.filter(g => (!lib.zone || zoneId(g) === lib.zone) && FILTER.every(([i, , f]) => !lib.f[i] || f(g))); if (q) l = search(lib.q, l);
+      const q = lib.q.trim(); let l = games.filter(g => (!lib.zone || zoneId(g) === lib.zone) && FILTER.every(([i, , f]) => !lib.f[i] || f(g))); const alle = l.length === games.length; if (q) l = search(lib.q, l);
       const rest = g => { const m = medal(g); return !nextMedal(g) ? 9 : CK.plays(g) ? (CUT[m + 1] - CK.bestRatio(g)) / CUT[m + 1] : 2; };
       const by = { name: (a, b) => a.name.localeCompare(b.name, CK.locale), zuletzt: (a, b) => lastPlayed(b) - lastPlayed(a), oft: (a, b) => CK.plays(b) - CK.plays(a), medaille: (a, b) => CK.bestRatio(b) - CK.bestRatio(a), offen: (a, b) => rest(a) - rest(b) }[lib.sort]; if (by && !q) l.sort(by);
       list = l; $('#anzahl', el).textContent = l.length === games.length ? T(`${l.length} Spiele`, `${l.length} games`) : T(`${l.length} von ${games.length} Spielen`, `${l.length} of ${games.length} games`);
-      mess.hidden = !l.length;
-      if (!l.length) { const nurFav = lib.f.fav && !Object.keys(data('fav')).length, e = h(`<div class="nix"><h2>${nurFav ? T('Noch nichts gemerkt', 'Nothing saved yet') : T('Kein Spiel passt', 'No game matches')}</h2><p class="mute">${nurFav ? T('Das Lesezeichen am Ende einer Zeile merkt ein Spiel.', 'The bookmark at the end of a row saves a game.') : T('Nimm einen Filter weg oder such nach etwas anderem.', 'Remove a filter or search for something else.')}</p><button class="btn go" type="button">${T('Alle Spiele zeigen', 'Show all games')}</button></div>`); $('button', e).onclick = () => { lib.q = inp.value = ''; lib.zone = ''; lib.f = {}; press(); draw(); inp.focus(); }; return out.replaceChildren(e); }
-      if (q) mess.zeig(l[0], T('Enter startet', 'Press Enter to play')); else { const [g, t] = naechstes(l); mess.zeig(g, t); }
-      if (lib.sort !== 'zone' || q || lib.zone) return out.replaceChildren(tabelle(l, !lib.zone));
-      const x = h('<div class="sp-index"></div>'); x.append(...ZONES.map(z => { const a = l.filter(g => zoneId(g) === z.id); if (!a.length) return null; const n = a.filter(g => CK.plays(g)).length, s = h(`<section><a class="sp-ik" href="#${z.page}"><h2>${z.name}</h2><span>${n ? T(`${n} von ${a.length} gespielt`, `${n} of ${a.length} played`) : T(`${a.length} ${a.length === 1 ? 'Spiel' : 'Spiele'}`, `${a.length} ${a.length === 1 ? 'game' : 'games'}`)}</span></a></section>`); s.append(...a.map(card)); return s; }).filter(Boolean)); out.replaceChildren(x);
+      if (!l.length) { const nurFav = lib.f.fav && !Object.keys(data('fav')).length, e = h(`<div class="nix"><h2>${nurFav ? T('Noch nichts gemerkt', 'Nothing saved yet') : T('Kein Spiel passt', 'No game matches')}</h2><p class="mute">${nurFav ? T('Das Lesezeichen oben auf einem Cover merkt ein Spiel.', 'The bookmark at the top of a cover saves a game.') : T('Nimm einen Filter weg oder such nach etwas anderem.', 'Remove a filter or search for something else.')}</p><button class="btn go" type="button">${T('Alle Spiele zeigen', 'Show all games')}</button></div>`); $('button', e).onclick = () => { lib.q = inp.value = ''; lib.zone = ''; lib.f = {}; press(); draw(); inp.focus(); }; return out.replaceChildren(e); }
+      const wand = h('<div class="kacheln sp-wand"></div>');
+      if (q) wand.append(...l.map((g, i) => card(g, i ? {} : { label: T('Enter startet', 'Press Enter to play') })));
+      else if (lib.sort !== 'zone' || lib.zone) wand.append(...l.map(g => card(g, { ziel: lib.sort === 'offen' })));
+      else { // eine durchgehende Wand: vorn groß das nächste Ziel, jeder Bereich beginnt mit seiner eigenen Fläche
+        const vorn = alle ? naechstes(l) : null; if (vorn) wand.append(card(vorn[0], { gross: true, label: vorn[1] }));
+        for (const z of ZONES) { const a = l.filter(g => zoneId(g) === z.id); if (!a.length) continue; const n = a.filter(g => CK.plays(g)).length; wand.append(h(`<a class="sp-tor fl-${z.id}" href="#${z.page}"><h2>${z.name}</h2><span>${n ? T(`${n} von ${a.length} gespielt`, `${n} of ${a.length} played`) : T(`${a.length} ${a.length === 1 ? 'Spiel' : 'Spiele'}`, `${a.length} ${a.length === 1 ? 'game' : 'games'}`)}</span></a>`), ...a.filter(g => !vorn || g !== vorn[0]).map(g => card(g))); }
+      }
+      out.replaceChildren(wand);
     };
     const press = () => { el.querySelectorAll('[data-z]').forEach(b => b.setAttribute('aria-pressed', b.dataset.z === lib.zone)); el.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', !!lib.f[b.dataset.f])); };
     el.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { lib.zone = b.dataset.z; press(); draw(); });
@@ -185,62 +147,57 @@
     $('select', el).onchange = e => { lib.sort = e.target.value; draw(); };
     inp.oninput = () => { lib.q = inp.value; draw(); };
     inp.onkeydown = e => { if (e.repeat && e.key.length === 1) e.preventDefault(); else if (e.key === 'Enter' && !e.repeat && !e.isComposing && inp.value.trim()) { if (list[0]) { e.preventDefault(); CK.go(list[0].id); } } else if (e.key === 'ArrowDown') { const a = $('.sp-sz a', out); if (a) { e.preventDefault(); a.focus(); } } else if (e.key === 'Escape' && inp.value) { e.preventDefault(); e.stopPropagation(); lib.q = inp.value = ''; draw(); } };
-    verbinde(el, out, mess, inp); press(); draw(); return el;
+    wandern(out, inp); press(); draw(); return el;
   };
 
   /* ---------- Bereichsseiten ---------- */
+  const TITELBILD = { type: ['wortregen', 'tipptest', 'rennen', 'alphabet'], click: ['golem', 'cps', 'turm', 'geysir'], reflex: ['aim', 'lavasprung', 'reaktion', 'torwache'], mind: ['magma', 'sequenz', 'minen', 'lichter'] };
   for (const z of ZONES) CK.pages[z.page] = () => {
-    const l = inZone(z.id), par = l.filter(g => g.par), got = par.filter(g => medal(g)).length, gold = par.filter(g => medal(g) > 2).length;
-    const el = h(`<section class="page gebiet" data-zone="${z.id}"><div class="sp-werkz"><div class="sp-zf" role="navigation" aria-label="${T('Bereiche', 'Areas')}">${ZONES.map(x => `<a class="sp-wahl" href="#${x.page}"${x === z ? ' aria-current="page"' : ''}>${x.name}</a>`).join('')}<a class="sp-wahl" href="#spiele">${T('Alle Spiele', 'All games')}</a></div></div><div class="sp-bk"><div><h1>${z.name}</h1><p>${z.what}</p></div><div class="sp-bs"><div class="sp-band" aria-hidden="true">${[...par].sort((a, b) => CK.bestRatio(a) - CK.bestRatio(b)).map(g => `<i${CK.plays(g) ? ` style="background:${CK.heat ? CK.heat(warm(g)) : 'var(--acc)'}"` : ''}></i>`).join('')}</div><p>${got ? T(`${got} von ${par.length} Medaillen`, `${got} of ${par.length} medals`) + (gold ? T(`, davon ${gold} Gold oder besser`, `, ${gold} of them gold or better`) : '') : T('Noch keine Medaille. Bronze gibt es ab dem halben Richtwert, Gold beim Richtwert.', 'No medals yet. Bronze starts at half the target, gold is the target.')}</p></div></div><div class="sp-aus"></div></section>`), out = $('.sp-aus', el), mess = messung(false); mess.classList.add('sp-unten');
-    out.append(tabelle(l)); el.append(mess); mess.zeig(...naechstes(l)); if (par.length) $('.sp-werkz', el).append(zufall(T('Zufälliges Spiel', 'Random game'), () => par)); verbinde(el, out, mess); return el;
+    const l = inZone(z.id), par = l.filter(g => g.par), got = par.filter(g => medal(g)).length, gold = par.filter(g => medal(g) > 2).length, vorn = naechstes(l), bilder = [...new Set([...TITELBILD[z.id].filter(i => byId[i]), ...l.map(g => g.id)])].slice(0, 3);
+    const el = h(`<section class="page gebiet fl-${z.id}" data-zone="${z.id}"><div class="sp-buehne bleed"><div class="sp-streifen" aria-hidden="true">${bilder.map(i => CK.cover(i)).join('')}</div><div class="sp-bt"><h1>${z.name}</h1><p>${z.what}</p><div class="acts"><a class="btn go big" href="#${vorn[0].id}">${T(`${esc(vorn[0].name)} spielen`, `Play ${esc(vorn[0].name)}`)}</a></div></div></div>
+      <div class="sp-werkz"><div class="sp-zf" role="navigation" aria-label="${T('Bereiche', 'Areas')}"><a class="sp-wahl" href="#spiele">${T('Alle Spiele', 'All games')}</a>${ZONES.map(x => `<a class="sp-wahl fl-${x.id}" href="#${x.page}"${x === z ? ' aria-current="page"' : ''}>${x.name}</a>`).join('')}</div></div>
+      <div class="sp-bs"><div class="sp-band" aria-hidden="true">${[...par].sort((a, b) => CK.bestRatio(b) - CK.bestRatio(a)).map(g => `<i${CK.plays(g) ? ` class="an" style="--g:${(30 + warm(g) * 70).toFixed(0)}%"` : ''}></i>`).join('')}</div><p>${got ? T(`${got} von ${par.length} Medaillen`, `${got} of ${par.length} medals`) + (gold ? T(`, davon ${gold} Gold oder besser`, `, ${gold} of them gold or better`) : '') : T('Noch keine Medaille. Bronze gibt es ab dem halben Richtwert, Gold beim Richtwert.', 'No medals yet. Bronze starts at half the target, gold is the target.')}</p></div><div class="sp-aus"><div class="kacheln sp-wand sp-weit"></div></div></section>`), out = $('.sp-wand', el);
+    out.append(...l.map(g => card(g, { ziel: true }))); if (par.length) $('.sp-werkz', el).append(zufall(T('Zufälliges Spiel', 'Random game'), () => par)); wandern(out); return el;
   };
 
-  Object.assign(CK, { ZONES, zoneOf, zoneId, MEDALS, medal, medalOf, medalSvg, lastPlayed, recentGames: recent, finder, isFav, toggleFav, gamePoster: poster, gameCard: card, gameRow: row, gameFeature: feature, gameTable: tabelle, bestOf, nextMedal, variantName, randomGame, ago });
+  Object.assign(CK, { ZONES, zoneOf, zoneId, MEDALS, medal, medalOf, medalSvg, lastPlayed, recentGames: recent, finder, isFav, toggleFav, gameCard: card, gameRow: row, bestOf, nextMedal, variantName, randomGame, ago });
 
   CK.css(`
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .medal{width:26px;height:14px;flex:none;display:block}
 .kopf{display:flex;align-items:baseline;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}
 .nix{padding:48px 0;display:grid;gap:12px;justify-items:start}.page .nix h2{margin:0}
-/* Suche und Filter */
-.lib,.gebiet{display:flex;flex-direction:column}
-.such{display:block}.page .such input{display:block;width:100%;border:0;border-radius:0;outline:0;background:none;box-shadow:none;padding:0;color:var(--ink);font:700 clamp(28px,3.300vw,44px)/1.25 Archivo,system-ui,sans-serif;font-stretch:var(--breit);letter-spacing:-.03em;caret-color:var(--acc);appearance:none}.such input::placeholder{color:var(--mute);opacity:1}.such input::-webkit-search-cancel-button{display:none}
-.page .such input:focus-visible{outline:0}.such:focus-within input::placeholder{color:var(--line)}
-.sp-werkz{display:flex;align-items:center;gap:0 24px;margin:2px 0 10px}.sp-zf,.sp-ff{display:flex;gap:0 22px}.sp-ff{position:relative;padding-left:24px}.sp-ff::before{content:'';position:absolute;left:0;top:13px;bottom:13px;width:1px;background:var(--line)}
-.sp-wahl{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--mute);font:inherit;font-size:15px;text-decoration:none;white-space:nowrap;cursor:pointer;transition:color .1s}.sp-wahl:hover{color:var(--ink)}.sp-wahl:is([aria-pressed=true],[aria-current]){color:var(--acc);font-weight:600}
-.sp-sort{margin-left:auto}.sp-sort select{min-height:44px;border:0;border-radius:0;background:none;color:var(--mute);font:inherit;font-size:15px;text-align:right;cursor:pointer}.sp-sort select:hover{color:var(--ink)}.sp-sort option{background:var(--bg);color:var(--ink)}.sp-werkz>.btn{margin-left:auto}
-/* Zeilen */
-.sp-aus{flex:1 0 auto}.sp-index{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 44px}
-.sp-ik{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-height:44px;padding:10px 0 8px;border-bottom:1px solid var(--line);margin-bottom:4px;text-decoration:none;color:var(--ink)}.page .sp-ik h2{margin:0;font-size:17px;font-weight:700;line-height:1.3}.sp-ik span{color:var(--mute);font-size:13px}.sp-ik:hover h2{color:var(--acc)}
-.sp-sz{position:relative}.sp-sz>a{display:flex;align-items:center;gap:12px;min-height:30px;text-decoration:none;color:var(--mute);font-weight:500;font-size:15px;line-height:1.3}
-.sp-sn{color:var(--mute);transition:color .1s}.sp-sn.an{color:var(--ink)}.sp-sz:hover .sp-sn,.sp-sz>a:focus-visible .sp-sn{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-.sp-sw{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.sp-sw b{font-weight:600}
-.sp-kurz .sp-sn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fav{position:absolute;right:-30px;top:0;width:28px;height:100%;padding:0;border:0;background:none;display:grid;place-items:center;color:var(--mute);cursor:pointer;opacity:0}.fav svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.600}.sp-sz:hover .fav,.fav:focus-visible,.fav[aria-pressed=true]{opacity:1}.fav:hover{color:var(--ink)}.fav[aria-pressed=true] svg{fill:currentColor}
-.sp-skopf,.sp-lang>a{display:grid;grid-template-columns:minmax(130px,1.100fr) minmax(0,2.600fr) minmax(90px,.9fr) minmax(70px,.9fr) minmax(130px,1.200fr) minmax(90px,.8fr);gap:0 26px;align-items:center;padding-right:34px}
-.sp-skopf{color:var(--mute);font-size:13px;padding-bottom:8px;border-bottom:1px solid var(--line)}.sp-lang .fav{right:0}.sp-lang{border-bottom:1px solid color-mix(in srgb,var(--line),transparent 45%)}.sp-lang>a{min-height:44px;font-size:14px}.sp-lang .sp-sn{font-size:16px;font-weight:600}.sp-lang .sp-sw{font-size:16px}.sp-sd{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sp-sd i{font-style:normal;color:var(--ink);opacity:.8;margin-right:12px}
-.sp-sm{height:3px;background:var(--line)}.sp-sm i{display:block;height:3px;background:var(--skala)}
-.gl{display:flex;align-items:center;gap:16px;text-decoration:none;min-height:52px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--line),transparent 45%)}.gn{flex:1;min-width:0}.gn strong{display:block;font-weight:600;line-height:1.3}.gn small{display:block;font-size:14px;color:var(--mute);line-height:1.35}.gl:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-/* Messfeld */
-.sp-mf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:20px 48px;align-items:end;position:relative}.sp-mf[hidden]{display:none}.sp-mt{min-width:0;position:relative;z-index:1}.sp-ml,.sp-md{color:var(--mute);font-size:14px;line-height:1.4}.sp-mf .sp-mt h2{margin:2px 0 4px;font:700 clamp(28px,2.700vw,36px)/1.08 Archivo,system-ui,sans-serif;font-stretch:var(--breit);letter-spacing:-.035em;overflow-wrap:anywhere}.sp-mt h2 a{color:var(--ink);text-decoration:none}
-.sp-mw{display:flex;align-items:center;gap:16px;margin-top:6px;min-height:36px;color:var(--mute);font-size:14px;line-height:1.35}.sp-mw b{font-size:26px;font-weight:700;font-stretch:var(--breit);letter-spacing:-.02em;white-space:nowrap}.sp-mt .acts{margin-top:16px}
-.sp-ms{position:relative;padding-top:82px}.feat{margin-inline:calc(var(--pad,16px)*-1);padding-inline:var(--pad,16px);overflow-x:clip}.sp-ms canvas{position:absolute;left:-12.500%;width:125%;height:176px;bottom:-22px;pointer-events:none}.skala{position:relative;height:10px;background:var(--skala)}.skala i{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--weiss)}.skala i[hidden]{display:none}.sp-ms p{position:relative;display:flex;justify-content:space-between;gap:12px;margin-top:9px;color:var(--mute);font-size:13px}
-.sp-mf.sp-unten{position:sticky;bottom:0;z-index:2;margin-top:18px;margin-inline:calc(var(--pad,16px)*-1);padding:12px var(--pad,16px);background:linear-gradient(var(--line),var(--line)) top/calc(100% - 2*var(--pad,16px)) 1px no-repeat var(--bg);overflow:clip;overflow-clip-margin:0}
+/* Kopf, Suche und Filter */
+.sp-kopf{display:flex;align-items:flex-end;gap:8px 34px;flex-wrap:wrap;margin-top:22px}.page .sp-kopf h1{margin:0}.sp-kopf .sp-zf{margin-bottom:-4px}
+.such{position:relative;display:block;flex:1 1 220px;max-width:340px;margin-left:auto}.such svg{position:absolute;left:14px;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--mute);pointer-events:none}
+.such input{display:block;width:100%;min-height:48px;border:0;border-radius:var(--r2);outline:0;padding:0 14px 0 42px;background:#070607;box-shadow:inset 0 2px 5px #000,0 1px 0 #ffffff14;color:var(--ink);font:500 16px/1.2 var(--ui);caret-color:var(--acc);appearance:none}.such input::placeholder{color:var(--mute);opacity:1}.such input::-webkit-search-cancel-button{display:none}.such input:focus-visible{outline:2px solid var(--h3);outline-offset:0;border-radius:var(--r2)}
+.sp-werkz{display:flex;align-items:center;gap:0 24px;margin:10px 0 14px}.sp-zf,.sp-ff{display:flex;gap:0 22px}
+.sp-wahl{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--mute);font:inherit;text-decoration:none;white-space:nowrap;cursor:pointer;transition:color .1s}.sp-ff .sp-wahl{font-size:15px}.sp-wahl:hover{color:var(--ink)}.sp-wahl:is([aria-pressed=true],[aria-current]){color:var(--weiss);font-weight:600;box-shadow:inset 0 -3px 0 -1px var(--h3)}
+.sp-sort{margin-left:auto}.sp-sort select{min-height:44px;border:0;border-radius:0;background:none;color:var(--mute);font:inherit;font-size:15px;text-align:right;cursor:pointer}.sp-sort select:hover{color:var(--ink)}.sp-sort option{background:var(--deep);color:var(--ink)}.sp-werkz>.btn{margin-left:auto}
+/* Cover-Wand */
+.sp-wand{--kb:184px;gap:12px}.sp-wand.sp-weit{--kb:236px}.sp-sz{position:relative}.sp-sz .kachel{height:100%}.sp-sz .cover{height:100%}
+.sp-k small i{font-style:normal}.sp-wert{color:var(--acc);font-weight:700;font-size:16px}.sp-ziel{display:block;font-size:14px}.sp-label{display:block}.kachel.sp-k:has(.sp-ziel) b{bottom:60px}.kachel.sp-k:has(.sp-label) b{bottom:60px}
+.sp-glut{position:absolute;left:0;right:0;bottom:0;height:4px;z-index:4;background:#0008;border-radius:0 0 var(--r1) var(--r1);overflow:hidden;pointer-events:none}.sp-glut i{display:block;height:100%;background:linear-gradient(90deg,var(--h2),var(--h3) 60%,var(--h4))}
+.sp-gross{grid-column:span 2;grid-row:span 2}.sp-gross .sp-k b{font-size:clamp(44px,5vw,76px);line-height:.86;left:24px;bottom:96px}.sp-gross .sp-k small{left:24px;bottom:22px;font-size:15px}.sp-gross .sp-wert{font-size:19px}.sp-gross .sp-label{color:var(--ink);margin-bottom:2px}.sp-gross .kachel.sp-k:has(.sp-ziel) b{bottom:98px}
+.fav{position:absolute;right:2px;top:2px;z-index:5;width:44px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;color:var(--ink);cursor:pointer;opacity:0;transition:opacity .1s}.fav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.800}.sp-sz:hover .fav,.fav:focus-visible,.fav[aria-pressed=true]{opacity:1}.fav:hover{color:var(--weiss)}.fav[aria-pressed=true] svg{fill:currentColor}
+/* Tor zum Bereich: dunkler Block, unter dem es glüht */
+.sp-tor{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:8px;aspect-ratio:3/4;padding:18px 12px 14px 16px;border-radius:var(--r1);text-decoration:none;color:var(--ink);background:radial-gradient(75% 26% at 50% 103%,var(--h5),var(--h4) 22%,var(--h3) 48%,transparent),radial-gradient(130% 66% at 50% 106%,var(--h2),transparent),linear-gradient(170deg,#2b292c,#161517);box-shadow:inset 0 1px 0 #ffffff26;transition:transform .05s}.sp-tor:active{transform:translateY(3px)}
+.page .sp-tor h2{margin:0;font-size:clamp(34px,3.900vw,60px);line-height:.86}.sp-tor span{font-size:14px;color:#c3bbb3}@media(hover:hover){.sp-tor:hover{box-shadow:inset 0 1px 0 #ffffff26,inset 0 -4px 0 var(--h4)}.sp-tor:hover h2{color:var(--weiss)}}
+.gl{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink)}.gn{flex:1;display:grid;line-height:1.3}.gn strong{font-size:17px}.gn small{color:var(--mute);font-size:14px}.cover.sp-klein{width:44px;height:52px;flex:none;object-position:50% 45%}
 /* Bereich */
-.sp-bk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:20px 48px;align-items:end;margin:0 0 26px}.sp-bk h1{margin:0 0 8px;font:700 clamp(40px,5vw,68px)/1 Archivo,system-ui,sans-serif;font-stretch:var(--breit);letter-spacing:-.045em}.sp-bk p{color:var(--mute);line-height:1.45;max-width:60ch;margin:0}.sp-band{display:flex;gap:2px;height:10px;margin-bottom:10px}.sp-band i{flex:1;background:var(--line)}.sp-bs p{font-size:14px}
+.sp-buehne{position:relative;height:clamp(360px,43vw,620px);margin-top:-72px;overflow:hidden;isolation:isolate}.sp-streifen{position:absolute;inset:0 0 0 34%;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;z-index:-1}.sp-streifen .cover{width:100%;height:100%;aspect-ratio:auto;border-radius:0;min-height:0}
+.sp-buehne::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--bg) 34%,color-mix(in srgb,var(--bg),transparent 45%) 50%,transparent 62%),linear-gradient(0deg,var(--bg),transparent 34%),linear-gradient(180deg,var(--bg),transparent 20%)}
+.sp-bt{height:100%;max-width:calc(var(--wrap) + 2*var(--pad));margin-inline:auto;padding:0 var(--pad) 34px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px}.page .sp-bt h1{margin:0;font-size:clamp(76px,15vw,220px);line-height:.8}.sp-bt p{max-width:40ch;font-size:18px;line-height:1.4}
+.sp-bs{margin:0 0 26px;color:var(--mute);font-size:15px}.sp-band{display:flex;gap:6px;height:26px;margin-bottom:12px}.sp-band i{flex:1;max-width:84px;height:18px;border-radius:4px;background:linear-gradient(170deg,#353236,#1e1c1f);box-shadow:inset 0 1px 0 #ffffff2e,0 5px 0 #131214}.sp-band .an{background:color-mix(in srgb,var(--h3) var(--g),#1e1c1f);box-shadow:inset 0 1px 0 #ffffff55,0 5px 0 color-mix(in srgb,var(--h4) var(--g),#131214),0 5px 16px color-mix(in srgb,var(--h3) var(--g),transparent)}
 /* Schnellstart */
-.finder{width:min(620px,calc(100vw - 24px));max-width:none;max-height:min(640px,86dvh);margin:10vh auto auto;border:1px solid var(--line);border-radius:4px;padding:0;background:var(--bg);color:var(--ink);overflow:hidden}.finder[open]{display:flex;flex-direction:column}.finder::backdrop{background:color-mix(in srgb,var(--bg),transparent 25%)}
-.fi{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line)}.fi>svg{width:20px;height:20px;flex:none;color:var(--mute)}.fi input{flex:1;min-width:0;border:0;background:none;outline:0;box-shadow:none;color:var(--ink);font:600 22px/1.2 Archivo,system-ui,sans-serif;min-height:44px}.fl{overflow:auto;overscroll-behavior:contain}.fl .gl{padding:8px 20px}.fl .gl[aria-selected=true]{background:color-mix(in srgb,var(--ink),transparent 92%)}.fl .leer{padding:24px 20px;color:var(--mute)}.finder>p{padding:10px 20px 12px;color:var(--mute);font-size:13px}
-@media(min-width:761px) and (max-width:1240px){.fav{right:-24px;width:24px}.sp-index{gap:0 26px}.sp-ik{flex-direction:column;gap:0}.lib .sp-werkz{flex-wrap:wrap}.sp-skopf,.sp-lang>a{grid-template-columns:minmax(130px,1.100fr) minmax(0,2fr) minmax(90px,.8fr) minmax(130px,1fr)}:is(.sp-skopf>:nth-child(4),.sp-skopf>:nth-child(6),.sp-sm,.sp-st){display:none}}
-@media(min-width:761px) and (max-width:980px){.sp-index{grid-template-columns:repeat(2,minmax(0,1fr))}.sp-index section{margin-bottom:22px}}
-@media(max-height:680px),(hover:none){.sp-mf.sp-unten{position:static}}
-@media(hover:none),(max-width:760px){.fav{opacity:.55;width:44px;right:-14px}.sp-kurz>a,.sp-lang>a{min-height:46px;padding-right:38px}}
+.finder{width:min(620px,calc(100vw - 24px));max-width:none;max-height:min(640px,86dvh);margin:10vh auto auto;border:0;border-radius:var(--r3);box-shadow:inset 0 1px 0 #ffffff22,0 30px 80px #000;padding:0;background:var(--case);color:var(--ink);overflow:hidden}.finder[open]{display:flex;flex-direction:column}.finder::backdrop{background:color-mix(in srgb,var(--bg),transparent 25%)}
+.fi{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line)}.fi>svg{width:20px;height:20px;flex:none;color:var(--mute)}.fi input{flex:1;min-width:0;border:0;background:none;outline:0;box-shadow:none;color:var(--ink);font:600 22px/1.2 var(--ui);min-height:44px}.fl{overflow:auto;overscroll-behavior:contain}.fl .gl{padding:8px 20px}.fl .gl[aria-selected=true]{background:color-mix(in srgb,var(--ink),transparent 92%)}.fl .leer{padding:24px 20px;color:var(--mute)}.finder>p{padding:10px 20px 12px;color:var(--mute);font-size:13px}
+@media(hover:none){.fav{opacity:.75}}
 @media(max-width:760px){
-.sp-werkz{flex-direction:column;align-items:stretch;gap:0;margin:4px 0 12px}.sp-zf,.sp-ff{overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--pad,16px)*-1);padding:0 var(--pad,16px)}.sp-ff::before{display:none}.sp-zf::-webkit-scrollbar,.sp-ff::-webkit-scrollbar{display:none}.sp-sort{margin:0}.sp-sort select{text-align:left;padding:0;margin-left:-4px}.sp-werkz>.btn{margin:0 0 0 -10px;align-self:flex-start}
-.sp-index{grid-template-columns:minmax(0,1fr);gap:22px}.sp-skopf{display:none}
-.sp-lang>a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding-block:10px}.sp-lang .sp-sd{grid-row:2;grid-column:1/-1;white-space:normal;font-size:14px}.sp-lang .sp-sw{grid-row:1;grid-column:2}:is(.sp-sm,.sp-sx,.sp-st){display:none}.sp-lang .fav{height:46px}
-.sp-mf,.sp-bk{grid-template-columns:minmax(0,1fr);gap:14px}.sp-ms{padding-top:62px}.sp-ms canvas{left:-12.500%;height:150px}
-.sp-mf.sp-unten{order:0;margin-block:0 18px;padding-block:0 16px;background:linear-gradient(var(--line),var(--line)) bottom/calc(100% - 2*var(--pad,16px)) 1px no-repeat;position:static}.lib .sp-aus,.gebiet .sp-aus{order:1}.finder{margin-top:12px}
+.sp-kopf{margin-top:14px;gap:8px}.such{order:-1;max-width:none;flex-basis:100%;order:0}.sp-kopf h1{flex-basis:100%}.sp-kopf .sp-zf{order:3;margin:0}
+.sp-werkz{flex-direction:column;align-items:stretch;gap:0;margin:0 0 12px}.sp-zf,.sp-ff{max-width:100vw;overflow-x:auto;scrollbar-width:none}.sp-ff{gap:0 18px}.sp-werkz .sp-zf,.sp-ff{margin-inline:calc(var(--pad)*-1);padding:0 var(--pad)}:is(.sp-zf,.sp-ff)::-webkit-scrollbar{display:none}.sp-sort{margin:0}.sp-sort select{text-align:left;padding:0;margin-left:-4px}.sp-werkz>.btn{margin:0 0 0 -10px;align-self:flex-start}
+.sp-wand,.sp-wand.sp-weit{--kb:150px;gap:10px}.sp-gross .kachel{aspect-ratio:1}.sp-gross .sp-k b,.sp-gross .sp-k small{left:16px}.sp-tor{padding:12px}.page .sp-tor h2{font-size:40px}
+.sp-buehne{height:470px;margin-top:-56px}.sp-streifen{inset:0;grid-template-columns:repeat(2,1fr)}.sp-streifen .cover:nth-child(n+3){display:none}.sp-buehne::after{background:linear-gradient(0deg,var(--bg) 12%,color-mix(in srgb,var(--bg),transparent 25%) 50%,transparent 78%)}.sp-bt{padding-bottom:18px}.page .sp-bt h1{font-size:clamp(76px,25vw,120px)}.sp-band{gap:4px}.finder{margin-top:12px}
 }
 `);
 }

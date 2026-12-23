@@ -5,37 +5,34 @@
   .kl-pad{position:relative;flex:1;display:flex;flex-direction:column;width:100%;min-height:380px;margin:0;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font:500 15px/1.3 var(--ui);text-align:left;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
   button.kl-pad{cursor:pointer}
   .kl-feld{position:relative;flex:1;display:block;min-height:170px}
-  .kl-pad .nx-glut{-webkit-mask:linear-gradient(90deg,transparent,#000 14% 86%,transparent),linear-gradient(transparent,#000 16% 70%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 14% 86%,transparent),linear-gradient(transparent,#000 16% 70%,transparent);mask-composite:intersect}
-  .g-cps .kl-pad>.nx-glut{height:calc(100% - 40px);-webkit-mask-image:linear-gradient(90deg,transparent,#000 14% 86%,transparent),linear-gradient(transparent,#000 16% 58%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14% 86%,transparent),linear-gradient(transparent,#000 16% 58%,transparent)}
-  .g-leertaste .kl-feld .nx-glut{-webkit-mask:linear-gradient(transparent,#000 12%);mask:linear-gradient(transparent,#000 12%)}
-  .kl-hin{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:20px;color:var(--mute);pointer-events:none;transition:opacity .12s}
-  .kl-pad:hover .kl-hin{color:var(--ink)}.kl-hin.weg{opacity:0}
+  .kl-feld .nx-cv{-webkit-mask:linear-gradient(90deg,transparent,#000 16% 84%,transparent)}
+  .g-cps .kl-feld .nx-cv{-webkit-mask-image:linear-gradient(90deg,transparent,#000 16% 84%,transparent),linear-gradient(transparent,#000 22% 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 16% 84%,transparent),linear-gradient(transparent,#000 22% 88%,transparent);mask-composite:intersect}
+  .kl-hin{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .kl-fuss{position:relative;display:flex;align-items:flex-end;flex-wrap:wrap;gap:16px clamp(24px,4.500vw,64px);padding:10px 0 14px;pointer-events:none}
   .kl-z{display:block;color:var(--mute)}
-  .kl-z b{display:block;font:700 clamp(30px,3.400vw,44px)/1 var(--ui);font-stretch:var(--breit,115%);letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;margin-bottom:4px}
-  .kl-z.gross b{font-size:clamp(68px,8.500vw,112px);line-height:.84;letter-spacing:-.045em;color:var(--weiss,var(--ink));min-width:2.250ch;margin-bottom:.16em}
+  .kl-z b{display:block;font:800 clamp(34px,3.600vw,50px)/1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums;margin-bottom:4px}
+  .kl-z.gross b{font-size:clamp(76px,9.500vw,132px);font-weight:900;line-height:.84;letter-spacing:-.01em;color:var(--weiss,var(--ink));min-width:1.900ch;margin-bottom:.12em}
   .kl-sk{position:relative;display:block;margin-left:auto;flex:0 1 480px;min-width:min(100%,250px);padding:24px 0 26px;font-size:13px;color:var(--mute)}
-  .kl-sk .bal{display:block;position:relative;height:12px;background:var(--skala);overflow:hidden}
-  .kl-sk .bal i{position:absolute;inset:0;background:var(--bg);opacity:.84;transform-origin:right}
+  .kl-sk .bal{display:block;position:relative;height:14px;border-radius:4px;background:var(--skala);overflow:hidden;box-shadow:0 0 0 3px #0a090a,0 0 0 4px #ffffff14}
+  .kl-sk .bal i{position:absolute;inset:0;background:#0d0c0e;opacity:.88;transform-origin:right}
   .kl-sk .mk{position:absolute;white-space:nowrap;font-style:normal;line-height:18px;height:18px}
   .kl-sk .mk::after{content:"";position:absolute;width:1px;height:18px;background:var(--ink);left:calc(var(--a)*100%)}
   .kl-sk .ob{top:0}.kl-sk .ob::after{top:18px}.kl-sk .un{bottom:0}.kl-sk .un::after{bottom:18px}
   .kl-sk .mk{transform:translateX(calc(var(--a)*-100%))}
   .klick-verlauf .saeulen{display:flex;align-items:end;gap:2px;height:110px;margin-top:8px;border-bottom:1px solid var(--line)}.klick-verlauf i{flex:1;min-height:2px}
-  .g-leertaste .kl-pegel{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--ink)}
-  .g-leertaste .ziel{position:absolute;left:0;right:0;top:26%;border-top:1px solid var(--mute);color:var(--mute);font-size:13px;pointer-events:none}.g-leertaste .ziel span{position:absolute;left:0;bottom:5px}
-  .g-leertaste .pad{position:relative;flex:none;width:100%;height:76px;margin:0 0 14px;border:0;padding:0 12px;border-radius:var(--r3,4px);background:var(--c3);color:var(--ink);font:600 19px var(--ui);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-  .g-leertaste .pad i{position:absolute;inset:0;opacity:0}.g-leertaste .pad span{position:relative}.g-leertaste .pad.warm{color:var(--bg)}
-  .g-leertaste .pad.down{background:var(--c2)}
-  .g-doppelklick .spuren{position:absolute;inset:14px 0 8px;display:grid;grid-auto-rows:minmax(0,1fr);gap:5px;pointer-events:none;border-left:1px solid var(--line);border-right:1px solid var(--line)}
-  .g-doppelklick .spur{position:relative;display:block;min-height:14px}
-  .g-doppelklick .spur::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
-  .g-doppelklick .spur i{position:absolute;left:0;top:calc(50% - 5px);height:10px;width:100%;transform:scaleX(0);transform-origin:left;background:var(--mute)}
+  .g-leertaste .kl-feld{min-height:300px}
+  .g-leertaste .pad{position:absolute;left:50%;transform:translateX(-50%);bottom:0;border:0;padding:0;border-radius:12px;background:none;color:transparent;font-size:13px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  .g-doppelklick .dk{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.250fr);gap:clamp(16px,3vw,48px);min-height:0}
+  .g-doppelklick .kl-feld .nx-cv{-webkit-mask:radial-gradient(closest-side,#000 72%,transparent);mask:radial-gradient(closest-side,#000 72%,transparent)}
+  .g-doppelklick .mess{display:flex;flex-direction:column;pointer-events:none;padding:14px 0 4px}
+  .g-doppelklick .spuren{flex:1;display:grid;grid-auto-rows:minmax(0,1fr);gap:7px}
+  .g-doppelklick .spur{position:relative;display:block;min-height:16px;border-radius:5px;background:linear-gradient(#070607,#121113);box-shadow:inset 0 2px 4px #000,0 1px 0 #ffffff17}
+  .g-doppelklick .spur i{position:absolute;left:3px;right:3px;top:3px;bottom:3px;border-radius:3px;transform:scaleX(0);transform-origin:left;background:linear-gradient(#656067,#343137)}
   .g-doppelklick .spur.lauf i{transform:scaleX(1);transition:transform var(--max) linear}
-  .g-doppelklick .spur b{position:absolute;top:50%;translate:10px -50%;font:400 13px/1 var(--mono);font-stretch:87%;color:var(--ink);background:var(--bg);padding:2px 4px}
+  .g-doppelklick .spur b{position:absolute;top:50%;translate:10px -50%;font:800 clamp(17px,2vw,22px)/1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
   .g-doppelklick .achse{position:relative;display:flex;justify-content:space-between;color:var(--mute);font-size:13px;padding-top:4px;pointer-events:none}
-  @media(max-width:760px){.kl-fuss{gap:12px 26px}.kl-sk{flex-basis:100%;margin-left:0}.kl-fuss{gap:12px 20px}.kl-z.gross b{font-size:62px}.g-cps .kl-pad>.nx-glut{height:calc(100% - 118px)}.g-leertaste .pad{height:104px}}
-  @media(max-height:480px){.kl-pad{min-height:min(260px,calc(100dvh - 80px))}.kl-feld{min-height:90px}.kl-z.gross b{font-size:48px}.kl-sk{flex:0 1 300px;margin-left:auto}}`);
+  @media(max-width:760px){.kl-fuss{gap:12px 22px}.kl-sk{flex-basis:100%;margin-left:0}.kl-z.gross b{font-size:76px}.g-doppelklick .dk{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(180px,1fr) auto;gap:0}.g-doppelklick .mess{padding-top:4px}.g-doppelklick .spuren{gap:4px}.g-doppelklick .spur{min-height:15px}}
+  @media(max-height:480px){.kl-pad{min-height:min(260px,calc(100dvh - 80px))}.kl-feld,.g-leertaste .kl-feld{min-height:130px}.kl-z.gross b{font-size:52px}.kl-sk{flex:0 1 300px;margin-left:auto}.g-doppelklick .dk{grid-template-columns:1fr 1.250fr;grid-template-rows:none}.g-doppelklick .spur{min-height:9px}.g-doppelklick .spur b{font-size:14px}}`);
 
   const ranks = [[14, T('Weißglut', 'White Heat')], [11, T('Gelbglut', 'Yellow Heat')], [9, T('Rotglut', 'Red Heat')], [7, T('Heiß', 'Hot')], [5, T('Warm', 'Warm')], [3, T('Lauwarm', 'Lukewarm')], [0, T('Kalt', 'Cold')]];
   const perSec = (times, secs, ziel) => { const b = Array(secs).fill(0); for (const t of times) b[Math.min(secs - 1, Math.floor(t / 1000))]++; const m = Math.max(1, ...b); return h(`<div class="klick-verlauf"><p class="mute">${T(`Pro Sekunde, höchster Balken ${m}`, `Per second, tallest bar ${m}`)}</p><div class="saeulen">${b.map(x => `<i style="height:${x / m * 100}%;background:${CK.heat(.1 + .75 * x / ziel)}" title="${x}"></i>`).join('')}</div></div>`); };
@@ -75,11 +72,30 @@
   };
   const keineTasten = (ctx, pad) => ctx.on(pad, 'keydown', e => { if (e.key === ' ' || e.key === 'Enter') e.preventDefault(); }); // sonst klickt die Tastatur mit
 
-  /* ================= CPS-Test: jeder Klick hinterlässt Hitze, über dem Zieltempo glüht die ganze Fläche ================= */
+  /* Die große Taste: geht beim Klick wirklich runter, glüht mit dem Tempo und wirft Licht auf ihre Nachbarn. Zeichnet nur, solange sich etwas ändert;
+     schlag() und auf() merken sich nur den Zustand, gemalt wird im nächsten Bild. */
+  const grosseTaste = (ctx, host, { text = '', reihen = false } = {}) => {
+    const N = CK.neu, F = N.funken(ctx); let unten = false, druck = 0, hitze = 0, ziel = 0, blitz = 0, funk = false, rest = 0;
+    const male = (V, dt) => {
+      const g = V.g, W = V.pw, H = V.ph, t = dt / 1000, h = Math.min(H * .66, W * .56, 330), w = h * 1.16, X = W / 2, Y = H * .56;
+      druck += ((unten ? 1 : 0) - druck) * (dt ? Math.min(1, dt / (unten ? 14 : 34)) : 0); if (!unten && druck < .01) druck = 0; if (unten && druck > .98) druck = 1;
+      blitz = Math.max(0, blitz - dt / 420); hitze += (ziel - hitze) * Math.min(1, dt / 110); if (Math.abs(ziel - hitze) < .004) hitze = ziel; const k = Math.min(1, hitze + blitz * .3);
+      V.leer(); V.los(); CK.stoff.schein(g, X, Y + h * .3, h * 2, .1 + k * .3);
+      if (reihen) for (const r of [-1, 0]) { for (let i = -4; i <= 4; i++) { if (!r && !i) continue; const x = X + (i + (r ? .32 : 0)) * w * 1.1, y = Y + r * h * 1.1; if (x < -w || x > W + w) continue; N.kappe(g, x, y, w, h, { d: V.d, heiss: r || Math.abs(i) > 1 ? 0 : Math.max(0, k - .85) * .5 }); } }
+      if (k > .03) CK.stoff.schein(g, X, Y, h * 1.9, k * .75);
+      N.kappe(g, X, Y, w, h, { d: V.d, heiss: k, druck, text: T_.text, schrift: typeof T_.text === 'number' ? .62 : .44 });
+      rest += dt; if (funk && dt && rest > 60) { rest = 0; for (const s of [-1, 1]) F.add(X + s * w * .5, Y + h * .3, 5, '', { v: 330, t: .6, a0: s < 0 ? Math.PI * 1.05 : -Math.PI * .4, a1: s < 0 ? Math.PI * 1.4 : -Math.PI * .05, g: 900 }); }
+      F.step(t); F.draw(V); return unten || druck > 0 || blitz > 0 || hitze !== ziel || ziel > 0;
+    };
+    const T_ = { text }, Z = N.tisch(ctx, host, male);
+    return Object.assign(T_, { schlag(k = 1) { unten = true; druck = Math.max(druck, .7); blitz = k; Z.weck(); }, auf() { unten = false; }, tempo(p, voll) { ziel = Math.min(1, p * .92); funk = voll; if (p) Z.weck(); }, weck: Z.weck });
+  };
+
+  /* ================= CPS-Test: eine riesige Taste, die mit dem Tempo heißläuft ================= */
   const ZIEL = { leicht: 6, mittel: 9, schwer: 12 };
   CK.game({
     id: 'cps', key: 'C', name: T('CPS-Test', 'CPS Test'), group: 'click', quick: true, tags: ['speed'], desc: T('Klicks pro Sekunde', 'Clicks per second'), scoreLabel: T('Klicks pro Sekunde', 'Clicks per second'),
-    how: T('Klick so schnell du kannst, ab dem ersten Klick läuft die Zeit. Über dem Zieltempo glüht die ganze Fläche: 6 pro Sekunde auf Leicht, 9 auf Mittel, 12 auf Schwer.', 'Click as fast as you can, the clock starts with your first click. Above the target pace the whole field glows: 6 per second on Easy, 9 on Medium, 12 on Hard.'),
+    how: T('Klick so schnell du kannst, ab dem ersten Klick läuft die Zeit. Über dem Zieltempo ist die Taste voll durchgeglüht: 6 pro Sekunde auf Leicht, 9 auf Mittel, 12 auf Schwer.', 'Click as fast as you can, the clock starts with your first click. Above the target pace the key glows all the way: 6 per second on Easy, 9 on Medium, 12 on Hard.'),
     icon: '<rect x="14" y="6" width="20" height="36" rx="10"/><path d="M24 6v13M14 19h20M6 10l4 3M6 22h4M42 10l-4 3M42 22h-4"/>',
     opts: [feel.stufe(), { id: 'zeit', label: T('Zeit', 'Time'), values: [[1, '1 s'], [5, '5 s'], [10, '10 s'], [30, '30 s'], [60, '60 s']], def: 5 }, { id: 'taste', label: T('Maustaste', 'Mouse button'), values: [['links', T('Links', 'Left')], ['rechts', T('Rechts', 'Right')]], def: 'links' }],
     variant: o => feel.key(`${o.zeit}-${o.taste}`, o.stufe),
@@ -88,18 +104,11 @@
       const right = ctx.opts.taste === 'rechts', secs = ctx.opts.zeit;
       const ziel = ZIEL[ctx.opts.stufe], unit = T('Klicks', 'Clicks');
       ctx.el.innerHTML = `<button class="pad kl-pad"><span class="kl-feld"><span class="kl-hin">${right ? T('Hier rechtsklicken', 'Right-click here') : T('Hier klicken', 'Click here')}</span></span>${fuss(ctx, secs, ziel, unit)}</button>`;
-      const pad = $('.pad', ctx.el), feld = $('.kl-feld', ctx.el), hin = $('.kl-hin', ctx.el), G = CK.neu.glut(ctx, pad, { zelle: 12, kalt: .98, leit: .2 }), zeig = skala(ctx, ziel);
-      let r = feld.getBoundingClientRect(), tempo = 0, zuletzt = 0, mx = 0, my = 0; const mess = () => { r = feld.getBoundingClientRect(); }; ctx.on(window, 'resize', mess); ctx.on(window, 'scroll', mess, { passive: true });
-      const tap = counter(ctx, { secs, ziel, unit, zeige: n => { if (n === 1) { hin.classList.add('weg'); ctx.after(mess, 60); } }, bild: (p, voll, e) => {
-        zeig(p); tempo = p; if (p < .55 || e - zuletzt < 70) return; zuletzt = e; // hohes Tempo: Hitze breitet sich vom Klickpunkt über die Fläche aus
-        G.add(mx, my, .01 + .035 * (p - .55), Math.min(r.width, r.height) * (.3 + .4 * p)); if (voll) G.add(r.width / 2, r.height * .55, .035 * p, Math.max(r.height * .7, r.width * .26));
-      } });
+      const pad = $('.pad', ctx.el), feld = $('.kl-feld', ctx.el), zeig = skala(ctx, ziel), Z = grosseTaste(ctx, feld, { text: right ? T('RECHTSKLICK', 'RIGHT-CLICK') : T('KLICK', 'CLICK'), reihen: true });
+      const tap = counter(ctx, { secs, ziel, unit, zeige: n => { Z.text = n; }, bild: (p, voll) => { zeig(p); Z.tempo(p, voll); } });
       ctx.on(ctx.el, 'contextmenu', e => e.preventDefault());
-      ctx.on(pad, 'pointerdown', e => {
-        if (e.pointerType === 'mouse' && e.button !== (right ? 2 : 0)) return; if (!tap(e)) return;
-        if (right) { pad.classList.add('down'); ctx.after(() => pad.classList.remove('down'), 60); }
-        mx = e.clientX - r.left; my = Math.min(e.clientY - r.top, r.height * .9); G.add(mx, my, .19 + .06 * tempo, 32 + 24 * tempo);
-      });
+      ctx.on(pad, 'pointerdown', e => { if (e.pointerType === 'mouse' && e.button !== (right ? 2 : 0)) return; if (tap(e)) Z.schlag(); });
+      for (const t of ['pointerup', 'pointercancel', 'blur']) ctx.on(window, t, Z.auf);
       keineTasten(ctx, pad);
     }
   });
@@ -116,18 +125,26 @@
     mount(ctx) {
       const secs = ctx.opts.zeit, ziel = ZIEL_L[ctx.opts.stufe];
       const unit = T('Anschläge', 'Presses');
-      ctx.el.innerHTML = `<div class="kl-pad"><div class="kl-feld" aria-hidden="true"><i class="kl-pegel"></i><div class="ziel"><span>${T('Ziel', 'Target')} ${num(ziel, 1)}</span></div></div><button class="pad"><i></i><span>${T('Leertaste', 'Space')}</span></button>${fuss(ctx, secs, ziel, unit)}</div>`;
-      const pad = $('.pad', ctx.el), warm = $('.pad i', ctx.el), feld = $('.kl-feld', ctx.el), pegel = $('.kl-pegel', ctx.el), G = CK.neu.glut(ctx, feld, { zelle: 11, kalt: .968 }), zeig = skala(ctx, ziel); let live = false, tempo = 0, stufe = -1;
-      // Beim Zieltempo steht der Pegel genau auf der Ziellinie (26 % von oben).
-      let W = 0, H = 0; const size = () => { W = feld.clientWidth; H = feld.clientHeight; }; size(); ctx.on(window, 'resize', size);
-      const tap = counter(ctx, { secs, ziel, unit, zeige: () => { live = true; }, bild: p => {
-        tempo = p; zeig(p); pegel.style.transform = `translateY(${-(p * H * .74).toFixed(1)}px)`;
-        const s = Math.round(Math.min(1, p) * 20); if (s !== stufe) { stufe = s; warm.style.background = CK.heat(s / 20); warm.style.opacity = Math.min(1, s / 9); pad.classList.toggle('warm', s >= 12); }
-      } });
-      const auf = () => pad.classList.remove('down'), hau = e => {
-        pad.classList.add('down'); if (!tap(e)) return; const hoch = tempo * H * .74, b = Math.min(W * .42, 420);
-        for (let i = 0; i < 6; i++) { const f = i / 5; G.add(W / 2 + ((i % 3 - 1) * .55 + (Math.random() - .5) * .4) * b * (1.1 - f * .8), H - f * hoch, .24 - .07 * f, 28 + b * .16 * (1 - f * .5)); } // Fuß breit, nach oben schmaler
+      ctx.el.innerHTML = `<div class="kl-pad"><div class="kl-feld"><button class="pad">${T('Leertaste', 'Space')}</button></div>${fuss(ctx, secs, ziel, unit)}</div>`;
+      const pad = $('.pad', ctx.el), feld = $('.kl-feld', ctx.el), zeig = skala(ctx, ziel), N = CK.neu, F = N.funken(ctx); let live = false, tempo = 0, pegel = 0, unten = false, druck = 0, blitz = 0, rest = 0;
+      // Vier Reihen über der Leertaste. Die Hitze steigt mit dem Tempo Reihe für Reihe, beim Zieltempo steht sie genau an der Ziellinie über der dritten.
+      const REIHEN = ['YXCVBNM,.-', 'ASDFGHJKLÖ', 'QWERTZUIOP', '1234567890'], ZL = 3;
+      const male = (V, dt) => {
+        const g = V.g, W = V.pw, H = V.ph, schmal = W < 620, k = Math.min(H / (schmal ? 7 : 6.7), W / (schmal ? 7.2 : 12)), n = schmal ? 7 : 10, st = k * 1.12, hoch = k * (schmal ? 1.3 : 1.05), breit = schmal ? W - 34 : k * 7.4, X = W / 2, Y = H - hoch * .62, y0 = Y - hoch * .56 - k * .66;
+        druck += ((unten ? 1 : 0) - druck) * (dt ? Math.min(1, dt / (unten ? 14 : 34)) : 0); if (!unten && druck < .01) druck = 0; if (unten && druck > .98) druck = 1;
+        blitz = Math.max(0, blitz - dt / 380); pegel += (tempo - pegel) * Math.min(1, dt / 120); if (Math.abs(tempo - pegel) < .004) pegel = tempo;
+        V.leer(); V.los(); const hier = pegel * ZL; CK.stoff.schein(g, X, Y, W * .5, .08 + pegel * .25);
+        for (let r = 3; r >= 0; r--) {
+          const y = y0 - r * st; if (r === 2) { const ly = y - k * .5 - k * .3 - st * .06, a = Math.min(W / 2 - 12, st * 5.6); g.fillStyle = V.c('--weiss'); g.fillRect(X - a, ly, a * 2, 2); g.beginPath(); g.moveTo(X - a - 9, ly - 6); g.lineTo(X - a + 1, ly + 1); g.lineTo(X - a - 9, ly + 8); g.fill(); g.beginPath(); g.moveTo(X + a + 9, ly - 6); g.lineTo(X + a - 1, ly + 1); g.lineTo(X + a + 9, ly + 8); g.fill(); if (!schmal) V.text(T('Ziel ', 'Target ') + num(ziel, 1), X - a - 18, ly + 1, 15, V.c('--ink'), { al: 'right', w: 600 }); }
+          for (let i = 0; i < n; i++) { const dx = i - (n - 1) / 2, h = Math.max(0, Math.min(1, (hier - r) * 1.15 - Math.abs(dx) * .06 + (r ? 0 : blitz * .35 * Math.max(0, 1 - Math.abs(dx) / 3)))); N.kappe(g, X + (dx + [.25, 0, -.25, -.6][r] * (schmal ? .3 : 1)) * st, y, k, k, { d: V.d, heiss: h, text: REIHEN[r][i + (schmal ? 1 : 0)] }); }
+        }
+        const h = Math.min(1, pegel * .95 + blitz * .35); if (h > .03) CK.stoff.schein(g, X, Y, breit * .62, h * .6); N.kappe(g, X, Y, breit, hoch, { d: V.d, heiss: h, druck, text: live ? '' : T('LEERTASTE', 'SPACE'), schrift: .5 });
+        rest += dt; if (pegel >= 1 && dt && rest > 55) { rest = 0; F.add(X + (Math.random() - .5) * breit, Y - hoch * .5, 5, '', { v: 420, t: .6, a0: -Math.PI * .75, a1: -Math.PI * .25, g: 900 }); }
+        F.step(dt / 1000); F.draw(V); return unten || druck > 0 || blitz > 0 || pegel !== tempo || tempo > 0;
       };
+      const Z = N.tisch(ctx, feld, male), size = () => { const W = Z.V.pw, H = Z.V.ph, schmal = W < 620, k = Math.min(H / (schmal ? 7 : 6.7), W / (schmal ? 7.2 : 12)), hoch = k * (schmal ? 1.3 : 1.05); pad.style.width = (schmal ? W - 34 : k * 7.4) + 'px'; pad.style.height = Math.max(48, hoch * 1.45) + 'px'; }; size(); ctx.on(window, 'resize', () => ctx.after(size, 50));
+      const tap = counter(ctx, { secs, ziel, unit, zeige: () => { live = true; }, bild: p => { tempo = p; zeig(p); if (p) Z.weck(); } });
+      const auf = () => { unten = false; }, hau = e => { unten = true; druck = Math.max(druck, .7); if (tap(e)) blitz = 1; Z.weck(); };
       // Vor dem Start gehört die Leertaste einem fokussierten Knopf oder Link, danach dem Spiel.
       const meins = e => e.code === 'Space' && !feel.fremd(ctx, e) && (live || !feel.knopf(e, pad));
       ctx.on(document, 'keydown', e => { if (!meins(e)) return; e.preventDefault(); if (!e.repeat) hau(e); });
@@ -149,12 +166,12 @@
     mount(ctx) {
       const { n: N, max: MAX } = D[ctx.opts.stufe], schwer = ctx.opts.stufe === 'schwer', gaps = []; let first = 0, late = 0, alle = 0, prell = 0;
       const zahl = (k, v, t, c = '') => `<span class="kl-z ${c}"><b data-${k}>${v}</b>${t}</span>`, hitze = d => 1 - .85 * Math.min(1, Math.max(0, d - 60) / (MAX - 60)); // Farbe des Balkens
-      ctx.el.innerHTML = `<button class="pad kl-pad" style="--max:${MAX}ms"><span class="kl-feld"><span class="spuren">${'<span class="spur"><i></i></span>'.repeat(N)}</span><span class="kl-hin">${T('Hier doppelklicken', 'Double-click here')}</span></span><span class="achse"><span>0 ms</span><span>${num(MAX / 2)} ms</span><span>${num(MAX)} ms</span></span><span class="kl-fuss">${zahl('l', '–', T('ms Abstand', 'ms gap'), 'gross')}${zahl('n', `0/${N}`, T('Doppelklicks', 'Double clicks'))}${zahl('m', 0, T('zu langsam', 'too slow'))}</span></button>`;
-      const pad = $('.pad', ctx.el), feld = $('.kl-feld', ctx.el), hin = $('.kl-hin', ctx.el), spuren = [...ctx.el.querySelectorAll('.spur')], G = CK.neu.glut(ctx, feld, { zelle: 12, kalt: .975 }), set = (k, v) => $(`[data-${k}]`, ctx.el).textContent = v;
-      const spur = (i, d) => { const e = spuren[i]; if (!e) return; e.classList.remove('lauf'); $('b', e)?.remove(); const b = $('i', e); if (d === undefined) { b.style.cssText = ''; return; } b.style.cssText = `transform:scaleX(${Math.min(1, d / MAX)});background:${CK.heat(hitze(d))}`; const t = h(`<b>${num(d)}</b>`), f = d / MAX * 100; t.style.left = Math.min(88, f) + '%'; e.append(t); };
+      ctx.el.innerHTML = `<button class="pad kl-pad" style="--max:${MAX}ms"><span class="dk"><span class="kl-feld"><span class="kl-hin">${T('Hier doppelklicken', 'Double-click here')}</span></span><span class="mess"><span class="spuren">${'<span class="spur"><i></i></span>'.repeat(N)}</span><span class="achse"><span>0 ms</span><span>${num(MAX / 2)} ms</span><span>${num(MAX)} ms</span></span></span></span><span class="kl-fuss">${zahl('l', '–', T('ms Abstand', 'ms gap'), 'gross')}${zahl('n', `0/${N}`, T('Doppelklicks', 'Double clicks'))}${zahl('m', 0, T('zu langsam', 'too slow'))}</span></button>`;
+      const pad = $('.pad', ctx.el), feld = $('.kl-feld', ctx.el), Z = grosseTaste(ctx, feld, { text: T('2× KLICK', '2× CLICK') }), spuren = [...ctx.el.querySelectorAll('.spur')], set = (k, v) => $(`[data-${k}]`, ctx.el).textContent = v;
+      const spur = (i, d) => { const e = spuren[i]; if (!e) return; e.classList.remove('lauf'); $('b', e)?.remove(); const b = $('i', e); if (d === undefined) { b.style.cssText = ''; return; } b.style.cssText = `transform:scaleX(${Math.min(1, d / MAX)});background:linear-gradient(${CK.heat(hitze(d) + .12)},${CK.heat(hitze(d) * .9)});box-shadow:0 0 ${Math.round(4 + 16 * hitze(d))}px ${CK.heat(hitze(d) * .7)}`; const t = h(`<b>${num(d)}</b>`), f = d / MAX * 100; t.style.left = Math.min(84, f) + '%'; e.append(t); };
       const zaehl = () => set('n', `${gaps.length}/${N}`), lauf = () => { const e = spuren[gaps.length]; if (!e) return; spur(gaps.length); void e.offsetWidth; e.classList.add('lauf'); };
       const zuSpaet = () => { set('m', ++late); ctx.sound('error'); spur(gaps.length); if (schwer && gaps.length) { gaps.pop(); spur(gaps.length); zaehl(); } };
-      const fleck = (e, k) => { const r = feld.getBoundingClientRect(); G.add(e.clientX - r.left, Math.min(e.clientY - r.top, r.height), k, 44); };
+      let kuehl = 0; const glueh = k => { Z.schlag(k); Z.tempo(k, false); const m = ++kuehl; ctx.after(() => { if (m === kuehl) Z.tempo(0, false); }, 260); }; for (const t of ['pointerup', 'pointercancel', 'blur']) ctx.on(window, t, Z.auf);
       const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
       keineTasten(ctx, pad); ctx.on(pad, 'contextmenu', e => e.preventDefault());
       feel.away(ctx, weg => { if (weg && first) { first = 0; spur(gaps.length); } });
@@ -163,12 +180,12 @@
         const t = Math.min(performance.now(), e.timeStamp || Infinity); ctx.start();
         if (first && t - first <= MAX) {
           const d = Math.max(1, t - first); first = 0; spur(gaps.length, d); gaps.push(d); alle++; if (d < 40) prell++; zaehl(); set('l', num(d));
-          ctx.sound('combo', gaps.length); fleck(e, .2 + .5 * hitze(d));
+          ctx.sound('combo', gaps.length); glueh(hitze(d)); Z.text = num(d);
           if (gaps.length === N) ctx.finish({ score: mean(gaps), facts: [[T('Schnellster', 'Fastest'), num(Math.min(...gaps)) + ' ms'], [T('Langsamster', 'Slowest'), num(Math.max(...gaps)) + ' ms'], [T('Zu langsam', 'Too slow'), late], [T('Unter 40 ms', 'Under 40 ms'), prell]], note: prell >= 3 ? T(`${prell} von ${alle} Abständen lagen unter 40 ms. Deine Maus könnte prellen, also aus einem Klick zwei machen.`, `${prell} of ${alle} gaps were under 40 ms. Your mouse may be turning one click into two.`) : T('Keine Hinweise auf eine prellende Maus.', 'No sign of a faulty mouse.') });
           return;
         }
         if (first) zuSpaet(); else ctx.sound('click');
-        first = t; hin.classList.add('weg'); lauf(); fleck(e, .25);
+        first = t; lauf(); glueh(.25); Z.text = 1;
       });
     }
   });

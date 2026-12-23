@@ -1,11 +1,11 @@
-// Aufruf: node tests/kontrast.js – misst den Kontrast aller sichtbaren Texte (ab 4,5, große ab 3) in allen zehn Paletten auf Seiten und einigen Spielen.
+// Aufruf: node tests/kontrast.js [palette,palette] – misst den Kontrast aller sichtbaren Texte (ab 4,5, große ab 3) in allen zehn Paletten auf Seiten und einigen Spielen.
 const { chromium } = require('playwright'), url = 'file://' + require('path').resolve(__dirname, '../index.html'); let bad = 0;
 (async () => {
-  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1366, height: 900 } }); await p.goto(url); await p.waitForFunction(() => window.CK && CK.cur);
-  const sets = await p.evaluate(() => { CK.S.xp = 9e4; CK.S.cfg.calm = true; CK.S.games.cps = { '5-links': { best: 7, n: 2, sum: 13, hist: [{ t: 1, s: 6 }, { t: 2, s: 7 }] } }; CK.S.data.secrets = { krakatau: 1 }; return Object.keys(CK.heatPalettes); });
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1366, height: 900 } }); await p.goto(url); await p.waitForFunction(() => window.CK && document.querySelector('#app>*'));
+  const sets = await p.evaluate(() => { CK.S.xp = 9e4; CK.S.cfg.calm = true; CK.S.games.cps = { '5-links': { best: 7, n: 2, sum: 13, hist: [{ t: 1, s: 6 }, { t: 2, s: 7 }] } }; CK.S.data.secrets = { krakatau: 1 }; return Object.keys(CK.heatPalettes); }).then(l => l.filter(s => !process.argv[2] || process.argv[2].split(',').includes(s)));
   for (const s of sets) {
     const aus = new Map(); await p.evaluate(s => { CK.S.cfg.set = s; CK.applySet(); }, s);
-    for (const id of ['start', 'spiele', 'click-crater', 'modi', 'waechter', 'party', 'chaos', 'daily', 'rangliste', 'profil', 'statistik', 'erfolge', 'optionen', 'cps', 'aim', 'schulte', 'minen', 'lichter', 'magma', 'rechnen', 'anagramm', 'rennen', 'alphabet', 'tastentest', 'fabrik', 'takt']) {
+    for (const id of ['start', 'spiele', 'click-crater', 'modi', 'waechter', 'party', 'chaos', 'daily', 'rangliste', 'profil', 'statistik', 'erfolge', 'optionen', 'tipptest', 'cps', 'aim', 'schulte', 'minen', 'lichter', 'magma', 'rechnen', 'anagramm', 'rennen', 'alphabet', 'tastentest', 'fabrik', 'takt']) {
       await p.evaluate(i => CK.go(i), id); await p.waitForTimeout(130);
       for (const [t, k] of await p.evaluate(() => {
         const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d', { willReadFrequently: true }), rgba = f => { x.clearRect(0, 0, 1, 1); x.fillStyle = f; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };

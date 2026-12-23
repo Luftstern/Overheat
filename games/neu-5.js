@@ -25,31 +25,87 @@
   N.ring = (g, x, y, r, f, w = 2) => { g.strokeStyle = f; g.lineWidth = w; g.beginPath(); g.arc(x, y, Math.max(0, r), 0, 7); g.stroke(); };
   N.strich = (g, f, w, ...p) => { g.strokeStyle = f; g.lineWidth = w; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };
   N.raute = (g, x, y, r, b = 1) => { g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * b, y); g.lineTo(x, y + r); g.lineTo(x - r * b, y); g.closePath(); };
-  /* Wärmefeld in Weltkoordinaten: wie CK.waerme, aber die Quellen wandern mit der Kamera (schieb) und können je Bild frei gesetzt werden.
-     heiz(x, y, kraft, radius, dauer): Quelle, die auskühlt. add/text/step wie N.funken, damit Aufprall und Punkte gleich aufgerufen werden.
-     draw(V, {punkte: [[x, y, kraft, radius]], grund: (x, y) => v}) leert die Bühne und malt das Feld, texte(V) kommt am Schluss darüber. */
+  /* Wärme und Licht in Weltkoordinaten: heiz(x, y, kraft, radius, dauer) ist ein Schein, der auskühlt, add() dazu ein paar Funken.
+     draw(V, {hinten(g), punkte: [[x, y, kraft, radius]]}) leert die Bühne, malt den Hintergrund und legt das Licht darauf, texte(V) kommt am Schluss (Funken und Punkte). */
   N.warm = ctx => {
-    let q = [], tx = [], w = 0, ho = 0, a, img; const cv = document.createElement('canvas'), g2 = cv.getContext('2d'), Z = 8;
+    let q = [], tx = [], sp = [];
     const F = {
-      heiz(x, y, kraft, radius, dauer = .6) { if (ctx.reduced) dauer *= .5; q.push({ x, y, k: kraft, r: radius, l: dauer, d: dauer }); if (q.length > 170) q.shift(); },
-      add(x, y, n) { F.heiz(x, y, Math.min(1, .3 + n / 34), 10 + Math.sqrt(n) * 7, .35 + n / 70); },
-      text(x, y, t, _, gr = 18) { tx.push({ x, y, t, gr: Math.min(gr, 30), l: 1 }); if (tx.length > 6) tx.shift(); },
-      schieb(dx, dy) { for (const p of q) { p.x += dx; p.y += dy; } for (const p of tx) { p.x += dx; p.y += dy; } },
-      step(t) { for (const p of q) p.l -= t; q = q.filter(p => p.l > 0); for (const p of tx) { p.y -= 16 * t; p.l -= t * 1.35; } tx = tx.filter(p => p.l > 0); },
-      draw(V, { punkte = [], grund } = {}) {
-        const g = V.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, V.cv.width, V.cv.height); if (!q.length && !punkte.length && !grund) return;
-        const nw = Math.ceil(V.pw / Z) + 1, nh = Math.ceil(V.ph / Z) + 1; if (nw !== w || nh !== ho) { w = cv.width = nw; ho = cv.height = nh; a = new Float32Array(w * ho); img = g2.createImageData(w, ho); } a.fill(0);
-        const z = Z / V.s, x0 = -V.ox / V.s + z / 2, y0 = -V.oy / V.s + z / 2, leg = (x, y, k, r) => { if (k < .01) return; const cx = (x - x0) / z, cy = (y - y0) / z, R = Math.max(1, r / z), n = R * 2.2, i1 = Math.min(w - 1, Math.floor(cx + n)), j1 = Math.min(ho - 1, Math.floor(cy + n)); for (let j = Math.max(0, Math.ceil(cy - n)); j <= j1; j++) for (let i = Math.max(0, Math.ceil(cx - n)); i <= i1; i++) a[j * w + i] += k * Math.exp(-((i - cx) ** 2 + (j - cy) ** 2) / (R * R)); };
-        for (const p of q) { const f = p.l / p.d; leg(p.x, p.y, p.k * f * f, p.r * (1.35 - .35 * f)); } for (const p of punkte) leg(...p);
-        if (grund) for (let j = 0; j < ho; j++) for (let i = 0; i < w; i++) a[j * w + i] += grund(x0 + i * z, y0 + j * z);
-        const d = img.data; for (let i = 0, n = w * ho; i < n; i++) { const v = a[i], j = i * 4; if (v < .006) { d[j + 3] = 0; continue; } const c = CK.heatRGB(v > 1 ? 1 : v); d[j] = c[0]; d[j + 1] = c[1]; d[j + 2] = c[2]; d[j + 3] = Math.min(255, v * 560); }
-        g2.putImageData(img, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, w * Z * V.d, ho * Z * V.d);
-      },
-      texte(V) { const g = V.g, S = N.sicht(V); for (const p of tx) { g.globalAlpha = Math.min(1, p.l * 2.5); const b = p.t.length * p.gr * .31 + 4; V.text(p.t, klemm(p.x, S.l + b, Math.max(S.l + b, S.r - b)), Math.max(S.o + p.gr * .7, p.y), p.gr, V.c('--ink'), { mono: 1, w: 600 }); } g.globalAlpha = 1; }
+      heiz(x, y, kraft, radius, dauer = .6) { if (ctx.reduced) dauer *= .5; q.push({ x, y, k: kraft, r: radius, l: dauer, d: dauer }); if (q.length > 60) q.shift(); },
+      add(x, y, n, _, o = {}) { F.heiz(x, y, Math.min(1, .35 + n / 34), 10 + Math.sqrt(n) * 7, .35 + n / 70); if (ctx.reduced || CK.S.cfg.calm) return; const a0 = o.a0 ?? 0, a1 = o.a1 ?? TAU; for (let i = Math.min(16, Math.ceil(n * .5)); i-- && sp.length < 90;) { const a = a0 + Math.random() * (a1 - a0), v = (o.v || 160) * (.35 + Math.random() * .85); sp.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, k: 1.8 + Math.random() * 2 }); } },
+      text(x, y, t, _, gr = 18) { tx.push({ x, y, t, gr: Math.min(gr * 1.25, 38), l: 1 }); if (tx.length > 6) tx.shift(); },
+      schieb(dx, dy) { for (const l of [q, tx, sp]) for (const p of l) { p.x += dx; p.y += dy; } },
+      step(t) { for (const p of q) p.l -= t; q = q.filter(p => p.l > 0); for (const p of sp) { p.x += p.vx * t; p.y += p.vy * t; p.vy += 300 * t; p.vx *= 1 - 1.6 * t; p.l -= p.k * t; } sp = sp.filter(p => p.l > 0); for (const p of tx) { p.y -= 16 * t; p.l -= t * 1.35; } tx = tx.filter(p => p.l > 0); },
+      licht(g, punkte) { for (const [x, y, k, r] of punkte) CK.stoff.schein(g, x, y, r * 2.5, Math.min(1, k * 1.15)); },
+      draw(V, { punkte = [], hinten } = {}) { const g = V.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, V.cv.width, V.cv.height); V.welt(); hinten && hinten(g); for (const p of q) { const f = p.l / p.d; CK.stoff.schein(g, p.x, p.y, p.r * 2.6, p.k * f * f); } F.licht(g, punkte); },
+      texte(V) {
+        const g = V.g, S = N.sicht(V), f = CK.flamme(); g.lineCap = 'round'; for (const p of sp) N.strich(g, p.l > .6 ? f[5] : p.l > .3 ? f[4] : f[3], 1 + p.l * 1.3, [p.x, p.y], [p.x - p.vx * .035, p.y - p.vy * .035]); g.lineCap = 'butt';
+        for (const p of tx) { const gr = Math.max(p.gr, 15 / V.s); g.globalAlpha = Math.min(1, p.l * 2.5); const b = p.t.length * gr * .24 + 4, x = klemm(p.x, S.l + b, Math.max(S.l + b, S.r - b)), y = Math.max(S.o + gr * .7, p.y); g.font = `800 ${gr}px ${V.c.schrift('--display')}, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = 'rgb(10 9 10 / .8)'; g.lineWidth = gr * .2; g.strokeText(p.t, x, y); g.fillStyle = f[5]; g.fillText(p.t, x, y); } g.globalAlpha = 1;
+      }
     };
     return F;
   };
-  N.feld = (ctx, hud, label) => { ctx.el.innerHTML = N.hud(hud) + `<div class="nx-feld nx-spiel" role="application" aria-label="${label}"></div>`; return $('.nx-feld', ctx.el); };
+  N.feld = (ctx, hud, label) => { ctx.el.innerHTML = N.hud(hud) + `<div class="nx-feld nx-spiel ar-feld" role="application" aria-label="${label}"></div>`; return $('.nx-feld', ctx.el); };
+
+  /* Körper für die acht Arcade-Spiele: schwarzer Lack mit Lichtkante oder glühend in der Flamme des Bereichs. Licht kommt von links oben.
+     Gerechnet wird jeder Körper einmal, danach liegt er als Bild bereit (N.stempel), deshalb kosten auch hundert davon kaum Zeit. */
+  const lager = new Map();
+  N.stempel = (V, key, x, y, hw, hh, malen) => {
+    const s = Math.round(V.d * V.s * 20) / 20, d = document.documentElement.dataset, k = key + '|' + s + d.set + d.zone; let c = lager.get(k);
+    if (!c) { if (lager.size > 500) lager.clear(); c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(hw * 2 * s)); c.height = Math.max(1, Math.ceil(hh * 2 * s)); const g = c.getContext('2d'); g.setTransform(s, 0, 0, s, hw * s, hh * s); malen(g); lager.set(k, c); }
+    V.g.drawImage(c, x - hw, y - hh, hw * 2, hh * 2);
+  };
+  const mix = (a, b, k) => CK.stoff.mix(a, b, k), warm = (a, b, k) => { const m = CK.flamme()[2]; return k < .5 ? mix(a, m, k * 2) : mix(m, b, k * 2 - 1); }, stufe = v => Math.round(klemm(v, 0, 1) * 10) / 10, rr = (g, x, y, b, h, r) => { g.beginPath(); g.roundRect(x, y, b, h, Math.max(0, Math.min(r, b / 2, h / 2))); };
+  const lauf = (g, x0, y0, x1, y1, ...f) => { const v = g.createLinearGradient(x0, y0, x1, y1); f.forEach((c, i) => v.addColorStop(i / (f.length - 1), c)); return v; };
+  const rund = (g, x, y, r, dx, dy, ...f) => { const v = g.createRadialGradient(x + dx * r, y + dy * r, r * .04, x, y, r); f.forEach(([p, c]) => v.addColorStop(p, c)); return v; };
+  const M = N.mat = { mix, rr, lauf, rund, DUNKEL: '#140806', HELL: '#efe9e2' };
+  // weicher Schatten auf dem Boden
+  M.schatten = (V, x, y, b, h, a = .55) => { const g = V.g, o = g.globalAlpha; g.globalAlpha = o * a; g.drawImage(M.schattenBild(), x - b, y - h, b * 2, h * 2); g.globalAlpha = o; };
+  let sb = null; M.schattenBild = () => { if (sb) return sb; sb = document.createElement('canvas'); sb.width = sb.height = 64; const g = sb.getContext('2d'); g.fillStyle = rund(g, 32, 32, 32, 0, 0, [0, 'rgb(0 0 0)'], [.45, 'rgb(0 0 0 / .75)'], [1, 'rgb(0 0 0 / 0)']); g.fillRect(0, 0, 64, 64); return sb; };
+  // Tastenkappe von schräg oben, Mitte x/y. heiss 0..1, hell: weiße Kappe
+  M.kappe = (V, x, y, b, h, { heiss = 0, hell = false, tiefe = .2 } = {}) => {
+    const k = stufe(heiss); if (k > .1) CK.stoff.schein(V.g, x, y, Math.max(b, h) * 1.5, k * .6);
+    N.stempel(V, `kap${b}/${h}/${k}/${hell}/${tiefe}`, x, y, b * .5 + 7, h * .5 + 9, g => {
+      const f = CK.flamme(), L = -b / 2, O = -h / 2, r = Math.min(b, h) * .2, s = b * .5 > 40 ? 5 : b * .09, u = h * tiefe;
+      for (let i = 4; i > 0; i--) { rr(g, L - i, O + 3 + i, b + i * 2, h + i * .6, r + i); g.fillStyle = 'rgb(0 0 0 / .13)'; g.fill(); }
+      rr(g, L, O, b, h, r); g.fillStyle = hell ? lauf(g, 0, O, 0, -O, '#d8d0c7', '#8b837b') : lauf(g, 0, O, 0, -O, warm('#3a363b', f[4], k), warm('#100f11', f[4], k)); g.fill();
+      if (k) { g.globalAlpha = k * .5; g.fillStyle = lauf(g, 0, -O - u * 1.6, 0, -O, f[4], f[5]); rr(g, L, O, b, h, r); g.fill(); g.globalAlpha = 1; }
+      rr(g, L + s, O + h * .035, b - s * 2, h - u - h * .035, r * .85); g.fillStyle = hell ? lauf(g, L, O, b * .1, -O, '#fffaf4', '#d9d1c8') : lauf(g, L, O, b * .1, -O, warm('#645e66', f[4], k), warm('#38343a', f[3], k), warm('#2b282c', f[3], k)); g.fill();
+      g.strokeStyle = lauf(g, 0, O, 0, O + h * .45, `rgb(255 255 255 / ${hell ? .9 : .34 + k * .3})`, 'rgb(255 255 255 / 0)'); g.lineWidth = 1.2; rr(g, L + s + .6, O + h * .035 + .6, b - s * 2 - 1.2, h - u - h * .035 - 1.2, r * .8); g.stroke();
+    });
+  };
+  // Kugel: kalt glänzend schwarz, heiß leuchtend, hell weiß
+  M.kugel = (V, x, y, r, { heiss = 0, hell = false, schein = .6 } = {}) => {
+    const k = stufe(heiss); if (k > .1 && schein) CK.stoff.schein(V.g, x, y, r * 3, k * schein);
+    N.stempel(V, `kug${r.toFixed(1)}/${k}/${hell}`, x, y, r + 1.5, r + 1.5, g => {
+      const f = CK.flamme(); N.kreis(g, 0, 0, r, hell ? rund(g, 0, 0, r, -.35, -.4, [0, '#ffffff'], [.55, '#ece5dc'], [1, '#958d85']) : rund(g, 0, 0, r, -.3, -.38, [0, mix('#6d6870', f[5], k)], [.4, warm('#312e33', f[4], k)], [1, warm('#0c0b0d', f[3], k)]));
+      g.save(); g.beginPath(); g.arc(0, 0, r, 0, 7); g.clip(); if (!hell && k < .5) { g.globalAlpha = .55 - k; g.strokeStyle = f[3]; g.lineWidth = r * .16; g.beginPath(); g.arc(0, 0, r * .96, .25, 1.5); g.stroke(); g.globalAlpha = 1; } g.fillStyle = `rgb(255 255 255 / ${hell ? .8 : k > .5 ? .3 : .5})`; g.beginPath(); g.ellipse(-r * .34, -r * .5, r * .26, r * .13, -.6, 0, 7); g.fill(); g.restore();
+    });
+  };
+  // Raute: vier Flächen, wie ein geschliffener Stein
+  M.raute = (V, x, y, r, heiss = 1, hell = false) => { const k = stufe(heiss); if (k > .1) CK.stoff.schein(V.g, x, y, r * 2.6, k * .6); N.stempel(V, `rau${r.toFixed(1)}/${k}/${hell}`, x, y, r + 1, r + 1, g => { const f = CK.flamme(), b = r * .72, m = -r * .18; for (const [p, c] of [[[[0, -r], [-b, m], [0, m + r * .28]], hell ? '#fff' : mix('#6b666d', f[5], k)], [[[0, -r], [b, m], [0, m + r * .28]], hell ? '#d8d1c8' : mix('#3b383d', f[4], k)], [[[0, r], [-b, m], [0, m + r * .28]], hell ? '#c4bcb3' : mix('#2a272b', f[4], k * .75)], [[[0, r], [b, m], [0, m + r * .28]], hell ? '#8f8780' : mix('#141315', f[3], k)]]) { N.vieleck(g, p); g.fillStyle = c; g.fill(); g.strokeStyle = c; g.lineWidth = .5; g.stroke(); } }); };
+  // Kapsel (Strich beim Morsen, Rinne)
+  M.kapsel = (V, x, y, b, h, heiss = 0) => { const k = stufe(heiss); if (k > .1) CK.stoff.schein(V.g, x, y, b * .5 + h * 1.6, k * .4); N.stempel(V, `kps${b.toFixed(1)}/${h.toFixed(1)}/${k}`, x, y, b / 2 + 1, h / 2 + 1, g => { const f = CK.flamme(); rr(g, -b / 2, -h / 2, b, h, h / 2); g.fillStyle = lauf(g, 0, -h / 2, 0, h / 2, mix('#69646b', f[5], k), mix('#39353a', f[4], k), mix('#1a181b', f[3], k)); g.fill(); }); };
+  // Ring, liegt oder hängt
+  M.ring = (V, x, y, r, w, heiss = 0, hell = false) => { const k = stufe(heiss); if (k > .1) CK.stoff.schein(V.g, x, y, r * 2.4, k * .55); N.stempel(V, `rin${r.toFixed(1)}/${w.toFixed(1)}/${k}/${hell}`, x, y, r + w, r + w, g => { const f = CK.flamme(); N.ring(g, 0, w * .25, r, 'rgb(0 0 0 / .5)', w * 1.15); N.ring(g, 0, 0, r, hell ? '#a8a097' : mix('#1b191c', f[3], k), w); N.ring(g, 0, -w * .1, r, hell ? '#f4eee6' : mix('#4a464c', f[4], k), w * .55); N.ring(g, -w * .08, -w * .2, r, hell ? '#fff' : mix('#8d878f', f[5], k), w * .16); }); };
+  // Kantiger Brocken aus Flächen
+  M.brocken = (V, x, y, r, n, heiss = 0) => { const k = stufe(heiss); if (k > .1) CK.stoff.schein(V.g, x, y, r * 2.3, k * .6); N.stempel(V, `bro${r}/${n}/${k}`, x, y, r * 1.1, r * 1.1, g => {
+    const f = CK.flamme(), p = Array.from({ length: 7 }, (_, i) => { const w = i / 7 * TAU + n, l = r * (.9 + st(n + i) * .16); return [Math.cos(w) * l, Math.sin(w) * l]; }), m = p.map(([a, b], i) => { const w = i / 7 * TAU + n + .45, l = r * (.42 + st(n * 3 + i) * .1); return [Math.cos(w) * l - r * .08, Math.sin(w) * l - r * .1]; });
+    const ton = (a, b, v) => { const h = klemm(.5 - (a * .5 + b * .85) / r * .55 + v, 0, 1); return k ? mix(f[2], h > .5 ? f[5] : f[4], .35 + h * .62) : mix('#100f11', '#625d65', h); }, fl = (q, v) => { const a = q.reduce((s, z) => s + z[0], 0) / q.length, b = q.reduce((s, z) => s + z[1], 0) / q.length; N.vieleck(g, q); g.fillStyle = ton(a, b, v); g.fill(); g.strokeStyle = k ? f[1] : 'rgb(0 0 0 / .35)'; g.lineWidth = k ? Math.max(.7, r * .055) : .6; g.stroke(); };
+    p.forEach((a, i) => { const b = p[(i + 1) % 7]; fl([a, b, m[i]], 0); fl([b, m[(i + 1) % 7], m[i]], .08); }); fl(m, .16);
+  }); };
+  // Metallrohr entlang von Punkten
+  M.rohr = (g, w, ...p) => { g.lineCap = 'round'; g.lineJoin = 'round'; N.strich(g, '#09080a', w + 1.6, ...p); N.strich(g, '#38343a', w, ...p); g.save(); g.translate(-w * .16, -w * .16); N.strich(g, 'rgb(255 255 255 / .34)', Math.max(.8, w * .2), ...p); g.restore(); g.lineCap = 'butt'; g.lineJoin = 'miter'; };
+  // Kasten mit Lichtkante, für Wände, Schienen, Gehäuse
+  M.kasten = (g, x, y, b, h, r = 4, a = '#3d393f', z = '#151316') => { rr(g, x, y, b, h, r); g.fillStyle = b > h * 2 || h > b * 2 ? (b > h ? lauf(g, 0, y, 0, y + h, a, z) : lauf(g, x, 0, x + b, 0, a, z)) : lauf(g, x, y, x + b * .4, y + h, a, z); g.fill(); g.strokeStyle = 'rgb(255 255 255 / .16)'; g.lineWidth = 1; rr(g, x + .5, y + .5, b - 1, h - 1, r); g.stroke(); };
+  // Hintergrund: Wand hinten, Boden vorn, kühles Licht links oben, Schein des Bereichs. horizont in Weltkoordinaten
+  M.raum = (V, g, { horizont, warm = .3, kuehl = 1 } = {}) => {
+    const S = N.sicht(V), b = S.r - S.l, h = S.u - S.o, y = horizont ?? S.o; g.fillStyle = lauf(g, 0, S.o, 0, S.u, '#111012', '#19171b'); g.fillRect(S.l, S.o, b, h);
+    let v = g.createRadialGradient(S.l + b * .22, S.o, 0, S.l + b * .22, S.o, Math.max(b, h) * .75); v.addColorStop(0, `rgb(108 116 150 / ${.15 * kuehl})`); v.addColorStop(1, 'rgb(108 116 150 / 0)'); g.fillStyle = v; g.fillRect(S.l, S.o, b, h);
+    if (horizont !== undefined) { g.fillStyle = lauf(g, 0, y, 0, S.u, '#121113', '#29262b'); g.fillRect(S.l, y, b, S.u - y); g.fillStyle = lauf(g, 0, y - h * .18, 0, y, 'rgb(0 0 0 / 0)', 'rgb(0 0 0 / .55)'); g.fillRect(S.l, y - h * .18, b, h * .18); g.fillStyle = 'rgb(255 255 255 / .07)'; g.fillRect(S.l, y, b, 1); }
+    if (warm) CK.stoff.schein(g, S.l + b / 2, S.u + h * .12, Math.max(b, h) * .62, warm);
+  };
+  M.gr = (V, n) => Math.max(n, 13.2 / V.s); // nie unter 13 px
+  M.wort = (V, t, x, y, gr, f, al) => { V.g.font = `800 ${gr}px ${V.c.schrift('--display')}, sans-serif`; V.g.textAlign = al || 'center'; V.g.textBaseline = 'middle'; V.g.fillStyle = f; V.g.fillText(t, x, y); };
 
   /* Aufträge: sechs je Spiel, drei sind offen. Nur Ansporn, sie ändern weder Punkte noch Hitze. */
   N.auftrag = (ctx, liste) => {
@@ -71,6 +127,7 @@
   .nx-auftr li span{flex:1}.nx-auftr li b{font-size:14px;font-weight:500}
   .nx-auftr li i{flex:none;width:9px;height:9px;border:1px solid var(--mute)}
   .nx-auftr li.ja{color:var(--ink)}.nx-auftr li.ja b{color:var(--acc)}.nx-auftr li.ja i{border-color:var(--acc);background:var(--acc)}
+  .ar-feld{border-radius:10px;background:#151417;box-shadow:inset 0 0 0 1px rgb(255 255 255 / .06)}.ar-feld .nx-los{background:radial-gradient(closest-side,rgb(12 11 12 / .88) 35%,rgb(12 11 12 / .4))}
   .nx-hud b.knapp{color:var(--acc)}`);
 
   /* ================= Aufstieg: die Hitze steigt von unten nach ================= */
@@ -103,29 +160,34 @@
       let jetzt = reihen[0][0]; bau();
       const px = q => LW / 2 + q.x * B * .36, py = (i, q) => LH - 104 - (i + (q ? q.y || 0 : 0) - cam) * RH;
       const spur = []; let letzte = 0; // die letzten Griffe mit dem Tempo, in dem sie kamen
+      let altZeit = 0; const breit = q => q.t.length > 2 ? 86 : q.t.length > 1 ? 70 : 54;
       const zeichne = V => {
-        const g = V.g, c = V.c, ink = c('--ink'), grau = c('--mute'); V.los(); V.welt(); const S = N.sicht(V), wy = py(flut) + 6, wog = x => ctx.reduced ? 0 : Math.sin(x / 47 + zeit * 1.9) * 7 + Math.sin(x / 19 - zeit * 2.6) * 3;
-        const e = 1 - (1 - sprung) ** 2, kx = von[0] + (px(jetzt) - von[0]) * e, ky = py(von[1] + (reihe - von[1]) * e, jetzt);
-        // Hitzefront: glüht nach oben voraus, darunter wird es weiß
-        F.draw(V, { punkte: [[kx, ky, .22 + .12 * mult(), 26]], grund: (x, y) => { const d = (y - wy - wog(x)) / RH; return d > 0 ? Math.min(1, .5 + d * .3) : d > -2.6 ? .5 * Math.exp(d * 1.9) : 0; } }); V.welt();
-        const i1 = Math.ceil(cam + LH / RH + 1), L = LW / 2 - B / 2, R = LW / 2 + B / 2;
-        for (let i = Math.max(0, Math.floor((cam - 2) / 10) * 10); i <= i1; i += 10) if (i) { const y = py(i) + RH / 2; N.strich(g, c('--line'), 1, [L, y], [R, y]); V.text(num(i) + ' m', L, y - 9, 12, grau, { mono: 1, al: 'left' }); }
-        g.save(); g.beginPath(); g.moveTo(S.l, S.o); g.lineTo(S.r, S.o); for (let x = S.r; x >= S.l - 12; x -= 12) g.lineTo(x, wy + wog(x)); g.closePath(); g.clip();
-        g.lineCap = 'round'; for (let i = 1; i < spur.length; i++) { const a = spur[i - 1], b = spur[i]; N.strich(g, hz(b.v), 3, [px(a.q), py(a.i, a.q)], i === spur.length - 1 ? [kx, ky] : [px(b.q), py(b.i, b.q)]); } g.lineCap = 'butt';
-        for (let i = Math.max(1, reihe - 2); i < Math.min(reihen.length, i1 + 1); i++) for (const q of reihen[i]) {
-          const x = px(q), y = py(i, q), dran = i === reihe + 1, an = q === ziel; if (y < S.o - 40 || y > S.u + 40 || q === jetzt) continue; if (i <= reihe) { N.kreis(g, x, y, 2.5, c('--mute', 0, .5)); continue; }
-          g.globalAlpha = dran ? 1 : i === reihe + 2 ? .62 : .34; const r = (dran ? 25 : 21) + (q.t.length > 1 ? 4 : 0), heiss = q.art === 'perle' || q.art === 'moewe', v = q.art === 'moewe' ? 1 : .74; let F1 = dran ? ink : grau;
-          if (heiss) { N.kreis(g, x, y, r, hz(v)); F1 = N.auf(v); if (q.art === 'moewe') for (const d of [0, 7]) N.strich(g, hz(1), 2.5, [x - 9, y - r - 5 - d], [x, y - r - 12 - d], [x + 9, y - r - 5 - d]); if (dran) N.ring(g, x, y, r + 4, ink, 1.5); }
-          else if (q.art === 'igel') { F1 = grau; g.setLineDash([4, 4]); g.strokeStyle = grau; g.lineWidth = 1.5; g.strokeRect(x - r * .84, y - r * .84, r * 1.68, r * 1.68); g.setLineDash([]); }
-          else N.ring(g, x, y, r, F1, dran ? 2 : 1.25);
-          const n = q.t.length, gr = (dran ? 27 : 23) - (n - 1) * 3, w = gr * .68; [...q.t.toUpperCase()].forEach((b, k) => { const fertig = an && k < buf.length; V.text(b, x + (k - (n - 1) / 2) * w, y + 1, gr, fertig && !heiss ? hz(1) : F1, { mono: 1, w: 600 }); if (fertig) N.strich(g, F1, 2, [x + (k - (n - 1) / 2) * w - w * .4, y + gr * .56], [x + (k - (n - 1) / 2) * w + w * .4, y + gr * .56]); });
-          if (q.art === 'igel') N.strich(g, F1, 2, [x - r * .84, y + r * .84], [x + r * .84, y - r * .84]);
-          g.globalAlpha = 1;
+        const g = V.g, c = V.c, f = CK.flamme(), ink = M.HELL, grau = '#8f8890'; V.los(); V.welt(); const S = N.sicht(V), wy = py(flut) + 6, wog = x => ctx.reduced ? 0 : Math.sin(x / 47 + zeit * 1.9) * 7 + Math.sin(x / 19 - zeit * 2.6) * 3, dz = zeit - altZeit; altZeit = zeit;
+        const e = 1 - (1 - sprung) ** 2, kx = von[0] + (px(jetzt) - von[0]) * e, ky = py(von[1] + (reihe - von[1]) * e, jetzt) - 9 - Math.sin(Math.PI * sprung) * 20, b = S.r - S.l, L = LW / 2 - B / 2, i1 = Math.ceil(cam + LH / RH + 1);
+        F.draw(V, { hinten(g) {
+          // Mauer: eine Lage aus zwei Reihen Steinen, die mit der Höhe wandert
+          const h = RH * 2, y0 = py(0) + RH / 2 - Math.floor((py(0) + RH / 2 - S.o) / h) * h - h; for (let y = y0; y < S.u; y += h) N.stempel(V, 'mauer' + Math.round(b), S.l + b / 2, y + h / 2, b / 2, h / 2, g => { g.fillStyle = '#0b0a0b'; g.fillRect(-b / 2, -h / 2, b, h); const sb = 118; for (let r = 0; r < 2; r++) for (let i = -Math.ceil(b / 2 / sb) - 1; i <= b / 2 / sb + 1; i++) { const x = i * sb + r * sb / 2 - sb / 2, y = -h / 2 + r * RH, v = st(i * 7 + r * 31); M.rr(g, x + 1.5, y + 1.5, sb - 3, RH - 3, 5); g.fillStyle = M.lauf(g, 0, y, 0, y + RH, M.mix('#2a272b', '#37333a', v), M.mix('#1a181b', '#232025', v)); g.fill(); g.strokeStyle = 'rgb(255 255 255 / .06)'; g.lineWidth = 1; g.stroke(); } });
+          g.fillStyle = M.lauf(g, 0, S.o, 0, S.u, 'rgb(12 11 14 / .5)', 'rgb(12 11 14 / .15)'); g.fillRect(S.l, S.o, b, S.u - S.o);
+          // Die Hitze leuchtet die Wand von unten an
+          const o = g.globalCompositeOperation; g.globalCompositeOperation = 'lighter'; g.globalAlpha = warnung > 0 ? .95 : .6; g.fillStyle = M.lauf(g, 0, wy - RH * 4.4, 0, wy, '#000000', f[0], f[1], M.mix(f[1], f[2], .5), f[3]); g.fillRect(S.l, wy - RH * 4.4, b, RH * 4.4 + 14); g.globalAlpha = 1; g.globalCompositeOperation = o;
+        } }); V.welt();
+        for (let i = Math.max(0, Math.floor((cam - 2) / 10) * 10); i <= i1; i += 10) if (i) { const y = py(i) + RH / 2; g.fillStyle = 'rgb(0 0 0 / .6)'; g.fillRect(S.l, y - 1, b, 2); g.fillStyle = 'rgb(255 255 255 / .22)'; g.fillRect(S.l, y + 1, b, 1); M.wort(V, num(i) + ' M', Math.max(S.l + 12, L - 60), y - 17, 26, 'rgb(239 233 226 / .5)', 'left'); }
+        const l = []; for (let i = Math.max(0, reihe - 3); i < Math.min(reihen.length, i1 + 1); i++) for (const q of reihen[i]) l.push([i, q]);
+        for (const [i, q] of l.reverse()) {
+          const x = px(q), y0 = py(i, q), dran = i === reihe + 1, an = q === ziel, da = q === jetzt; if (y0 < S.o - 40 || y0 > S.u + 40) continue; if (da) q.h = sprung > .8 || !i ? 1 : 0; else if (q.h) q.h *= Math.exp(-2.2 * dz);
+          const heiss = q.art === 'perle', lift = q.art === 'moewe', w = i ? breit(q) * (dran || da ? 1 : .9) : 104, h = dran || da ? 50 : 45, y = y0 + (an ? 3 : da && sprung > .8 ? 4 : 0), v = q.h > .05 ? q.h * .95 : heiss && i > reihe ? (dran ? .85 : .5) : 0;
+          g.globalAlpha = i <= reihe && !da ? .8 : 1; if (dran) M.schatten(V, x + 6, y + 14, w * .75, 34, .8); M.kappe(V, x, y, w, h, { heiss: v, hell: lift && i > reihe }); if (i <= reihe) { g.globalAlpha = 1; continue; }
+          if (dran) { M.rr(g, x - w / 2 - 3, y - h / 2 - 3, w + 6, h + 6, 13); g.strokeStyle = q.art === 'igel' ? 'rgb(239 233 226 / .3)' : 'rgb(239 233 226 / .85)'; g.lineWidth = 1.75; g.stroke(); } else { M.rr(g, x - w / 2, y - h / 2, w, h, 9); g.fillStyle = `rgb(12 11 13 / ${i === reihe + 2 ? .3 : .52})`; g.fill(); }
+          const F1 = lift || v > .4 ? M.DUNKEL : q.art === 'igel' || !dran ? '#a8a1a6' : '#fffaf4', n = q.t.length, gr = dran ? 31 - (n - 1) * 3 : 25 - (n - 1) * 2, bw = gr * .62;
+          [...q.t.toUpperCase()].forEach((z, k) => { const fertig = an && k < buf.length, bx = x + (k - (n - 1) / 2) * bw; g.globalAlpha = fertig ? .45 : 1; M.wort(V, z, bx, y - 4, gr, F1); g.globalAlpha = 1; if (fertig) N.strich(g, F1, 2.5, [bx - 7, y + gr * .4 - 4], [bx + 7, y + gr * .4 - 4]); });
+          if (lift) for (const d of [0, 8]) N.strich(g, M.HELL, 3, [x - 9, y - h / 2 - 7 - d], [x, y - h / 2 - 14 - d], [x + 9, y - h / 2 - 7 - d]);
+          if (q.art === 'igel') { M.rohr(g, 5, [x - w * .5, y + h * .42], [x + w * .5, y - h * .46]); M.rohr(g, 5, [x - w * .5, y - h * .46], [x + w * .5, y + h * .42]); }
         }
-        g.restore();
-        g.strokeStyle = ink; g.lineWidth = 1.5 + (warnung > 0 ? 2 : 0); g.beginPath(); for (let x = S.l; x <= S.r + 12; x += 12) g.lineTo(x, wy + wog(x)); g.stroke();
-        if (z !== 'ende' || flut < reihe + .6) { N.kreis(g, kx, ky, 12, c('--bg')); N.kreis(g, kx, ky, 9.5, sperre > 0 ? grau : ink); if (sperre > 0) N.strich(g, c('--bg'), 2.5, [kx - 6, ky], [kx + 6, ky]); }
-        F.texte(V); if (warnung > 0) V.text(T('Schub von unten', 'Surge from below'), LW / 2, S.o + 26, 20, ink, { w: 600 });
+        // Schmelze: heller Rand, darunter Kruste
+        g.beginPath(); g.moveTo(S.l, S.u + 5); for (let x = S.l; x <= S.r + 10; x += 10) g.lineTo(x, wy + wog(x)); g.lineTo(S.r, S.u + 5); g.closePath(); g.fillStyle = (() => { const v = g.createLinearGradient(0, wy - 8, 0, wy + 190); [f[5], f[4], f[3], f[3], f[2]].forEach((q, i) => v.addColorStop([0, .05, .16, .32, .8][i], q)); return v; })(); g.fill();
+        if (wy < S.u) { g.save(); g.clip(); for (let i = 0; i < 26; i++) { const x = S.l + ((st(i) * b + (ctx.reduced ? 0 : zeit * (4 + st(i + 9) * 7))) % (b + 80)) - 40, y = wy + 26 + st(i + 50) * 170 + wog(x) * .5; const rx = 16 + st(i + 20) * 34, ry = 4 + st(i + 30) * 7; g.globalAlpha = .75; g.fillStyle = f[4]; g.beginPath(); g.ellipse(x, y + 1.6, rx + 1.5, ry + 1.2, .06, 0, 7); g.fill(); g.fillStyle = f[1]; g.beginPath(); g.ellipse(x, y, rx, ry, .06, 0, 7); g.fill(); } g.globalAlpha = 1; g.restore(); g.lineJoin = 'round'; g.strokeStyle = f[5]; g.lineWidth = warnung > 0 ? 5 : 3; g.beginPath(); for (let x = S.l; x <= S.r + 10; x += 10) g.lineTo(x, wy + wog(x)); g.stroke(); }
+        if (z !== 'ende' || flut < reihe + .6) { M.schatten(V, kx + 3, ky + 11, 15, 8, .7); M.kugel(V, kx, ky, 12, { hell: sperre <= 0 }); if (sperre > 0) N.strich(g, M.HELL, 3, [kx - 6, ky], [kx + 6, ky]); }
+        F.texte(V); if (warnung > 0) M.wort(V, T('SCHUB VON UNTEN', 'SURGE FROM BELOW'), LW / 2, S.o + 30, 32, f[5]);
       };
       const mass = V => { V.flaeche(250000, .66, 1.95); LW = V.lw; LH = V.lh; B = Math.min(LW - 24, 430); }, V = N.canvas(ctx, feld, V => { mass(V); zeichne(V); }); mass(V); von = [px(jetzt), 0];
       const melde = () => { const r = reihen[reihe + 1] || [], q = ziel || r.find(q => q.art === 'perle' || q.art === 'moewe') || r.find(q => q.art === 'norm'), i = r.find(q => q.art === 'igel'); N.daten(feld, { zustand: z, frei: sperre > 0 ? 0 : 1, taste: q ? q.t[ziel ? buf.length : 0] : '', kurz: (r.find(q => q.art === 'norm') || { t: '' }).t, igel: i ? i.t : '', reihe, vorsprung: (reihe - flut).toFixed(1), punkte }); };
@@ -187,30 +249,34 @@
         return true;
       };
       const zeigt = s => { const b = s.wort[s.i]; return (kennt[b] || 0) < K.zeig || s.t > .5; };
-      const zeichen = (g, c, x, y, cd, gr, bis, f, an) => { const br = [...cd].map(q => q === '.' ? gr : gr * 2.7), ges = br.reduce((a, b) => a + b, 0) + (cd.length - 1) * gr * .7; let l = x - ges / 2; [...cd].forEach((q, i) => { V.g.fillStyle = i < bis ? an : f; g.fillRect(l, y - gr / 2, br[i], gr); l += br[i] + gr * .7; }); };
+      const zeichen = (V, x, y, cd, gr, bis, an) => { const br = [...cd].map(q => q === '.' ? gr : gr * 2.9), ges = br.reduce((a, b) => a + b, 0) + (cd.length - 1) * gr * .6; let l = x - ges / 2; [...cd].forEach((q, i) => { M.kapsel(V, l + br[i] / 2, y, br[i], gr, i < bis ? .95 : 0); if (i >= bis) { g2(V, l, y, br[i], gr, an); } l += br[i] + gr * .6; }); }, g2 = (V, l, y, b, h, an) => { const g = V.g; M.rr(g, l + .6, y - h / 2 + .6, b - 1.2, h - 1.2, h / 2); g.fillStyle = an ? '#efe9e2' : '#a8a1a6'; g.fill(); };
       const signal = (g, c, s) => {
-        const x = sx(s), y = bahnY(s.b), k = bahnS(), an = s === ziel(), q = 23 * k, n = s.wort.length, v = s.weg ? (s.gut ? 1 : .05) : .16 + .84 * s.t ** 1.3; if (s.weg) g.globalAlpha = Math.max(0, 1 - s.weg * 3);
-        [...s.wort].forEach((b, i) => { const bx = x + (i - (n - 1) / 2) * (q * 2 + 4), fertig = i < s.i; if (fertig) { g.strokeStyle = c('--mute'); g.lineWidth = 1; g.strokeRect(bx - q + .5, y - q + .5, q * 2 - 1, q * 2 - 1); return; } g.fillStyle = c('--bg'); g.fillRect(bx - q, y - q, q * 2, q * 2); g.fillStyle = i > s.i ? hz(v, .35) : hz(v); g.fillRect(bx - q, y - q, q * 2, q * 2); V.text(b.toUpperCase(), bx, y + 1, 30 * k, i > s.i ? c('--mute') : N.auf(v), { mono: 1, w: 600 }); });
-        if (an && !s.weg) { const bx = x + (s.i - (n - 1) / 2) * (q * 2 + 4); g.strokeStyle = c('--ink'); g.lineWidth = 2; g.strokeRect(bx - q - 5, y - q - 5, q * 2 + 10, q * 2 + 10); }
-        g.globalAlpha = 1; if (s.weg) return; const cx = x + (s.i - (n - 1) / 2) * (q * 2 + 4), cy = y + q + 17; if (zeigt(s)) { const cd = code(s); zeichen(g, c, cx, cy, cd, 7, an && cd.startsWith(buf) ? buf.length : 0, c('--ink'), hz(.72)); } else V.text('?', cx, cy, 15, c('--mute'), { mono: 1 });
+        const x = sx(s), y = bahnY(s.b), k = bahnS(), an = s === ziel(), q = 24 * k, n = s.wort.length, v = s.weg ? (s.gut ? 1 : 0) : .05 + .9 * s.t ** 1.5; if (s.weg) g.globalAlpha = Math.max(0, 1 - s.weg * 3);
+        [...s.wort].forEach((b, i) => { const bx = x + (i - (n - 1) / 2) * (q * 2 + 3), fertig = i < s.i; M.schatten(V, bx + 5, y + 12, q * 1.5, q * 1.1, .7); M.kappe(V, bx, y + (fertig ? 4 : 0), q * 2, q * 2, { heiss: fertig ? 0 : i > s.i ? v * .4 : v }); g.globalAlpha *= fertig ? .4 : 1; M.wort(V, b.toUpperCase(), bx, y - 3 * k + (fertig ? 4 : 0), 33 * k, !fertig && i === s.i && v > .5 ? M.DUNKEL : M.HELL); if (fertig) g.globalAlpha /= .4; });
+        if (an && !s.weg) { const bx = x + (s.i - (n - 1) / 2) * (q * 2 + 3); g.strokeStyle = '#fffaf4'; g.lineWidth = 2.5; M.rr(g, bx - q - 4, y - q - 4, q * 2 + 8, q * 2 + 8, 13); g.stroke(); }
+        g.globalAlpha = 1; if (s.weg) return; const cx = x + (s.i - (n - 1) / 2) * (q * 2 + 3), cy = y + q + 14; if (zeigt(s)) { const cd = code(s); zeichen(V, cx, cy, cd, 9, an && cd.startsWith(buf) ? buf.length : 0, true); } else M.wort(V, '?', cx, cy, 20, '#a8a1a6');
       };
       const passt = b => schiffe.filter(s => !s.weg && code(s).startsWith(b)).sort((a, b) => b.t - a.t), ziel = () => buf ? passt(buf)[0] : null;
       const zeichne = V => {
-        const g = V.g, c = V.c, ink = c('--ink'), grau = c('--mute'), zi = ziel(), ex = EX(), y0 = bahnY(0) - 40, y1 = bahnY(2) + 46; V.los(); V.welt(); const S = N.sicht(V), sy = zi ? bahnY(zi.b) : LH * .435;
-        const pk = schiffe.filter(s => !s.weg).map(s => [sx(s) + 14, bahnY(s.b), .5 * s.t ** 2 + .08, 34 + s.t * 16]); if (hell > .03) pk.push([ex, sy, hell * .75, 30 + hell * 22]);
-        F.draw(V, { punkte: pk }); V.welt();
-        for (const b of [0, 1, 2]) N.strich(g, c('--line'), 1, [ex, bahnY(b)], [S.r, bahnY(b)]);
-        // Zeit läuft oben als Linie aus
-        N.strich(g, c('--line'), 1, [ex, S.o + 8], [S.r, S.o + 8]); N.strich(g, ink, 2, [ex, S.o + 8], [ex + (S.r - ex) * klemm(1 - zeit / NACHT, 0, 1), S.o + 8]);
-        // Grenze: ein Abschnitt je Leben
-        const l = (y1 - y0) / K.h; for (let i = 0; i < K.h; i++) { g.setLineDash(i < leben ? [] : [2, 7]); N.strich(g, i < leben ? ink : grau, i < leben ? 3 : 1.5, [ex, y1 - i * l], [ex, y1 - (i + 1) * l + 5]); } g.setLineDash([]);
-        if (hell > .03) { const r = zi ? sx(zi) - 26 : S.r; if (r > ex) N.strich(g, hz(rot > 0 ? .2 : .6 + hell * .4, Math.min(1, hell * 1.4)), 2 + hell * 3, [ex, sy], [r, sy]); }
+        const g = V.g, c = V.c, f = CK.flamme(), grau = '#a8a1a6', zi = ziel(), ex = EX(), y0 = bahnY(0) - 40, y1 = bahnY(2) + 44; V.los(); V.welt(); const S = N.sicht(V), sy = zi ? bahnY(zi.b) : LH * .435;
+        F.draw(V, { hinten() { grund('g', '', g => {
+          M.raum(V, g, { warm: .22 }); const o = g.globalAlpha; // Pult mit drei Schienen
+          M.rr(g, ex - 16, y0 - 14, S.r - ex + 60, y1 - y0 + 24, 14); g.fillStyle = M.lauf(g, 0, y0, 0, y1, '#2b282d', '#1b191c'); g.fill(); g.strokeStyle = 'rgb(255 255 255 / .13)'; g.lineWidth = 1.2; g.stroke(); g.fillStyle = 'rgb(0 0 0 / .45)'; g.fillRect(S.l, y1 + 9, S.r - S.l, 5);
+          for (const b of [0, 1, 2]) { const y = bahnY(b); M.rr(g, ex + 4, y - 7, S.r - ex + 20, 16, 8); g.fillStyle = '#0c0b0d'; g.fill(); g.strokeStyle = 'rgb(255 255 255 / .1)'; g.lineWidth = 1; g.stroke(); for (const d of [-3, 5]) { g.fillStyle = 'rgb(255 255 255 / .12)'; g.fillRect(ex + 8, y + d, S.r - ex, 1.2); } }
+        }); }, punkte: schiffe.filter(s => !s.weg).map(s => [sx(s) - 8, bahnY(s.b), .75 * s.t ** 2 + .04, 30 + s.t * 22]) }); V.welt();
+        // Zeit: eine Lunte, die abbrennt
+        const zx = ex + (S.r - 16 - ex) * klemm(1 - zeit / NACHT, 0, 1), zy = S.o + 13; g.lineCap = 'round'; N.strich(g, '#0a090a', 7, [ex, zy], [S.r - 16, zy]); if (zx > ex + 2) { N.strich(g, '#6c666d', 3.5, [ex, zy], [zx, zy]); M.kugel(V, zx, zy, 5, { heiss: 1 }); } g.lineCap = 'butt';
+        // Grenze: ein Pfosten je Leben
+        const l = (y1 - y0) / K.h; for (let i = 0; i < K.h; i++) { const da = i < leben, o = y1 - (i + 1) * l + 3; M.kasten(g, ex - 13, o, 15, l - 5, 5, da ? '#4c474e' : '#242126', '#131114'); if (da) { CK.stoff.schein(g, ex - 5, o + l / 2, l * .7, .35); M.rr(g, ex - 7.5, o + 7, 4, l - 19, 2); g.fillStyle = f[4]; g.fill(); } else N.strich(g, '#0a090a', 3, [ex - 13, o + l * .55], [ex - 6, o + l * .4], [ex + 2, o + l * .5]); }
+        if (hell > .03) { const r = zi ? sx(zi) - 26 : S.r; if (r > ex) { g.globalAlpha = Math.min(1, hell * 1.4); g.lineCap = 'round'; N.strich(g, rot > 0 ? grau : f[3], 3 + hell * 5, [ex + 4, sy], [r, sy]); N.strich(g, rot > 0 ? grau : f[5], 1 + hell * 1.5, [ex + 4, sy], [r, sy]); g.lineCap = 'butt'; g.globalAlpha = 1; CK.stoff.schein(g, ex, sy, 70, hell * .8); CK.stoff.schein(g, r, sy, 60, hell * .7); } }
         for (const s of schiffe) signal(g, c, s);
-        // Taste: der Balken läuft bis zur Grenze zwischen Punkt und Strich
-        const kx = LW / 2, ky = LH - 22, q = klemm(druck / STRICH, 0, 1), cd = buf + (runter && !lang ? '.' : ''); N.strich(g, c('--line'), 4, [kx - 60, ky + 13], [kx + 60, ky + 13]); if (runter) N.strich(g, hz(.35 + q * .65), 4, [kx - 60, ky + 13], [kx - 60 + 120 * q, ky + 13]);
-        if (cd) zeichen(g, c, kx, ky - 6, cd, 11, buf.length, grau, rot > 0 ? grau : hz(.85)); else V.text(T('kurz ist ·  lang ist –', 'short is ·  long is –'), kx, ky - 6, 14, grau, { mono: 1 }); F.texte(V);
+        // Morsetaste: der Hebel geht wirklich runter, die Leiste füllt sich bis zur Grenze zwischen Punkt und Strich
+        const kx = LW / 2 - 62, ky = LH - 13, q = klemm(druck / STRICH, 0, 1), cd = buf + (runter && !lang ? '.' : ''), dr = hell, k = klemm((LH - y1 - 20) / 62, .75, 1.35);
+        g.save(); g.translate(kx, ky); g.scale(k, k); M.schatten(V, 6, 5, 96, 16, .8); M.kasten(g, -78, -9, 156, 14, 5, '#454047', '#121013'); M.rr(g, -70, -4, 140, 4, 2); g.fillStyle = '#080708'; g.fill(); if (runter) { M.rr(g, -70, -4, 140 * q, 4, 2); g.fillStyle = hz(.6 + q * .35); g.fill(); }
+        CK.stoff.schein(g, -46, -14, 46, dr * .9); M.kasten(g, -51, -14, 10, 6, 2, f[runter ? 5 : 2], f[runter ? 4 : 1]); M.kasten(g, 14, -31, 13, 23, 3, '#5a555c', '#1b191c'); const a = (1 - dr) * .13 - .02; g.translate(20, -26); g.rotate(a); M.rohr(g, 6, [-66, 0], [44, 0]); M.kasten(g, 32, -6, 15, 12, 4, '#6d676f', '#232025'); M.kasten(g, -72, 2, 9, 6, 2, runter ? f[4] : '#6d676f', runter ? f[3] : '#2a272b'); M.kasten(g, -88, -14, 42, 11, 5, runter ? f[4] : '#5a555c', runter ? f[3] : '#1b191c'); g.restore();
+        const tx = kx + 88 * k + 14; if (cd) { const br = [...cd].reduce((s, z) => s + (z === '.' ? 14 : 40.6) + 8.4, -8.4); zeichen(V, tx + br / 2, ky - 20, cd, 14, buf.length, rot > 0); } else { const gr = M.gr(V, 15); V.text(T('kurz = Punkt', 'short = dot'), tx, ky - 32, gr, grau, { al: 'left' }); V.text(T('halten = Strich', 'hold = dash'), tx, ky - 32 + gr * 1.35, gr, grau, { al: 'left' }); } F.texte(V);
       };
-      const mass = V => { V.flaeche(215000, .74, 2.6); LW = V.lw; LH = V.lh; V.welt(); const S = N.sicht(V); RA = S.r; LI = S.l; }, V = N.canvas(ctx, feld, V => { mass(V); zeichne(V); }); mass(V);
+      const mass = V => { V.flaeche(215000, .74, 2.6); LW = V.lw; LH = V.lh; V.welt(); const S = N.sicht(V); RA = S.r; LI = S.l; }, V = N.canvas(ctx, feld, V => { mass(V); zeichne(V); }), grund = N.schicht(V); mass(V);
       const melde = () => { const s = ziel() || schiffe.filter(s => !s.weg).sort((a, b) => b.t - a.t)[0]; N.daten(feld, { zustand: z, code: s ? code(s) : '', getippt: buf, schiff: s ? s.nr + '.' + s.i : '', schiffe: schiffe.filter(s => !s.weg).length, leben, punkte }); };
       const fertig = s => {
         const b = s.wort[s.i], m0 = mult(); kennt[b] = (kennt[b] || 0) + 1; const x = sx(s), y = bahnY(s.b) - 40, l = code(s).length; let p = (6 + 3 * l + Math.round(8 * (1 - s.t))) * mult(); buf = ''; s.i++; hell = 1; ctx.sound('combo', 1 + serie % 15);
@@ -272,27 +338,30 @@
         for (const s of steine) { if (s.weg) continue; const dx = b.x - s.x, dy = b.y - s.y, q = dx * dx + dy * dy, m = PR + KR; if (q >= m * m || !q) continue; const d = Math.sqrt(q), nx = dx / d, ny = dy / d, vn = b.vx * nx + b.vy * ny; b.x = s.x + nx * m; b.y = s.y + ny * m; if (vn < 0) { b.vx -= 1.8 * vn * nx; b.vy -= 1.8 * vn * ny; if (Math.abs(vn) < 40) { b.vx += nx * 26; b.vy += ny * 26; } } return s; } return null;
       };
       const koerper = (g, c, s) => {
-        const { x, y } = s, an = s.an, v = an ? .55 + klemm(s.t / .35, 0, 1) * .45 : .7, r = PR + (an ? Math.max(0, s.t) * 5 : 0), grau = c('--mute');
-        if (s.a === 'glut') { N.kreis(g, x, y, r, hz(v)); if (an) N.kreis(g, x, y, r * .5, c('--bg')); }
-        else if (s.a === 'bombe') { g.strokeStyle = an ? hz(v) : c('--ink'); g.lineWidth = 2; g.strokeRect(x - r + 1, y - r + 1, r * 2 - 2, r * 2 - 2); g.fillStyle = an ? hz(v) : c('--ink'); g.fillRect(x - 4, y - 4, 8, 8); }
-        else if (s.a === 'stern') { const f = an ? hz(v) : c('--ink'); N.ring(g, x, y, r - 1, f, 2); N.ring(g, x, y, r - 6, f, 2); }
-        else N.ring(g, x, y, r - 1, an ? hz(v) : grau, 1.5);
+        const { x, y } = s, an = s.an, v = an ? .55 + klemm(s.t / .35, 0, 1) * .45 : .7, r = Math.round((PR + (an ? Math.max(0, s.t) * 6 : 0)) * 2) / 2;
+        if (s.a === 'glut') { M.kugel(V, x, y, r, { heiss: an ? 1 : .8, schein: an ? .8 : .42 }); if (an) N.ring(g, x, y, r + 3, '#fff', 1.75); }
+        else if (s.a === 'bombe') { M.kappe(V, x, y, r * 2 + 2, r * 2 + 2, { heiss: an ? 1 : 0 }); const f = an ? M.DUNKEL : M.HELL; N.strich(g, f, 2.4, [x - 4.500, y - 5.500], [x + 4.500, y + 3.500]); N.strich(g, f, 2.4, [x + 4.500, y - 5.500], [x - 4.500, y + 3.500]); }
+        else if (s.a === 'stern') { M.ring(V, x, y, r - 1.5, 3.5, an ? v : 0, !an); M.kugel(V, x, y, 3.5, { heiss: an ? 1 : 0, hell: !an }); }
+        else { M.kugel(V, x, y, r - 1, { heiss: an ? v : 0 }); M.ring(V, x, y, r - 3.5, 2, an ? v : 0); }
       };
       const zeichne = V => {
-        const g = V.g, c = V.c, ink = c('--ink'), grau = c('--mute'); V.los(); V.welt(); const S = N.sicht(V), wl = Math.max(4, LW / 2 - 337), wr = LW - wl;
-        const pk = steine.filter(s => s.an && !s.weg).map(s => [s.x, s.y, .22 + Math.max(0, s.t) * 1.6, 24]); F.draw(V, { punkte: pk }); V.welt();
-        for (const x of [wl, wr]) N.strich(g, c('--line'), 1, [x, S.o], [x, S.u]);
-        if (z === 'ziel') { const p = []; flug(K.vor - 1, (x, y, i) => p.push([x, y, i])); p.forEach(([x, y, i], k) => { if (i < 0) N.ring(g, x, y, KR + 1, ink, 1.5); else N.kreis(g, x, y, 1.8, c('--ink', 0, Math.max(.2, .9 - k * .035))); }); }
+        const g = V.g, c = V.c, f = CK.flamme(); V.los(); V.welt(); const S = N.sicht(V), wl = Math.max(4, LW / 2 - 337), wr = LW - wl, ly = LH - 20, lb = K.lore;
+        F.draw(V, { hinten() { grund('g', '', g => { // Brett mit Seitenwänden
+          M.raum(V, g, { warm: .2, kuehl: .35 }); g.fillStyle = M.lauf(g, 0, S.o, 0, S.u, '#29262b', '#1d1b1f', '#121113'); g.fillRect(wl, S.o, wr - wl, S.u - S.o); const v = g.createRadialGradient(LW * .35, S.o + 60, 10, LW * .35, S.o + 60, LH * .9); v.addColorStop(0, 'rgb(150 160 200 / .16)'); v.addColorStop(1, 'rgb(150 160 200 / 0)'); g.fillStyle = v; g.fillRect(wl, S.o, wr - wl, S.u - S.o);
+          g.fillStyle = M.lauf(g, wl, 0, wl + 26, 0, 'rgb(0 0 0 / .6)', 'rgb(0 0 0 / 0)'); g.fillRect(wl, S.o, 26, S.u); M.kasten(g, wl - 14, S.o - 10, 15, S.u - S.o + 20, 4, '#5b565e', '#1a181b'); M.kasten(g, wr - 1, S.o - 10, 15, S.u - S.o + 20, 4, '#4a454c', '#121013'); CK.stoff.schein(g, LW / 2, S.u, LW * .5, .3);
+        }); }, punkte: steine.filter(s => s.an && !s.weg).map(s => [s.x, s.y, .1 + Math.max(0, s.t) * 1.4, 22]) }); V.welt();
+        for (const s of steine) if (!s.weg) M.schatten(V, s.x + 5, s.y + 7, PR * 1.6, PR * 1.5, .75);
+        if (z === 'ziel') { const p = []; flug(K.vor - 1, (x, y, i) => p.push([x, y, i])); p.forEach(([x, y, i], k) => { if (i < 0) N.ring(g, x, y, KR + 1, '#fff', 2); else N.kreis(g, x, y, 2.3, `rgb(255 255 255 / ${Math.max(.25, .95 - k * .03).toFixed(2)})`); }); }
         for (const s of steine) if (!s.weg) koerper(g, c, s);
-        // Fänger
-        const ly = LH - 20, lb = K.lore; N.strich(g, ink, 3, [loreX - lb / 2, ly - 12], [loreX - lb / 2, ly + 6], [loreX + lb / 2, ly + 6], [loreX + lb / 2, ly - 12]); V.text('+1', loreX, ly - 4, 12, grau, { mono: 1 });
-        for (const b of baelle) { const n = b.spur.length; b.spur.forEach((p, i) => { if (!i) return; const a = b.spur[i - 1]; N.strich(g, hz(klemm(Math.hypot(p[0] - a[0], p[1] - a[1]) / 12, .15, 1), i / n), KR * 1.3 * i / n, a, p); }); N.kreis(g, b.x, b.y, KR, ink); }
-        // Rohr
-        const [mx, my] = muend(), dx = Math.sin(winkel), dy = Math.cos(winkel); N.strich(g, ink, 2, [LW / 2 + dx * 6 - dy * 10, 22 + dy * 6 + dx * 10], [mx - dy * 10, my + dx * 10]); N.strich(g, ink, 2, [LW / 2 + dx * 6 + dy * 10, 22 + dy * 6 - dx * 10], [mx + dy * 10, my - dx * 10]); if (z === 'ziel' && kugeln) N.kreis(g, LW / 2 + dx * 26, 22 + dy * 26, KR, ink);
-        for (let i = 0; i < kugeln - (z === 'ziel' ? 1 : 0); i++) N.kreis(g, wl + 14 + (i % 6) * 14, 14 + Math.floor(i / 6) * 14, 4, ink);
-        const m = mult(); V.text('×' + m, wr - 12, 20, 22, m > 1 ? CK.heatText(m / 5) : grau, { display: 1, al: 'right' }); if (schuss > 4 && baelle.length) V.text(num(schuss), wr - 12, 46, 16, ink, { mono: 1, al: 'right' }); F.texte(V);
+        // Fänger: eine Wanne, die von innen leuchtet
+        CK.stoff.schein(g, loreX, ly - 8, lb * .9, .75); g.fillStyle = f[4]; g.fillRect(loreX - lb / 2 + 5, ly - 9, lb - 10, 5); N.vieleck(g, [[loreX - lb / 2 - 5, ly - 13], [loreX - lb / 2 + 5, ly - 13], [loreX - lb / 2 + 9, ly - 5], [loreX + lb / 2 - 9, ly - 5], [loreX + lb / 2 - 5, ly - 13], [loreX + lb / 2 + 5, ly - 13], [loreX + lb / 2 - 4, ly + 13], [loreX - lb / 2 + 4, ly + 13]]); g.fillStyle = M.lauf(g, 0, ly - 13, 0, ly + 13, '#69636b', '#2f2b31', '#131114'); g.fill(); g.strokeStyle = 'rgb(255 255 255 / .3)'; g.lineWidth = 1; g.stroke(); M.wort(V, '+1', loreX, ly + 4, 17, M.HELL);
+        for (const b of baelle) { const n = b.spur.length; g.lineCap = 'round'; b.spur.forEach((p, i) => { if (!i) return; const a = b.spur[i - 1]; N.strich(g, hz(klemm(.35 + Math.hypot(p[0] - a[0], p[1] - a[1]) / 14, .35, .9), i / n * .8), KR * 1.5 * i / n, a, p); }); g.lineCap = 'butt'; CK.stoff.schein(g, b.x, b.y, 34, .6); M.kugel(V, b.x, b.y, KR + .5, { hell: true }); }
+        // Werfer
+        const [mx, my] = muend(), dx = Math.sin(winkel), dy = Math.cos(winkel); g.save(); g.translate(LW / 2, 22); g.rotate(-winkel); M.kasten(g, -12, -4, 24, 42, 5, '#625c64', '#1b191c'); g.fillStyle = M.lauf(g, -12, 0, 12, 0, 'rgb(255 255 255 / .12)', 'rgb(255 255 255 / .05)', 'rgb(0 0 0 / .5)'); g.fillRect(-12, -2, 24, 38); g.fillStyle = z === 'ziel' ? f[4] : f[2]; g.fillRect(-12, 31, 24, 3); g.restore(); M.kugel(V, LW / 2, 16, 19, {}); if (z === 'ziel' && kugeln) { CK.stoff.schein(g, mx, my, 26, .5); M.kugel(V, LW / 2 + dx * 33, 22 + dy * 33, KR + .5, { hell: true }); }
+        for (let i = 0; i < kugeln - (z === 'ziel' ? 1 : 0); i++) M.kugel(V, wl + 18 + (i % 6) * 16, 16 + Math.floor(i / 6) * 16, 6, { hell: true });
+        const m = mult(); M.wort(V, '×' + m, wr - 16, 25, 42, m > 1 ? CK.heatText(m / 5) : '#a8a1a6', 'right'); if (schuss > 4 && baelle.length) M.wort(V, num(schuss), wr - 16, 58, 26, M.HELL, 'right'); F.texte(V);
       };
-      const mass = V => { V.flaeche(245000, .74, 1.62); LW = V.lw; LH = V.lh; }, V = N.canvas(ctx, feld, V => zeichne(V)); mass(V); loreX = LW / 2; bau();
+      const mass = V => { V.flaeche(245000, .74, 1.62); LW = V.lw; LH = V.lh; }, V = N.canvas(ctx, feld, V => zeichne(V)), grund = N.schicht(V); mass(V); loreX = LW / 2; bau();
       const melde = () => N.daten(feld, { zustand: z, winkel: winkel.toFixed(3), glut: rest(), kugeln, hoehle: hoehle + 1, punkte, ziele: z === 'ziel' ? steine.filter(s => s.a === 'glut' && !s.weg).map(s => Math.atan2(s.x - LW / 2, s.y - 22).toFixed(2)).join() : '' });
       const treffer = s => {
         if (s.an || s.weg) return; s.an = true; s.t = .35; schuss++; maxK = Math.max(maxK, schuss); const m = mult(), p = { glut: 50, bombe: 20, stern: 20, blau: 10 }[s.a] * m; schussP += p; punkte += p; set('p', num(punkte)); N.ton(N.leiter(Math.min(2 + schuss, 19)), .13, 'triangle', .28); if (schuss % 6 === 0) CK.hitze?.gut?.();
@@ -354,32 +423,37 @@
       };
       const WERT = { gold1: .52, gold2: .66, gold3: .82, kristall: 1, fossil: .72, maulwurf: .9 };
       const ding = (g, c, d) => {
-        const { x, y, r, a, n } = d, v = WERT[a], ink = c('--ink'), grau = c('--mute');
-        if (a.startsWith('gold')) N.kreis(g, x, y, r, hz(v));
-        else if (a === 'stein' || a === 'fels') { N.vieleck(g, Array.from({ length: 6 }, (_, i) => { const w = i / 6 * TAU + n, l = r * (.92 + st(n + i) * .12); return [x + Math.cos(w) * l, y + Math.sin(w) * l]; })); g.fillStyle = c('--bg'); g.fill(); g.fillStyle = c('--ink', 0, .2); g.fill(); g.strokeStyle = grau; g.lineWidth = 1.25; g.stroke(); }
-        else if (a === 'kristall') { N.raute(g, x, y, r * 1.35, .72); g.fillStyle = hz(v); g.fill(); }
-        else if (a === 'fossil') { N.ring(g, x, y, r - 3, hz(v), 6); N.kreis(g, x, y, 3.5, hz(v)); }
-        else if (a === 'sack') { g.fillStyle = c('--bg'); g.fillRect(x - r, y - r, r * 2, r * 2); g.strokeStyle = ink; g.lineWidth = 1.5; g.strokeRect(x - r, y - r, r * 2, r * 2); V.text('?', x, y + 1, 17, ink, { mono: 1, w: 600 }); }
-        else if (a === 'fass') { const q = 13; g.fillStyle = c('--bg'); g.fillRect(x - q, y - q, q * 2, q * 2); g.strokeStyle = ink; g.lineWidth = 2; g.strokeRect(x - q, y - q, q * 2, q * 2); N.strich(g, ink, 2, [x - q, y - q], [x + q, y + q]); N.strich(g, ink, 2, [x + q, y - q], [x - q, y + q]); }
-        else if (a === 'maulwurf') { const s = d.d; for (let i = 1; i < 4; i++) N.strich(g, hz(v - i * .2), 9 - i * 2, [x - s * (12 + i * 9 - 9), y], [x - s * (12 + i * 9), y]); g.fillStyle = hz(v); V.rund(x - 15, y - 9, 30, 18, 9); g.fill(); }
-        else if (a === 'lava') { N.vieleck(g, [[x, y - r * 1.05], [x + r * 1.05, y + r * .75], [x - r * 1.05, y + r * .75]]); g.fillStyle = c('--bg'); g.fill(); g.strokeStyle = ink; g.lineWidth = 2; g.stroke(); N.strich(g, ink, 2, [x, y - r * .35], [x, y + r * .2]); N.kreis(g, x, y + r * .46, 1.6, ink); }
+        const { x, y, r, a, n } = d, v = WERT[a]; if (d !== fang) M.schatten(V, x + 4, y + r * .85, r * 1.35, r * .6, .7);
+        if (a.startsWith('gold')) M.brocken(V, x, y, r * 1.06, n, v);
+        else if (a === 'stein' || a === 'fels') M.brocken(V, x, y, r * 1.03, n, 0);
+        else if (a === 'kristall') M.raute(V, x, y, r * 1.45, 1);
+        else if (a === 'fossil') { M.ring(V, x, y, r - 4, 7, v); M.kugel(V, x, y, 4, { heiss: 1, schein: 0 }); }
+        else if (a === 'sack') { M.kappe(V, x, y, r * 2 + 2, r * 2 + 2, { hell: true }); M.wort(V, '?', x, y - 2, 21, '#1b1a1c'); }
+        else if (a === 'fass') { M.kappe(V, x, y, 30, 30); N.strich(g, M.HELL, 3, [x - 7, y - 9], [x + 7, y + 4]); N.strich(g, M.HELL, 3, [x + 7, y - 9], [x - 7, y + 4]); }
+        else if (a === 'maulwurf') { const s = d.d; g.globalCompositeOperation = 'lighter'; for (let i = 1; i < 5; i++) N.strich(g, hz(.7 - i * .13, .7), 13 - i * 2.4, [x - s * (12 + i * 9 - 9), y], [x - s * (12 + i * 9), y]); g.globalCompositeOperation = 'source-over'; M.kapsel(V, x, y, 32, 19, v); }
+        else if (a === 'lava') { N.vieleck(g, [[x, y - r * 1.1], [x + r * 1.1, y + r * .75], [x + r * .2, y + r * .95]]); g.fillStyle = '#18161a'; g.fill(); N.vieleck(g, [[x, y - r * 1.1], [x + r * .2, y + r * .95], [x - r * 1.1, y + r * .75]]); g.fillStyle = M.lauf(g, x - r, y - r, x, y + r, '#7b757d', '#322e33'); g.fill(); N.vieleck(g, [[x, y - r * 1.1], [x + r * 1.1, y + r * .75], [x + r * .2, y + r * .95], [x - r * 1.1, y + r * .75]]); g.strokeStyle = M.HELL; g.lineJoin = 'round'; g.lineWidth = 2; g.stroke(); g.lineJoin = 'miter'; N.strich(g, M.HELL, 3, [x - 1, y - r * .3], [x - 1, y + r * .25]); N.kreis(g, x - 1, y + r * .55, 2, M.HELL); }
       };
       const zeichne = V => {
-        const g = V.g, c = V.c, ink = c('--ink'), grau = c('--mute'); V.los(); V.welt(); const S = N.sicht(V), dy = fahrt > 0 ? (fahrt > .5 ? -(1 - fahrt) * 2 : fahrt * 2) * LH : 0, wx = LW / 2, wy = OBEN - 12, [hx, hy] = spitze();
-        if (fang) { fang.x = hx + Math.sin(winkel) * (fang.r + 3); fang.y = hy + Math.cos(winkel) * (fang.r + 3); }
-        F.draw(V, { punkte: dinge.filter(d => WERT[d.a]).map(d => [d.x, d.y + (d === fang ? 0 : dy), WERT[d.a] ** 2 * .42 * (dy && d !== fang ? .3 : 1), d.r * 1.9]) }); V.welt();
-        for (let i = 1; i < 5; i++) { const y = OBEN + i * (LH - OBEN) / 5 + (dy % ((LH - OBEN) / 5)); N.strich(g, c('--line', 0, .7), 1, [S.l, y], [S.r, y]); }
-        N.strich(g, grau, 1, [S.l, wy], [S.r, wy]); g.save(); g.translate(0, dy); if (dy) g.globalAlpha = Math.max(0, 1 - Math.abs(dy) / LH);
-        for (const d of dinge) if (d !== fang) ding(g, c, d); g.restore();
-        if (haken === 'pendel' && z === 'spiel') { g.setLineDash([2, 8]); N.strich(g, c('--ink', 0, .45), 1.5, [hx, hy], [wx + Math.sin(winkel) * 150, wy + Math.cos(winkel) * 150]); g.setLineDash([]); }
+        const g = V.g, c = V.c, f = CK.flamme(); V.los(); V.welt(); const S = N.sicht(V), dy = fahrt > 0 ? (fahrt > .5 ? -(1 - fahrt) * 2 : fahrt * 2) * LH : 0, wx = LW / 2, wy = OBEN - 12, [hx, hy] = spitze();
+        if (fang) { fang.x = hx + Math.sin(winkel) * (fang.r + 5); fang.y = hy + Math.cos(winkel) * (fang.r + 5); }
+        F.draw(V, { hinten() { grund('g', schicht, g => { // Schacht: Gesteinslagen, nach unten wärmer
+          M.raum(V, g, { warm: 0 }); const b = S.r - S.l, H = S.u - wy; for (let i = 0; i < 5; i++) { const y = wy + i * H / 5, k = i / 4; const rand = x => y + (i ? Math.sin(x / 37 + i * 2 + schicht) * 5 + Math.sin(x / 13 + i * 5) * 2 : 0); g.beginPath(); g.moveTo(S.l, S.u); for (let x = S.l; x <= S.r + 8; x += 8) g.lineTo(x, rand(x)); g.lineTo(S.r, S.u); g.closePath(); g.fillStyle = M.mix(['#29262b', '#242126', '#1f1d21', '#1a181c', '#161417'][i], f[1], k * .3); g.fill(); g.strokeStyle = 'rgb(255 255 255 / .09)'; g.lineWidth = 1.2; g.beginPath(); for (let x = S.l; x <= S.r + 8; x += 8) g.lineTo(x, rand(x)); g.stroke();
+            for (let j = 0; j < 9; j++) { const q = j + i * 17 + schicht * 5, x = S.l + st(q) * b, yy = y + 14 + st(q + 3) * (H / 5 - 24), r = 2 + st(q + 6) * 5; N.vieleck(g, [[x - r, yy], [x - r * .2, yy - r * .8], [x + r, yy - r * .1], [x + r * .3, yy + r * .7]]); g.fillStyle = 'rgb(255 255 255 / .045)'; g.fill(); } }
+          CK.stoff.schein(g, wx, S.u + 40, b * .5, .26); const v = g.createRadialGradient(wx, wy, 10, wx, wy, LH); v.addColorStop(0, 'rgb(160 170 210 / .2)'); v.addColorStop(1, 'rgb(160 170 210 / 0)'); g.fillStyle = v; g.fillRect(S.l, wy, b, H);
+        }); }, punkte: dy ? [] : dinge.filter(d => WERT[d.a] && d !== fang).map(d => [d.x, d.y + dy, WERT[d.a] ** 2 * .3 * (dy ? .3 : 1), d.r * 1.7]) }); V.welt();
+        g.save(); g.beginPath(); g.rect(S.l, wy + 1, S.r - S.l, S.u - wy); g.clip(); g.translate(0, dy); if (dy) g.globalAlpha = Math.max(0, 1 - Math.abs(dy) / LH); for (const d of dinge) if (d !== fang) ding(g, c, d); g.restore();
+        if (haken === 'pendel' && z === 'spiel') for (let i = 1; i < 12; i++) { const l = 54 + i * 13; N.kreis(g, wx + Math.sin(winkel) * l, wy + Math.cos(winkel) * l, 2, `rgb(255 255 255 / ${(.7 - i * .05).toFixed(2)})`); }
         // Seil: heiß heißt schnell, schwere Last lässt es kalt
-        const tempo = haken === 'raus' ? 1 : haken === 'rein' ? klemm(1 / (fang ? ART[fang.a].g : 1), .12, 1) : 0; N.strich(g, tempo ? hz(tempo) : grau, 2.5, [wx, wy], [hx, hy]); g.fillStyle = ink; g.fillRect(wx - 9, wy - 7, 18, 7);
-        if (fang) ding(g, c, fang); const o = fang ? klemm(fang.r / 13, .6, 1.7) : haken === 'pendel' ? .8 : 1.15; g.save(); g.translate(hx, hy); g.rotate(-winkel); for (const s of [-1, 1]) N.strich(g, heiss > 0 ? grau : ink, 3, [0, 0], [s * 11 * o, 5], [s * 11 * o, 15]); g.restore();
-        if (wurf) { g.fillStyle = ink; g.fillRect(wurf.x - 4, wurf.y - 4, 8, 8); }
-        V.text(T(`Schicht ${schicht}`, `Layer ${schicht}`), S.l + 2, S.o + 14, 15, ink, { al: 'left', w: 600 });
-        const q = klemm(1 - (quote - punkte) / Math.max(1, quote - start), 0, 1), bw = 150; N.strich(g, c('--line'), 4, [S.r - bw, S.o + 14], [S.r, S.o + 14]); if (q) N.strich(g, hz(.2 + q * .8), 4, [S.r - bw, S.o + 14], [S.r - bw + bw * q, S.o + 14]); F.texte(V);
+        const tempo = haken === 'raus' ? 1 : haken === 'rein' ? klemm(1 / (fang ? ART[fang.a].g : 1), .12, 1) : 0; N.strich(g, '#09080a', 5, [wx, wy], [hx, hy]); N.strich(g, tempo > .3 ? hz(.45 + tempo * .4) : '#8d868e', 2.6, [wx, wy], [hx, hy]);
+        // Schiene und Winde
+        M.kasten(g, S.l - 4, wy - 20, S.r - S.l + 8, 10, 2, '#4a454c', '#151316'); M.schatten(V, wx, wy + 6, 44, 14, .8); M.kasten(g, wx - 34, wy - 31, 68, 30, 7, '#5b555d', '#1b191c'); M.kugel(V, wx, wy - 15, 9, { heiss: tempo * .9 });
+        if (fang) ding(g, c, fang);
+        const o = fang ? klemm(fang.r / 13, .75, 1.9) : haken === 'pendel' ? .85 : 1.3; g.save(); g.translate(hx, hy); g.rotate(-winkel); for (const s of [-1, 1]) { const p = []; for (let i = 0; i <= 8; i++) { const q = i / 8; p.push([s * o * Math.sin(q * 2.5) * 15, -2 + q * 25 * Math.max(1, o * .85)]); } M.rohr(g, 4.5, ...p); } M.kasten(g, -10, -11, 20, 13, 5, '#6d676f', '#1f1c20'); g.fillStyle = heiss > 0 ? '#59545b' : f[4]; g.fillRect(-6, -1, 12, 2.5); g.restore();
+        if (wurf) { M.kugel(V, wurf.x, wurf.y, 6, { heiss: 1 }); }
+        M.wort(V, T(`SCHICHT ${schicht}`, `LAYER ${schicht}`), S.l + 14, S.o + 20, 28, M.HELL, 'left');
+        const q = klemm(1 - (quote - punkte) / Math.max(1, quote - start), 0, 1), bw = Math.min(170, LW * .32), bx = S.r - bw - 14, by = S.o + 14; M.rr(g, bx, by, bw, 11, 5.5); g.fillStyle = '#080708'; g.fill(); g.strokeStyle = 'rgb(255 255 255 / .22)'; g.lineWidth = 1; g.stroke(); if (q > .03) { CK.stoff.schein(g, bx + bw * q, by + 5, 30, .6); M.rr(g, bx + 1.5, by + 1.5, Math.max(8, (bw - 3) * q), 8, 4); g.fillStyle = M.lauf(g, bx, 0, bx + bw, 0, f[2], f[3], f[4]); g.fill(); } F.texte(V);
       }; let start = 0;
-      const mass = V => { V.flaeche(245000, .78, 1.95); LW = V.lw; LH = V.lh; }, V = N.canvas(ctx, feld, V => zeichne(V)); mass(V); bau();
+      const mass = V => { V.flaeche(245000, .78, 1.95); LW = V.lw; LH = V.lh; }, V = N.canvas(ctx, feld, V => zeichne(V)), grund = N.schicht(V); mass(V); bau();
       const melde = () => { const zi = dinge.filter(d => d !== fang).map(d => `${d.a}:${Math.atan2(d.x - LW / 2, d.y - OBEN + 12).toFixed(3)}:${(Math.asin(Math.min(1, d.r / Math.hypot(d.x - LW / 2, d.y - OBEN + 12)))).toFixed(3)}:${Math.round(Math.hypot(d.x - LW / 2, d.y - OBEN + 12))}`).join(); N.daten(feld, { zustand: z, haken, winkel: winkel.toFixed(3), fang: fang ? fang.a : '', dinge: zi, schicht, punkte, tnt }); };
       const spreng = d => { ruck = 1; N.puff(.5, .45, 900); F.add(d.x, d.y, 34, '', { v: 340, r: 6 }); dinge = dinge.filter(o => o === fang || o === d || Math.hypot(o.x - d.x, o.y - d.y) > 88 + o.r * .5); dinge = dinge.filter(o => o !== d); };
       const schiess = () => { if (z !== 'spiel' || haken !== 'pendel' || fahrt > 0 || heiss > 0) return; haken = 'raus'; zuege++; ctx.sound('click'); N.ton(300, .25, 'sawtooth', .07, 90); };

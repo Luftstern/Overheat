@@ -9,15 +9,17 @@ Tipptest und 40 weitere kurze Tipp-, Klick-, Reflex- und Denkspiele auf Deutsch 
 | `core.js` | Helfer, Zufall, Ereignisse, Spielstand, Sprache, Spiel-Registrierung, Level, Themes, Aufgaben, Erfolge |
 | `core/run.js` | laufende Runde (`ctx`), Spielseite, Ergebnis, `CK.play` |
 | `core/hitze.js` | `CK.hitze`: Hitzeleiste über der Bühne, nur Bild und Ton, ändert nie Punkte |
-| `core/shell.js` | Kopfzeile, Navigation, Seitenwechsel, Tasten, Start |
-| `core/waerme.js` | Farbskala und Wärmefeld: `CK.heat`, `CK.heatText`, `CK.waerme` |
+| `core/shell.js` | Kopfzeile, Navigation, Seitenwechsel, Tasten, Start; Bilder `CK.cover`, `CK.modusBild`, `CK.kachel` |
+| `core/waerme.js` | Flammen der Bereiche und Licht hinter der Seite: `CK.flamme`, `CK.heat`, `CK.heatText`, `CK.waerme`, `CK.feld`, `CK.glut` |
+| `core/stoff.js` | `CK.stoff`: Tasten, Quader, Kugeln, Schein und Boden für Canvas-Spiele |
 | `core/sound.js` | Töne und Musik, alle berechnet |
 | `core/net.js` | `CK.board`: Rangliste, Profil, Sicherung |
 | `core/fire.js`, `vendor/` | Verbindung zu Firebase und die drei SDK-Dateien (13.5.1) |
-| `art/` | Icons (`CK.art`), Wärmefeld der Seite (`CK.fx.heiss`) |
+| `art/` | Icons und Rangkappen (`CK.art`), Licht auf der Seite (`CK.fx.heiss`), `buehne3d.js` die 3D-Tastatur der Startseite (braucht `vendor/three-buehne.js`; Bündel und Standbilder baut `node tools/kunst/start-bild.js`), `bilder/` Cover, Modi, Profilkappen |
+| `tools/kunst/` | rechnet die Bilder in `art/bilder` und das Bündel für die 3D-Tastatur, wird zum Spielen nicht gebraucht |
 | `words.js`, `games/` | Wortlisten und Spiele |
 | `features/` | Ränge, Quests, Serien, Tagesbonus, Tageslauf, Geheimnisse, Suche; `modes.js` Anstieg und Seite Modi, `waechter.js` Fünf Kerne, `party.js` 2 bis 4 Leute an einem Gerät, `duell-link.js` Herausforderung als Adresse, `chaos.js` Regel-Karten |
-| `pages.js`, `pages/` | Startseite (`start.js`: das ist der Tipptest), Bibliothek, Bereiche, Rangliste, Profil, Statistik, Erfolge, Optionen |
+| `pages.js`, `pages/` | Startseite (`start.js`), Bibliothek, Bereiche, Rangliste, Profil, Statistik, Erfolge, Optionen |
 | `style.css` | Tokens, Grundelemente, Themes; Spielseite und Ergebnis bringen ihre Regeln in `core/run.js` selbst mit |
 
 Reihenfolge beim Laden: core, art, words, games, features, pages, dann `CK.boot()`. Beim Laden nichts aufrufen, was erst später kommt, das geht in `CK.on('boot', …)`.
@@ -26,7 +28,7 @@ Der Spielstand liegt in `localStorage` unter `klickwerk-v1` (alter Name, damit R
 
 ## Neues Spiel anlegen
 
-`CK.game({...})` in einer Datei unter `games/` aufrufen und die Datei in `index.html` einbinden. Startseite, Bibliothek und Statistik finden es von selbst.
+`CK.game({...})` in einer Datei unter `games/` aufrufen und die Datei in `index.html` einbinden. Startseite, Bibliothek und Statistik finden es von selbst. Dazu gehört ein Cover `art/bilder/cover/<id>.webp` (600×800); fehlt es, steht dort eine dunkle Fläche.
 
 - `id` (nur a-z, auch Adresse `#id`), `name`, `group` (`type` | `click` | `reflex` | `mind`), `desc` (kurz), `how` (Anleitung, 1–2 Sätze), `icon` (SVG-Inhalt, viewBox 48×48, nur Linien), `isNew`, `quick` (Runde unter 40 s, taugt für den Anstieg), `tags`
 - `better` (`high` | `low`), `par` (Richtwert für geübte Spieler, Zahl oder `variante => Zahl`; ohne `par` keine Rekorde), `limit: [min, max]` (Plausibilität für die Rangliste), `format(wert)`, `scoreLabel`
@@ -42,8 +44,9 @@ Listener und Timer nur über `ctx`, dann räumt der Kern sie weg. Aufgaben nur m
 - `CK.on('start' | 'finish' | 'xp' | 'level' | 'ach' | 'route' | 'boot' | 'sync' | 'overheat', fn)`; bei `level` und `ach` unterdrückt `return true` den Standard-Hinweis.
 - `CK.play(id, {opts, seed, onFinish(r) → true, onQuit, bar, noRestart})` startet eine Runde ferngesteuert. `frei: true`: zählt nicht für Rekorde und Rangliste (Party, Chaos, Herausforderung).
 - `CK.hitze.gut(stärke)` / `CK.hitze.schlecht()`: Hitze von Hand; die Töne `hit`, `combo`, `win`, `error` … lösen es von selbst aus.
-- `CK.fx.heiss(x, y, kraft, radius)` erwärmt die Seite an einer Bildschirmstelle.
-- Listen: `CK.pages`, `CK.nav`, `CK.homeBlocks`, `CK.settings`, `CK.resultExtras`, `CK.themes`, `CK.ACH`.
+- `CK.fx.heiss(x, y, kraft, radius)` lässt die Seite an einer Bildschirmstelle aufglühen.
+- `CK.kachel(g, {info, klasse, href})` baut eine Cover-Kachel, `CK.cover(id, klasse)` und `CK.modusBild(name, klasse)` nur das Bild (HTML-Text).
+- Listen: `CK.pages`, `CK.nav`, `CK.homeBlocks` (Seite Heute), `CK.settings`, `CK.resultExtras`, `CK.themes`, `CK.ACH`.
 
 ## Sprache
 
@@ -54,7 +57,7 @@ Listener und Timer nur über `ctx`, dann räumt der Kern sie weg. Aufgaben nur m
 - `node tests/kern.js`: Speichern, zwei Tabs, gehaltene Tasten, Import, beschädigte Stände, `CK.play`, alle Seiten von 320 bis 1366 px
 - `node tests/net.js`: Rangliste und Sicherung mit nachgebauter Datenbank
 - `tests/fire.js`: Rangliste und `firestore.rules` gegen den Firebase-Emulator (Aufruf in `DB.md`)
-- `node tests/start.js`: Startseite ist der Tipptest, alte Adressen, Menü, Geheimnis im Logo
+- `node tests/start.js`: Startseite, alte Adressen, Menü, Geheimnis im Logo
 - `node tests/affe.js [de|en]`: drückt in jedem Spiel wild herum, sucht Skriptfehler, Überlauf und deutsche Reste
 - `node tests/englisch.js`: spielt einzelne Spiele gezielt bis zum Ergebnis
 - `node tests/spiele.js [spiel …]`: Bots spielen die 16 neuen Spiele auf allen Stufen bis zum Ergebnis (alle zusammen etwa sechs Minuten; `HANDY=1`, `LANG2=en`, `STUFE=leicht`)
@@ -64,5 +67,5 @@ Listener und Timer nur über `ctx`, dann räumt der Kern sie weg. Aufgaben nur m
 - `node tests/tippen.js`: Umlaute, Akzenttasten, Handytastatur mit Wortvorschau
 - `node tests/breiten.js [seiten|spiele] [de|en]`: alle Seiten und Spiele von 320 bis 2560 px, Zoom 125 und 150 %, Handy quer
 - `node tests/altstand.js`: Spielstand der alten Version laden (Vorbereitung im Kopf der Datei)
-- `node tests/kontrast.js`: Textkontrast aller Seiten und einiger Spiele in allen zehn Paletten
+- `node tests/kontrast.js [palette,palette]`: Textkontrast aller Seiten und einiger Spiele in allen zehn Paletten
 - `node tests/reste.js`: keine Wörter der alten Inselwelt in sichtbaren Texten

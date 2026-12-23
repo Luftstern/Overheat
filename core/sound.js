@@ -18,24 +18,32 @@
   const tone = (f, t, type = 'sine', g = .3, f2 = 0, d = 0) => { const n = ready() + d, o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, n); if (f2) o.frequency.exponentialRampToValueAtTime(f2, n + t); o.connect(env(g, n, t)).connect(out); o.start(n); o.stop(n + t + .02); };
   // Gefiltertes Rauschen: Klack, Grollen, Zischen
   const noise = (t, type, f, g, f2 = 0, d = 0, q = 1) => { const n = ready() + d, s = ac.createBufferSource(), b = ac.createBiquadFilter(); s.buffer = noiseBuf; s.loop = true; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, n); if (f2) b.frequency.exponentialRampToValueAtTime(f2, n + t); s.connect(b).connect(env(g, n, t)).connect(out); s.start(n, Math.random()); s.stop(n + t + .02); };
-  // Trocken, tief, präzise: kurze gefilterte Anschläge und Sinustöne, keine Melodien. Höhe und Schärfe steigen mit der Leistung.
+  // Mechanische Tastatur: Anschlag (kurzes helles Klacken), Gehäuse (dumpfer Körper), Boden (tiefer Stoß), leises Hochschnellen.
+  // Jede Taste klingt ein wenig anders, aber immer gleich; Leertaste und Enter sind größer und tiefer.
+  let taste = ''; addEventListener('keydown', e => { taste = e.code || ''; }, true);
+  const klack = (g = 1, hell = 1, code = taste) => {
+    let z = 0; for (const c of code) z = (z * 31 + c.charCodeAt(0)) % 97; const gross = /Space|Enter|Backspace|Shift/.test(code), k = (gross ? .72 : .92 + z / 97 * .2) * r(.985, 1.015), v = g * r(.86, 1);
+    noise(.005, 'highpass', 3600 * hell, .2 * v); noise(.026, 'bandpass', 1250 * k * hell, .62 * v, 900 * k, .001, 1.6); noise(.045, 'lowpass', 420 * k, .4 * v, 180, .002);
+    tone(158 * k, .05, 'sine', .34 * v, 82 * k, .002); if (gross) noise(.02, 'bandpass', 2100, .1 * v, 0, .014, 3);
+    noise(.008, 'bandpass', 2500 * k, .09 * v, 0, r(.055, .075), 1.4);
+  };
   const SOUNDS = {
-    key: () => { if (!CK.S.cfg.keySound) return; noise(.014, 'bandpass', r(1500, 2000), .5, 0, 0, 1.1); tone(r(128, 146), .032, 'sine', .3, 88); },
-    click: () => { noise(.01, 'bandpass', r(2300, 2800), .4, 0, 0, .9); tone(r(172, 188), .036, 'sine', .36, 105); },
-    hit: () => { noise(.009, 'highpass', 3000, .2); tone(r(296, 310), .06, 'sine', .4, 196); },
+    key: () => { if (CK.S.cfg.keySound) klack(); },
+    click: () => { noise(.004, 'highpass', 4200, .26); noise(.012, 'bandpass', r(2300, 2700), .4, 0, .001, 1.4); tone(r(188, 204), .034, 'sine', .34, 104); noise(.005, 'bandpass', 3300, .1, 0, .048); },
+    hit: () => { klack(.62, 1.25, ''); tone(r(290, 304), .11, 'sine', .3, 218); tone(147, .13, 'triangle', .13, 104); },
     combo: n => { const k = Math.min(16, Math.max(0, (n || 1) - 1)), f = 220 * 2 ** (k / 12); noise(.008, 'bandpass', 1800 + k * 220, .22); tone(f, .07, 'sine', .34, f * .8); tone(f * 2, .03, 'sine', .07); },
     error: () => { tone(92, .11, 'triangle', .42, 58); noise(.035, 'lowpass', 420, .3); },
     count: () => { tone(220, .06, 'sine', .36); noise(.007, 'highpass', 2600, .14); },
     go: () => { tone(440, .13, 'sine', .34); tone(110, .16, 'sine', .3, 70); },
     tick: () => { noise(.006, 'bandpass', 2600, .3, 0, 0, 2); tone(520, .016, 'sine', .1); },
-    end: () => { tone(147, .3, 'sine', .4, 73); noise(.05, 'lowpass', 700, .2, 200); },
+    end: () => { klack(.8, .8, 'Enter'); tone(147, .3, 'sine', .4, 73); noise(.05, 'lowpass', 700, .2, 200); },
     win: () => { tone(110, .4, 'sine', .36, 82); tone(330, .22, 'sine', .2, 0, .02); tone(495, .3, 'sine', .15, 0, .09); },
     erupt: (p = 1) => { const t = .3 + p * .6; tone(82, t, 'sine', .55, 28); noise(t * .8, 'lowpass', 520 + p * 500, .28 + p * .25, 60); },
-    overheat: () => { tone(55, .9, 'sine', .5, 41); tone(82.5, .9, 'triangle', .14, 61); noise(.7, 'lowpass', 160, .3, 1800, 0, .7); },
+    overheat: () => { klack(.9, .7, 'Space'); tone(55, 1.3, 'sine', .5, 41, .02); tone(82.5, 1.2, 'triangle', .16, 61, .02); tone(110.6, 1, 'triangle', .07, 82, .05); noise(1, 'lowpass', 160, .34, 2200, .02, .7); },
     stempel: (n = 1) => { tone(130 + n * 12, .14, 'sine', .45, 52); noise(.02, 'lowpass', 1400, .3); },
     // Zählwerk, wert 0..1: steigt mit dem Anteil
     zaehl: (p = 0) => { noise(.006, 'bandpass', 1500 + p * 1800, .24, 0, 0, 2); tone(180 + p * 160, .018, 'sine', .14); },
-    rekord: () => { tone(55, .9, 'sine', .5, 44); tone(220, .5, 'sine', .2, 0, .02); tone(330, .5, 'sine', .17, 0, .1); tone(660, .6, 'sine', .1, 0, .18); noise(.5, 'lowpass', 200, .16, 2200); },
+    rekord: () => { klack(1, .75, 'Space'); tone(55, .9, 'sine', .5, 44); tone(220, .5, 'sine', .2, 0, .02); tone(330, .5, 'sine', .17, 0, .1); tone(660, .6, 'sine', .1, 0, .18); noise(.5, 'lowpass', 200, .16, 2200); },
     unlock: () => { tone(165, .2, 'sine', .3); tone(247, .26, 'sine', .24, 0, .08); }
   };
   CK.tone = (f, t, type, g, f2, d) => { if (CK.S.cfg.vol) try { tone(f, t, type, g, f2, d); } catch { } };

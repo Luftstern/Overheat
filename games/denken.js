@@ -4,17 +4,38 @@
   // Gleiche Regel für mehrere Spiele, jeder Selektor beginnt mit .g-<id>
   const fuer = (ids, sel, regel) => ids.split(' ').map(i => `.g-${i} ${sel}`).join(',') + `{${regel}}`;
 
-  /* ---------- Gemeinsamer Look: kalte Felder, Hitze nur, wo etwas passiert ---------- */
+  /* ---------- Gemeinsamer Look: jedes Feld ist eine Taste, Glut nur, wo etwas passiert ----------
+     Eine Taste besteht aus drei Farben: --kc Oberseite, --ks Vorderseite, --kg Schein auf die Umgebung. Zustände tauschen nur diese Farben, beim Zurückfallen kühlt die Taste sichtbar ab.
+     TASTE Grundkörper (Höhe --t), HEISS glüht in --w, UNTEN gedrückt, MULDE leerer Platz im Gehäuse, KASTEN Gehäuse um das Feld. */
+  const wurzel = regel => BRETT.split(' ').map(i => `.stage>.root.g-${i}`).join(',') + `{${regel}}`;
+  const TASTE = `--kc:#2d2a2e;--ks:#171518;--kg:transparent;--d:var(--t,8px);border:0;border-radius:var(--kr,10px);color:var(--ink);background:linear-gradient(172deg,color-mix(in srgb,var(--kc),#fff 13%),var(--kc) 48%,color-mix(in srgb,var(--kc),#000 20%));box-shadow:inset 0 1px 0 #ffffff4d,inset 0 0 0 1px #ffffff0d,0 calc(var(--d)*.34) 0 color-mix(in srgb,var(--ks),var(--kc) 60%),0 calc(var(--d)*.67) 0 color-mix(in srgb,var(--ks),var(--kc) 25%),0 var(--d) 0 var(--ks),0 calc(var(--d) + 4px) 10px #000a,0 calc(var(--d)*.5) 38px 3px var(--kg);transform:translateY(0);transition:transform .06s,--d .06s,--kc .42s ease-out,--ks .42s ease-out,--kg .42s ease-out,color .1s .06s`;
+  const HEISS = '--kc:var(--w,var(--h3));--ks:color-mix(in srgb,var(--w,var(--h3)),var(--h5) 42%);--kg:color-mix(in srgb,var(--h3),transparent 48%);color:var(--ws,#140806);z-index:1;transition:transform .06s,--d .06s';
+  const HOVER = '--kc:#3b373c', UNTEN = '--d:2px;transform:translateY(calc(var(--t,8px) - 2px))';
+  const MULDE = 'border-radius:var(--kr,10px);background:#080708;box-shadow:inset 0 3px 8px #000,inset 0 0 0 1px #ffffff0a,0 1px 0 #ffffff12';
+  const KASTEN = 'border-radius:18px;background:linear-gradient(170deg,#1f1d20,#131214 60%);box-shadow:inset 0 1px 0 #ffffff26,inset 0 0 0 1px #ffffff08,0 12px 0 #0a090a,0 13px 0 #ffffff0d,0 34px 50px 6px #000b';
+  const BREIT = '@media(min-width:900px) and (min-height:481px)';
+  CK.css(`@property --kc{syntax:'<color>';inherits:false;initial-value:#2d2a2e}@property --ks{syntax:'<color>';inherits:false;initial-value:#121113}@property --kg{syntax:'<color>';inherits:false;initial-value:transparent}@property --d{syntax:'<length>';inherits:false;initial-value:8px}`);
+  const BRETT = 'sequenz muster schulte magma lichter rohre minen farbton';
   const ALLE = 'sequenz zahlen muster schulte farbfalle magma lichter rohre minen rechnen farbton anagramm blitzwort';
   CK.css(`
   ${fuer(ALLE, '', '--zelle:color-mix(in srgb,var(--ink) 10%,transparent);--zelle2:color-mix(in srgb,var(--ink) 17%,transparent);--rand:color-mix(in srgb,var(--ink) 34%,var(--bg));--heiss:var(--h4,#ffb52e);--gluh:var(--h5,#fff6d8);--aufheiss:var(--bg)')}
   .dk-glut{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;-webkit-mask:linear-gradient(90deg,transparent,#000 24px calc(100% - 24px),transparent),linear-gradient(transparent,#000 24px calc(100% - 24px),transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 24px calc(100% - 24px),transparent) intersect,linear-gradient(transparent,#000 24px calc(100% - 24px),transparent)}
   :where(.dk-glut~*){position:relative;z-index:1}
   ${fuer(ALLE, '[data-w]', 'transition:color .2s ease-out')}
-  ${fuer(ALLE, '.nx-feld', 'background:none;border-radius:0')}`);
+  ${fuer(ALLE, '.nx-feld', 'background:none;border-radius:0')}
+  ${fuer(ALLE, '.nx-los', 'background:radial-gradient(closest-side,color-mix(in srgb,var(--bg),transparent 8%) 45%,color-mix(in srgb,var(--bg),transparent 45%))')}
+  ${fuer(ALLE, '.nx-los.zu', 'background:none')}${fuer(ALLE, '.nx-feld:has(>.nx-los.zu)>:not(.nx-los)', 'visibility:hidden')}
+  ${fuer(ALLE, '.nx-los p', 'font-size:20px')}
+  /* Breite Bildschirme: Werte links, das Brett bekommt die ganze Höhe */
+  ${BREIT}{${wurzel('display:grid;grid-template:"zeit zeit zeit" auto "hud feld ." auto "zeile feld ." 1fr "leiste feld ." auto/170px minmax(0,1fr) 0')}
+  ${fuer(BRETT, '.hud', 'grid-area:hud;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:16px;padding-top:20px')}${fuer(BRETT, '.hud b', 'font-size:clamp(40px,4.2vw,60px);font-weight:900')}
+  ${fuer(BRETT, '.nx-zeit', 'grid-area:zeit')}${fuer(BRETT, ':is(.platz,.nx-feld)', 'grid-area:feld')}
+  ${fuer(BRETT, 'div.zeile', 'grid-area:zeile;align-self:center;min-height:0;justify-content:flex-start;text-align:left;padding:0 0 0 4px;font:800 34px/1.05 var(--display)')}
+  ${fuer(BRETT, '.nx-leiste', 'grid-area:leiste;flex-direction:column;align-items:flex-start;gap:10px;padding:0 0 22px')}}
+  @media(min-width:1100px) and (min-height:481px){${wurzel('grid-template-columns:200px minmax(0,1fr) 200px')}}`);
   const hell = ([r, g, b]) => (r * 299 + g * 587 + b * 114) / 1000 > 128;
   const D = CK.denk = {
-    fuer, ALLE,
+    fuer, ALLE, TASTE, HEISS, HOVER, UNTEN, MULDE, KASTEN, BREIT,
     // Wärmefeld hinter der ganzen Runde. an(element | [x, y] im Fenster, kraft, radius) erwärmt eine Stelle.
     glut(ctx, o = {}) {
       const cv = h('<canvas class="dk-glut" aria-hidden="true"></canvas>'); ctx.el.prepend(cv); const w = CK.waerme(cv, { kalt: .945, ...o });
@@ -41,63 +62,70 @@
 
   CK.css(`
   ${fuer('sequenz muster', '.zeile', 'min-height:52px;padding:0 16px 10px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:500;font-size:18px')}
-  ${fuer('sequenz muster schulte', '.platz', 'flex:1;display:grid;place-items:center;padding:0 0 14px')}
-  ${fuer('sequenz muster schulte', '.feld', 'width:min(100%,max(300px,51vh),450px);display:grid;grid-template-columns:repeat(var(--s),minmax(0,1fr));gap:4px;container-type:inline-size;user-select:none;-webkit-user-select:none')}
-  ${fuer('sequenz muster schulte', '.feld button', 'position:relative;aspect-ratio:1;border:0;padding:0;border-radius:2px;background:var(--zelle);box-shadow:none;color:var(--ink);font-family:var(--mono);font-stretch:87%;font-weight:500;line-height:1;font-variant-numeric:tabular-nums;transition:background-color .1s ease-out')}
-  ${fuer('sequenz muster schulte', '.feld button:focus-visible', 'outline:2px solid var(--ink);outline-offset:-2px;z-index:1')}
-  @media(hover:hover){${fuer('sequenz muster', '.feld:not(.zu) button:not(.an,.falsch):hover', 'background:var(--zelle2)')}}
-  @media(max-width:400px){${fuer('sequenz muster schulte', '.platz', 'padding:0 4px 20px')}}
+  ${fuer('sequenz muster schulte', '.platz', 'flex:1;display:grid;place-items:center;padding:0 0 26px')}
+  ${fuer('sequenz muster schulte', '.feld', '--g:clamp(5px,1vw,10px);--p:clamp(8px,1.2vw,14px);width:min(100%,max(300px,51vh),620px);display:grid;grid-template-columns:repeat(var(--s),minmax(0,1fr));gap:calc(var(--g) + var(--tt)) var(--g);padding:var(--p) var(--p) calc(var(--p) + var(--tt));user-select:none;-webkit-user-select:none;' + KASTEN)}
+  ${fuer('sequenz muster schulte', '.feld button', '--t:var(--tt);' + TASTE + ';position:relative;aspect-ratio:1/.93;padding:0;font-family:var(--display);font-weight:800;line-height:1;font-variant-numeric:tabular-nums')}
+  ${fuer('sequenz muster schulte', '.feld button:focus-visible', 'outline:2px solid var(--ink);outline-offset:2px;z-index:2')}
+  .g-sequenz .feld{--tt:16px;--kr:16px}.g-muster .feld{--tt:9px}.g-schulte .feld{--tt:9px}
+  .g-schulte .feld,.g-muster .feld{--kr:clamp(6px,.8vw,11px)}
+  @media(hover:hover){${fuer('sequenz muster', '.feld:not(.zu) button:not(.an,.falsch):hover', HOVER)}}
+  ${fuer('sequenz muster', '.feld:not(.zu) button:active', UNTEN)}
+  ${BREIT}{${fuer('sequenz muster schulte', '.platz', 'padding:0 0 14px')}${fuer('sequenz muster schulte', '.feld', 'width:min(100%,clamp(330px,66vh - 82px,680px))')}}
+  @media(max-width:400px){${fuer('sequenz muster schulte', '.platz', 'padding:0 0 26px')}${fuer('sequenz muster schulte', '.feld', '--g:4px;--p:6px')}.g-schulte .feld{--g:2px;--tt:6px;--p:5px}}
 
-  .g-sequenz .kappe{font-size:clamp(20px,6cqw,28px);color:var(--mute)}
-  .g-sequenz .feld .kappe.an{background:var(--w,var(--heiss));color:var(--ws,var(--aufheiss));box-shadow:inset 0 0 0 3px var(--gluh);transition:none}
-  .g-sequenz .feld .kappe.falsch{background:linear-gradient(to top right,transparent calc(50% - 1.5px),var(--err) calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px));color:var(--err);box-shadow:inset 0 0 0 2px var(--err)}
+  .g-sequenz .kappe{font-size:clamp(44px,9vh,84px)}
+  .g-sequenz .feld .kappe.an{${HEISS}}
+  .g-sequenz .feld .kappe.tief,.g-sequenz .feld .kappe.falsch{${UNTEN}}
+  .g-sequenz .feld .kappe.falsch{background:linear-gradient(to top right,transparent calc(50% - 2px),var(--err) calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px)),#161517;color:var(--err)}
   .g-sequenz .feld.zu .kappe{cursor:default}
 
   .g-zahlen .mitte{flex:1;width:100%;max-width:900px;margin-inline:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:8px 18px 40px;text-align:center}
-  .g-zahlen .schirm{width:100%;container-type:inline-size;min-height:150px;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
-  .g-zahlen .zahl{font-family:var(--mono);font-stretch:87%;font-weight:600;line-height:1.15;font-size:clamp(20px,calc(100cqw / var(--n) / .68),104px);overflow-wrap:anywhere}
-  .g-zahlen .text{font-size:20px;font-weight:500}
-  .g-zahlen .rest{width:min(100%,460px);height:2px;background:var(--line);overflow:hidden}
-  .g-zahlen .rest i{display:block;height:100%;background:var(--ink);transform-origin:left}
+  .g-zahlen .schirm{width:100%;container-type:inline-size;min-height:clamp(170px,30vh,280px);display:grid;place-items:center;user-select:none;-webkit-user-select:none}
+  .g-zahlen .zahl{--kw:clamp(30px,calc((100cqw - 20px) / var(--n) - 8px),124px);display:flex;flex-wrap:wrap;justify-content:center;gap:22px 8px}
+  .g-zahlen .zahl b{--t:calc(var(--kw)*.16);--kr:calc(var(--kw)*.15);${TASTE};${HEISS};display:grid;place-items:center;width:var(--kw);height:calc(var(--kw)*1.12);font:900 calc(var(--kw)*.86)/1 var(--display);transition:none}
+  .g-zahlen .text{font:800 clamp(30px,4vw,48px)/1.05 var(--display);text-wrap:balance}
+  .g-zahlen .rest{width:min(100%,460px);height:6px;border-radius:3px;background:#080708;overflow:hidden}
+  .g-zahlen .rest i{display:block;height:100%;background:var(--h3);transform-origin:left}
   .g-zahlen form{display:flex;gap:16px;width:min(100%,460px);align-items:center}
-  .g-zahlen form input{flex:1;width:100%;font:500 26px var(--mono);font-stretch:87%;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--rand);border-radius:0;padding:6px 2px;min-height:52px}
-  .g-zahlen form input:focus{outline:none;border-bottom:2px solid var(--ink);padding-bottom:5px}
+  .g-zahlen form input{flex:1;width:100%;font:800 36px/1 var(--display);letter-spacing:.06em;color:var(--ink);border:0;padding:6px 16px;min-height:60px;${MULDE}}
+  .g-zahlen form input:focus{outline:2px solid var(--h3);outline-offset:0}.g-zahlen form .btn{min-height:56px}
   .g-zahlen form.zu{opacity:.45}
   .zahlen-vergleich{container-type:inline-size;display:grid;gap:4px}
   .zahlen-vergleich p{margin-top:6px}
   .zahlen-vergleich div{display:flex;flex-wrap:wrap}
-  .zahlen-vergleich b{--w:min(34px,calc(100cqw / var(--n)));flex:none;width:var(--w);font:500 max(13px,calc(var(--w) * .8))/1.4 var(--mono);font-stretch:87%;text-align:center;border-bottom:2px solid transparent}
+  .zahlen-vergleich b{--zb:min(40px,calc(100cqw / var(--n)));flex:none;width:var(--zb);font:800 max(13px,var(--zb))/1.2 var(--display);text-align:center;border-bottom:2px solid transparent}
   .zahlen-vergleich b.x{color:var(--err);border-color:var(--err)}
 
-  .g-muster .feld .an{background:var(--w,var(--heiss));box-shadow:inset 0 0 0 3px var(--gluh);transition:none}
-  .g-muster .feld .falsch{background:linear-gradient(45deg,transparent calc(50% - 1.5px),var(--err) calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px)),linear-gradient(-45deg,transparent calc(50% - 1.5px),var(--err) calc(50% - 1.5px) calc(50% + 1.5px),transparent calc(50% + 1.5px))}
-  .g-muster .feld .rest{box-shadow:inset 0 0 0 2px var(--heiss)}
+  .g-muster .feld .an{${HEISS}}.g-muster .feld .an:not(.zeigt){${UNTEN}}
+  .g-muster .feld .falsch{${UNTEN};background:linear-gradient(45deg,transparent calc(50% - 2px),var(--err) calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px)),linear-gradient(-45deg,transparent calc(50% - 2px),var(--err) calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px)),#161517}
+  .g-muster .feld .rest{outline:3px solid var(--h3);outline-offset:-5px}
   .g-muster .feld.zu button{cursor:default}
-  .g-muster .leben{display:flex;gap:6px;height:1.12em;align-items:center}
-  .g-muster .leben i{width:7px;height:.72em;background:var(--ink)}.g-muster .leben .aus{background:none;box-shadow:inset 0 0 0 1px var(--mute)}
+  .g-muster .leben{display:flex;gap:7px;height:1.12em;align-items:center}
+  .g-muster .leben i{width:.6em;height:.6em;border-radius:5px;background:linear-gradient(170deg,var(--h4),var(--h3));box-shadow:0 4px 0 var(--h2)}.g-muster .leben .aus{background:#080708;box-shadow:inset 0 0 0 1px var(--mute)}
 
-  .g-schulte .feld{gap:0;border:solid var(--line);border-width:1px 0 0 1px}
-  .g-schulte .feld button{border:solid var(--line);border-width:0 1px 1px 0;border-radius:0;background:none;font-size:calc(100cqw / var(--s) * .34)}
-  @media(hover:hover){.g-schulte .feld button:not(.gut,.falsch,.weg):hover{background:var(--zelle)}}
+  .g-schulte .feld button{font:700 clamp(15px,calc(min(100vw - 60px,66vh - 90px) / var(--s) * .4),56px)/1 var(--ui);letter-spacing:-.03em}
+  @media(hover:hover){.g-schulte .feld button:not(.gut,.falsch,.weg):hover{${HOVER}}}
+  .g-schulte .feld button:active{${UNTEN}}
   .g-schulte .feld i{font-style:normal}
   .g-schulte .hud div{min-width:88px}
   @media(max-width:400px){.g-schulte .hud{gap:10px;flex-wrap:nowrap}}
-  .g-schulte .feld .gut{background:var(--w,var(--heiss));color:var(--ws,var(--aufheiss));transition:none}
-  .g-schulte .feld .falsch{color:var(--err);text-decoration:line-through;box-shadow:inset 0 0 0 2px var(--err)}
-  .g-schulte .feld .weg{cursor:default}.g-schulte .feld .weg i{opacity:0}
+  .g-schulte .feld .gut{${HEISS};${UNTEN}}
+  .g-schulte .feld .falsch{--kc:#161517;color:var(--err);text-decoration:line-through;outline:2px solid var(--err);outline-offset:-2px}
+  .g-schulte .feld .weg{cursor:default;--kc:#0b0a0b;--ks:#0b0a0b;${UNTEN}}.g-schulte .feld .weg i{opacity:0}
 
   /* Das Wort steht in jedem Farbsatz auf demselben dunklen Grund, damit die vier Farben immer gleich gut zu trennen sind. */
-  .g-farbfalle .wort{flex:1;min-height:200px;margin:0 16px 20px;background:#0c0d10;color:#f2f2f2;display:grid;place-items:center;font:700 clamp(46px,11vw,128px)/1 var(--display);font-stretch:115%;letter-spacing:-.04em;user-select:none;-webkit-user-select:none}
-  .g-farbfalle .wort>span{padding:.16em .3em .22em;border:2px dashed transparent}
+  .g-farbfalle .wort{flex:1;min-height:200px;margin:0 0 34px;color:#f2f2f2;display:grid;place-items:center;font:900 clamp(84px,19vw,min(31vh,270px))/.9 var(--display);text-transform:uppercase;user-select:none;-webkit-user-select:none;${KASTEN};background:linear-gradient(172deg,#19181a,#0c0b0c 60%)}
+  .g-farbfalle .wort>span{padding:.08em .24em .12em;border:4px dashed transparent;border-radius:14px}
   .g-farbfalle .wort.rahmen>span{border-color:#f2f2f2}
-  .g-farbfalle .regel{padding:0 16px 10px;text-align:center;font-weight:500;font-size:18px;min-height:37px}
-  .g-farbfalle .wort.falsch{box-shadow:inset 0 0 0 2px #f2f2f2}
-  .g-farbfalle .antw{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;padding:0 16px 24px}
-  .g-farbfalle .antw button{min-height:68px;border:0;border-radius:2px;padding:6px 8px;background:var(--zelle);color:var(--ink);font-weight:600;font-size:19px;box-shadow:none;user-select:none;-webkit-user-select:none;transition:background-color .12s ease-out}
-  @media(hover:hover){.g-farbfalle .antw button:hover{background:var(--zelle2)}}
-  .g-farbfalle .antw button.down{background:var(--ink);color:var(--bg);transition:none}
-  .g-farbfalle .antw small{font:500 14px var(--mono);opacity:.7;margin-right:10px}
-  @media(max-width:760px){.g-farbfalle .antw.vier{grid-template-columns:repeat(2,minmax(0,1fr))}.g-farbfalle .antw button{font-size:18px}}`);
+  .g-farbfalle .regel{padding:0 0 12px;text-align:center;font-weight:600;font-size:20px;min-height:42px}
+  .g-farbfalle .wort.falsch{outline:3px solid #f2f2f2;outline-offset:-3px}
+  .g-farbfalle .antw{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:22px 12px;padding:0 0 28px}
+  .g-farbfalle .antw button{--t:12px;--kr:14px;${TASTE};min-height:clamp(68px,11vh,96px);padding:6px 8px;font:800 clamp(28px,3vw,42px)/1 var(--display);user-select:none;-webkit-user-select:none}
+  @media(hover:hover){.g-farbfalle .antw button:hover{${HOVER}}}
+  .g-farbfalle .antw button:is(.down,:active){--kc:#efe9e2;--ks:#9d968e;color:#1b1a1c;${UNTEN};transition:none}
+  .g-farbfalle .antw small{font:600 15px/1 var(--ui);opacity:.75;margin-right:12px;vertical-align:middle}
+  @media(max-height:480px){.g-farbfalle .wort{min-height:110px;margin-bottom:20px;font-size:84px}.g-farbfalle .antw{padding-bottom:16px}.g-farbfalle .antw button{--t:7px;min-height:50px;font-size:26px}}
+  @media(max-width:760px) and (min-height:481px){.g-farbfalle .antw.vier{grid-template-columns:repeat(2,minmax(0,1fr))}}`);
 
   const hud = teile => `<div class="hud">${teile.map(([k, wert, text]) => `<div><b data-${k}>${wert}</b>${text}</div>`).join('')}</div>`;
   const setzer = ctx => (k, v) => { $(`[data-${k}]`, ctx.el).textContent = v; };
@@ -129,7 +157,7 @@
       ctx.el.innerHTML = hud([['l', 1, 'Level'], ['n', '0/1', T('Felder', 'Cells')]]) + `<div class="zeile" aria-live="polite"></div><div class="platz"><div class="feld zu" style="--s:${S === 'leicht' ? 2 : 3}">${FELDER.map(n => `<button class="kappe" type="button" data-z="${n}"><span>${n}</span></button>`).join('')}</div></div>`;
       const set = setzer(ctx), glut = D.glut(ctx, { kalt: .92 }), kopf = D.kopf(ctx), zeile = $('.zeile', ctx.el), feld = $('.feld', ctx.el), kappe = n => $(`[data-z="${n}"]`, feld);
       const folge = [], zeiten = []; let dran = false, i = 0, zuletzt = 0, lauf = 0, zeigt = false; const uhr = {};
-      const licht = (n, ms, v = .84) => { const k = kappe(n); clearTimeout(uhr[n]); D.warm(k, v); glut.an(k, v * .7); k.classList.add('an'); uhr[n] = ctx.after(() => k.classList.remove('an'), ms); };
+      const licht = (n, ms, v = .84) => { const k = kappe(n); clearTimeout(uhr[n]); D.warm(k, v); glut.an(k, v * .7); k.classList.add('an'); k.classList.toggle('tief', !zeigt); uhr[n] = ctx.after(() => k.classList.remove('an', 'tief'), ms); };
       const sperre = zu => { dran = !zu; feld.classList.toggle('zu', zu); };
       const vorfuehren = () => {
         const me = ++lauf, L = folge.length; zeigt = true; sperre(true); i = 0; set('l', L); kopf('l', L - 1); set('n', `0/${L}`); zeile.textContent = S === 'schwer' && L > 1 ? T('Nur das neue Feld', 'Only the new cell') : T('Hinschauen', 'Watch');
@@ -175,9 +203,9 @@
       const zeig = () => {
         const me = ++lauf; zeigt = true; zahl = String(rnd(1, 9)); while (zahl.length < n) zahl += rnd(0, 9);
         set('l', n); feld.value = ''; feld.maxLength = n;
-        schirm.innerHTML = `<div class="zahl" style="--n:${n}">${zahl}</div>`; ctx.sound('tick'); const zf = schirm.firstChild;
+        schirm.innerHTML = `<div class="zahl" style="--n:${n}">${[...zahl].map(c => `<b>${c}</b>`).join('')}</div>`; ctx.sound('tick'); const zf = schirm.firstChild;
         const dauer = grund + je * n, t0 = performance.now();
-        ctx.frame(() => { const r = Math.max(0, 1 - (performance.now() - t0) / dauer); balken.style.transform = `scaleX(${r})`; zf.style.color = CK.heatText(r); if (!r || dran || me !== lauf) return false; });
+        ctx.frame(() => { const r = Math.max(0, 1 - (performance.now() - t0) / dauer); balken.style.transform = `scaleX(${r})`; D.warm(zf, .3 + r * .55); if (!r || dran || me !== lauf) return false; });
         ctx.after(() => { if (me !== lauf) return; zeigt = false; balken.style.transform = 'scaleX(0)'; dran = true; frage = performance.now(); form.classList.remove('zu'); knopf.disabled = false; sag(rueck ? T('Tipp die Zahl rückwärts ein', 'Type the number backward') : T('Welche Zahl war es?', 'What was the number?')); feld.focus(); }, dauer);
       };
       // Tab verlassen, während die Zahl zu sehen ist: danach kommt eine neue Zahl derselben Länge
@@ -214,8 +242,8 @@
         const me = ++lauf, m = Math.min(level + 2, 28); zeigt = true; s = 3; while (s < 7 && m / (s * s) > .45) s++;
         ziel = new Set(shuffle([...Array(s * s).keys()]).slice(0, m)); offen = m; fehler = 0; sperre(true); baue();
         set('l', level); kopf('l', level - 1); set('f', '0/3'); zeile.textContent = T(`${m} Felder einprägen`, `Memorise ${m} tiles`);
-        ctx.after(() => { if (me !== lauf) return; for (const i of ziel) { D.warm(feld.children[i], .84); feld.children[i].classList.add('an'); glut.an(feld.children[i], .5); } ctx.sound('tick'); }, 450);
-        ctx.after(() => { if (me !== lauf) return; zeigt = false; glut.aus(); for (const b of feld.children) b.classList.remove('an'); // auskühlen darf nichts verraten
+        ctx.after(() => { if (me !== lauf) return; for (const i of ziel) { D.warm(feld.children[i], .84); feld.children[i].classList.add('an', 'zeigt'); glut.an(feld.children[i], .5); } ctx.sound('tick'); }, 450);
+        ctx.after(() => { if (me !== lauf) return; zeigt = false; glut.aus(); baue(); // frische Tasten: auskühlen darf nichts verraten
           sperre(false); zeile.textContent = T(`Noch ${offen} Felder`, `${offen} tiles left`); }, 450 + grund + m * je);
       };
       // Tab verlassen, während das Muster zu sehen ist: danach kommt ein neues Muster im selben Level
