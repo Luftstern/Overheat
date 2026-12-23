@@ -9,7 +9,7 @@
   };
   // Kleine Insel, die nur aus den Farben des Themes besteht.
   const mini = '<svg viewBox="0 0 180 104" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="var(--sky1)" d="M0 0h180v104H0z"/><path fill="var(--sky2)" d="M0 38h180v66H0z"/><circle cx="136" cy="34" r="19" fill="var(--sun)"/><path fill="var(--rock)" d="M26 82 74 24h24l46 58z"/><path fill="var(--rock2,var(--rock))" d="M98 24l46 58h-38Q104 48 90 24z"/><path fill="var(--lava)" d="M74 24h24l5 7q-4 14-9 4t-8 14-8-14-10 1z"/><path fill="var(--sea)" d="M0 76q15-7 30 0t30 0 30 0 30 0 30 0 30 0v28H0z"/><rect x="12" y="84" width="46" height="13" rx="6" fill="var(--acc)"/><rect x="64" y="84" width="30" height="13" rx="6" fill="var(--c1)"/><rect x="100" y="84" width="30" height="13" rx="6" fill="var(--c3)"/></svg>';
-  CK.pages.optionen = () => {
+  CK.pages.optionen = param => {
     const S = CK.S, el = h(`<section class="page opt-s"><h1>${T('Optionen', 'Options')}</h1><h2>${T('Aussehen der Insel', 'Island look')}</h2><div class="themes"></div>
       <div class="os"><div><h2>${T('Sprache', 'Language')}</h2><div class="tabs" role="group" aria-label="${T('Sprache', 'Language')}">${[['de', 'Deutsch'], ['en', 'English']].map(([i, n]) => `<button lang="${i}" data-lang="${i}" aria-pressed="${CK.lang === i}">${n}</button>`).join('')}</div></div>
       <div><h2>${T('Ton und Bewegung', 'Sound and motion')}</h2><label class="field"><span>${T('Lautstärke', 'Volume')} <b id="volt"></b></span><input type="range" id="vol" min="0" max="100" value="${S.cfg.vol}"></label><label class="field"><span>${T('Tastengeräusch beim Tippen', 'Key sound while typing')}</span><input type="checkbox" id="ks"${S.cfg.keySound ? ' checked' : ''}></label><label class="field"><span>${T('Weniger Bewegung', 'Reduce motion')}<small>${T('Schaltet Funken, Wackeln und Übergänge ab.', 'Turns off sparks, shaking and transitions.')}</small></span><input type="checkbox" id="calm"${S.cfg.calm ? ' checked' : ''}></label></div></div>
@@ -26,6 +26,7 @@
     const load = () => { if (!CK.importSave(code.value)) return CK.toast(T('Das ist kein gültiger Overheat-Code', 'That is not a valid Overheat code')); if (CK.S.cfg.lang !== lang) return location.reload(); CK.toast(T('Spielstand geladen', 'Progress loaded')); CK.route(); };
     const imp = $('#imp', el); twice(imp, T('Jetzigen Stand ersetzen?', 'Replace current progress?'), load); const ask = imp.onclick; imp.onclick = () => { if (!code.value.trim()) { code.focus(); return CK.toast(T('Füg zuerst einen Code in das Feld ein', 'Paste a code into the field first')); } if (!CK.S.rounds) return load(); ask(); };
     twice($('#del', el), T('Wirklich alles löschen?', 'Really delete everything?'), () => { CK.reset(); CK.toast(T('Spielstand gelöscht', 'Progress deleted')); CK.route(); });
+    if (param === 'konto') setTimeout(() => { const k = $('.netz', el); if (!k || !el.isConnected) return; k.scrollIntoView({ block: 'center' }); k.tabIndex = -1; k.focus({ preventScroll: true }); }, 60); // vom Profil: gleich zur Anmeldung
     return el;
   };
   CK.css(`

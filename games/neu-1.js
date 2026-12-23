@@ -24,15 +24,15 @@
   N.isTouch = () => matchMedia('(pointer:coarse)').matches;
 
   /* ---------- Töne ---------- */
-  let ac;
-  N.audio = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch { ac = null; } return ac; };
-  N.laut = () => { const c = CK.S.cfg; return c.mute || c.sound === false ? 0 : (c.vol || 0) / 100; };
+  let ac, ziel; // derselbe AudioContext wie der Kern; die Lautstärke steckt schon im Ausgang
+  N.audio = () => { const a = CK.audio && CK.audio(); if (!a) return null; ac = a.ac; ziel = a.out; return ac; };
+  N.laut = () => (CK.S.cfg.vol ? 1 : 0);
   N.ton = (f, t = .12, type = 'triangle', g = .3, f2, wann = 0) => {
     const v = N.laut(); if (!v || !N.audio()) return;
     try {
       const o = ac.createOscillator(), a = ac.createGain(), n = ac.currentTime + wann;
       o.type = type; o.frequency.setValueAtTime(f, n); if (f2) o.frequency.exponentialRampToValueAtTime(f2, n + t);
-      a.gain.setValueAtTime(g * v, n); a.gain.exponentialRampToValueAtTime(.0001, n + t); o.connect(a).connect(ac.destination); o.start(n); o.stop(n + t + .02);
+      a.gain.setValueAtTime(g * v, n); a.gain.exponentialRampToValueAtTime(.0001, n + t); o.connect(a).connect(ziel); o.start(n); o.stop(n + t + .02);
     } catch { }
   };
   let rauschen;
@@ -42,12 +42,12 @@
       if (!rauschen) { rauschen = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = rauschen.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
       const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), a = ac.createGain(), n = ac.currentTime + wann;
       s.buffer = rauschen; s.loop = true; fl.type = 'lowpass'; fl.frequency.setValueAtTime(cut, n); fl.frequency.exponentialRampToValueAtTime(80, n + t);
-      a.gain.setValueAtTime(g * v, n); a.gain.exponentialRampToValueAtTime(.0001, n + t); s.connect(fl).connect(a).connect(ac.destination); s.start(n); s.stop(n + t);
+      a.gain.setValueAtTime(g * v, n); a.gain.exponentialRampToValueAtTime(.0001, n + t); s.connect(fl).connect(a).connect(ziel); s.start(n); s.stop(n + t);
     } catch { }
   };
   const PENTA = [0, 2, 4, 7, 9];
   N.leiter = i => 262 * Math.pow(2, (PENTA[((i % 5) + 5) % 5] + 12 * Math.floor(i / 5)) / 12);
-  N.gut = i => N.ton(N.leiter(Math.min(i, 14)), .16, 'triangle', .35);
+  N.gut = i => { CK.hitze?.gut(); N.ton(N.leiter(Math.min(i, 14)), .16, 'triangle', .35); };
 
   /* ---------- Farben ---------- */
   const ERSATZ = N.ERSATZ = { '--sky1': '#e8485f', '--sky2': '#ff9d6c', '--sun': '#ffe08a', '--rock': '#3a1732', '--rock2': '#5d2647', '--sea': '#1aa6a1', '--lava': '#ffb21a', '--type': '#22b8b0', '--typei': '#04292a', '--click': '#ff5a36', '--clicki': '#2b0b04', '--reflex': '#46a85a', '--reflexi': '#06230d', '--mind': '#f7bd3a', '--mindi': '#332200' };
@@ -94,6 +94,17 @@
       draw(V) { const g = V.g; for (const q of p) { g.globalAlpha = Math.min(1, q.l * 1.6); g.fillStyle = q.col; g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fill(); } for (const q of tx) { g.globalAlpha = Math.min(1, q.l * 2); V.text(q.t, q.x, q.y, q.gr, q.col, { rand: V.c('--rock', -.3) }); } g.globalAlpha = 1; }
     };
   };
+
+  /* Gemalter Vulkan für Hintergründe: m = Mitte, y = Kraterrand, u = Fuß, k = halbe Kraterbreite, b = halbe Fußbreite. Licht kommt von rechts oben. */
+  N.vulkan = (g, c, m, y, u, k, b, o = {}) => {
+    const H = u - y, d = o.dunkel || 0, seite = s => { g.quadraticCurveTo(m + s * (k + b * .16), y + H * .62, m + s * b, u); };
+    g.fillStyle = c('--rock', -.12 - d); g.beginPath(); g.moveTo(m + b, u); g.quadraticCurveTo(m + k + b * .16, y + H * .62, m + k, y); g.lineTo(m - k, y); seite(-1); g.fill();
+    g.fillStyle = c('--rock2', -.3 - d); g.beginPath(); g.moveTo(m + k, y); seite(1); g.lineTo(m + b * .5, u); g.lineTo(m + b * .34, y + H * .7); g.lineTo(m + k * 1.1, y + H * .5); g.lineTo(m + k * .55, y + H * .2); g.fill();
+    g.fillStyle = c('--click', -.12 - d); g.beginPath(); g.moveTo(m - k, y); g.lineTo(m + k, y); g.lineTo(m + k * .8, y + H * .2); g.lineTo(m + k * .46, y + H * .1); g.lineTo(m + k * .2, y + H * .42); g.lineTo(m - k * .06, y + H * .13); g.lineTo(m - k * .4, y + H * .3); g.lineTo(m - k * .66, y + H * .08); g.fill();
+    g.fillStyle = c('--lava', -.1 - d); g.beginPath(); g.moveTo(m - k * .82, y); g.lineTo(m + k * .82, y); g.lineTo(m + k * .3, y + H * .07); g.lineTo(m + k * .16, y + H * .25); g.lineTo(m, y + H * .07); g.lineTo(m - k * .38, y + H * .15); g.fill();
+  };
+  // Bergkamm quer durchs Bild, feste Form je Startzahl
+  N.kamm = (g, l, r, y, hoch, u, farbe, saat, w = 90) => { g.fillStyle = farbe; g.beginPath(); g.moveTo(l - 5, u); g.lineTo(l - 5, y); const n = Math.ceil((r - l) / w); for (let i = 0; i <= n; i++) { const x = l + i * w; g.lineTo(x + w * .3, y - hoch * (.35 + .65 * N.streu(saat + i))); g.lineTo(x + w * .62, y - hoch * .22 * N.streu(saat + i + 50)); } g.lineTo(r + 5, u); g.fill(); };
 
   /* Startabdeckung: ein Tipp, Leertaste oder Enter startet. zu:true verdeckt das Rätsel ganz. */
   N.los = (ctx, feld, { icon, text, zu, fn }) => {
@@ -397,12 +408,26 @@
       const feld = $('.nx-feld', ctx.el), set = N.setzer(ctx), F = N.funken(ctx); let steine = [], baelle = [], gaben = [], wand = 0, leben = K.h, punkte = 0, kombo = 0, maxK = 0, weg = 0, zeit = 0, still = 0, breitBis = 0, ruck = 0, z = 'start', px, taste = 0, LW, LH, BW, BH, warte = 0;
       const brettB = () => K.b * (zeit < breitBis ? 1.45 : 1), PY = () => LH - 26;
       const bau = () => { BW = (LW - 16) / SP; BH = Math.min(26, LH * .055); steine = []; KARTEN[wand].forEach((r, y) => [...r].forEach((t, x) => { if (t !== '.') steine.push({ x: 8 + x * BW, y: 34 + y * BH, t, hp: t === '2' ? 2 : 1, wackel: 0 }); })); };
+      // Ein Kessel im Fels: Basaltsäulen sind die Wände, an denen die Kugel abprallt. Hinter den Steinen bleibt es dunkel und ruhig.
+      const kessel = g => {
+        const c = V.c, { l, r, o, u } = N.sicht(V), st = N.streu; g.fillStyle = N.verlauf(g, 0, o, 0, u, c('--rock', -.38), c('--rock', -.12), c('--rock2', -.05), c('--sky1', -.12)); g.fillRect(l, o, r - l, u - o);
+        for (let i = 0; i < 46; i++) N.kreis(g, l + st(i) * (r - l), o + st(i + 70) * (u - o) * .5, .7 + st(i + 140) * 1.1, c('--sun', 0, .16 + st(i + 9) * .3));
+        N.schein(g, LW / 2, LH * .56, LH * .4, c('--click', 0, .3), c('--click', 0, 0)); N.kamm(g, 0, LW, LH * .86, LH * .16, u, c('--rock', .04), 7, 74); N.vulkan(g, c, LW / 2, LH * .57, u, LW * .075, LW * .4, { dunkel: .14 });
+        for (const s of [-1, 1]) { // Säulen von der Wand nach außen, je weiter draußen, desto dunkler und niedriger
+          const X = d => s < 0 ? -d : LW + d; let d = 0, i = s < 0 ? 0 : 40; const weit = s < 0 ? -l : r - LW;
+          while (d < weit) {
+            const b = 24 + st(i) * 16, y = o + (i % 40 ? (.04 + .34 * st(i + 3)) * (u - o) : 0), t = Math.min(.42, d / 900), x = Math.min(X(d), X(d + b));
+            if (i % 40 && st(i + 21) > .84) { g.fillStyle = N.verlauf(g, 0, y, 0, u, c('--lava', -.12 - t), c('--click', -.2 - t)); g.fillRect(x, y + 8, b, u - y); g.fillStyle = c('--sun', -.1 - t, .55); g.fillRect(x + b * .4, y + 8, b * .16, u - y); }
+            else { g.fillStyle = c('--rock2', -.16 - t); g.fillRect(x, y, b + .5, u - y); g.fillStyle = c('--rock2', .1 - t); g.fillRect(s < 0 ? x + b - 5 : x, y, 5, u - y); g.fillStyle = c('--rock', -.18 - t); g.fillRect(s < 0 ? x : x + b - 7, y, 7.5, u - y); g.fillStyle = c('--rock2', .24 - t); g.beginPath(); g.moveTo(x, y); g.lineTo(x + b * .22, y - 7); g.lineTo(x + b * .78, y - 7); g.lineTo(x + b, y); g.fill(); for (let k = 0; k < 3; k++) { g.fillStyle = c('--rock', -.25 - t); g.fillRect(x, y + (u - y) * (.2 + .27 * k + .1 * st(i + k * 7)), b, 2.5); } }
+            d += b; i++;
+          }
+        }
+        g.fillStyle = c('--rock2', .34); g.fillRect(-3, o, 3, u - o); g.fillRect(LW, o, 3, u - o); g.fillRect(0, 0, LW, 2.5);
+      };
       const zeichne = V => {
-        const g = V.g, c = V.c; V.los(); const him = g.createLinearGradient(0, 0, 0, V.ph); him.addColorStop(0, c('--rock', -.35)); him.addColorStop(.75, c('--rock2')); him.addColorStop(1, c('--sky1')); g.fillStyle = him; g.fillRect(0, 0, V.pw, V.ph);
-        V.welt(); if (ruck > 0) g.translate(Math.sin(zeit * 90) * ruck * 5, Math.cos(zeit * 70) * ruck * 3);
-        g.fillStyle = c('--rock', -.15, .7); g.beginPath(); g.moveTo(LW * .12, LH); g.lineTo(LW * .4, LH * .5); g.lineTo(LW * .6, LH * .5); g.lineTo(LW * .88, LH); g.fill();
+        const g = V.g, c = V.c; V.welt(); (V.schicht = V.schicht || N.schicht(V))('kessel', 1, kessel);
+        if (ruck > 0) g.translate(Math.sin(zeit * 90) * ruck * 5, Math.cos(zeit * 70) * ruck * 3);
         g.fillStyle = c('--sea'); g.fillRect(-LW, LH - 12, LW * 3, 400); g.fillStyle = c('--sea', .35); for (let i = 0; i < 9; i++) { V.rund((i * LW / 8 + Math.sin(zeit + i) * 8) - 14, LH - 8 + i % 2 * 3, 30, 2.5, 1); g.fill(); }
-        g.strokeStyle = c('--rock2', .25); g.lineWidth = 3; g.beginPath(); g.moveTo(1.5, LH - 12); g.lineTo(1.5, 1.5); g.lineTo(LW - 1.5, 1.5); g.lineTo(LW - 1.5, LH - 12); g.stroke();
         const FB = { 1: ['--click', '--sky2', '--mind'], 2: ['--c3'], g: ['--lava'], b: ['--c2'], m: ['--c1'] };
         for (const s of steine) {
           const f = FB[s.t][s.t === '1' ? Math.round(s.y / BH) % 3 : 0], x = s.x + 1.5 + (s.wackel > 0 ? Math.sin(zeit * 80) * 2 : 0), y = s.y + 1.5, b = BW - 3, ho = BH - 3; g.fillStyle = c(f, -.32); V.rund(x, y, b, ho, 5); g.fill(); g.fillStyle = c(f, s.t === '2' && s.hp === 1 ? -.15 : 0); V.rund(x, y, b, ho - 5, 5); g.fill();
@@ -422,7 +447,7 @@
       const treffer = (s, tief = 0) => {
         if (s.weg) return; s.hp--; still = 0; const mx = s.x + BW / 2, my = s.y + BH / 2;
         if (s.hp > 0) { s.wackel = .2; N.ton(210, .08, 'square', .14, 150); punkte += 5; set('p', num(punkte)); return; }
-        s.weg = true; weg++; kombo++; maxK = Math.max(maxK, kombo); const p = 10 * mult(); punkte += p; set('p', num(punkte)); N.ton(N.leiter(Math.min(2 + kombo, 16)), .1, 'triangle', .28); F.add(mx, my, 7, [V.c('--lava'), V.c('--click'), V.c('--rock2', .2)], { v: 170 }); if (kombo % 5 === 0) F.text(mx, my, '×' + mult(), V.c('--sun'), 20);
+        s.weg = true; weg++; kombo++; CK.hitze?.gut(); maxK = Math.max(maxK, kombo); const p = 10 * mult(); punkte += p; set('p', num(punkte)); N.ton(N.leiter(Math.min(2 + kombo, 16)), .1, 'triangle', .28); F.add(mx, my, 7, [V.c('--lava'), V.c('--click'), V.c('--rock2', .2)], { v: 170 }); if (kombo % 5 === 0) F.text(mx, my, '×' + mult(), V.c('--sun'), 20);
         if (s.t === 'g') { ruck = Math.min(1, ruck + .6); N.puff(.4, .35, 800); F.add(mx, my, 22, [V.c('--lava'), '#ffffff'], { v: 330, r: 6 }); ctx.after(() => { for (const n of steine.slice()) if (!n.weg && Math.abs(n.x - s.x) < BW * 1.5 && Math.abs(n.y - s.y) < BH * 1.5) treffer(n, tief + 1); steine = steine.filter(q => !q.weg); }, 90); }
         if (s.t === 'b' || s.t === 'm') gaben.push({ x: mx, y: my, t: s.t });
       };

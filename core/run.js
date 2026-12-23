@@ -8,10 +8,10 @@
   let cur = null; // {g, opts, play?, cleanups, state:'idle'|'playing'|'result'|'taken', t0, resultAt}
   Object.defineProperty(CK, 'cur', { get: () => cur });
   const stop = () => { if (!cur) return; CK.seedRand(); const all = [...cur.cleanups.keys()]; cur.cleanups.clear(); for (const f of all) { try { f(); } catch (e) { console.error(e); } } document.body.classList.remove('playing'); };
-  const leave = () => { if (!cur) return; const p = cur.play; stop(); cur = null; if (p && p.onQuit && !p.done) { p.done = true; try { p.onQuit(); } catch (e) { console.error(e); } } };
+  const leave = () => { if (!cur) return; const p = cur.play; stop(); if (CK.hitze) CK.hitze.ende(); cur = null; if (p && p.onQuit && !p.done) { p.done = true; try { p.onQuit(); } catch (e) { console.error(e); } } };
 
   const mount = () => {
-    stop(); const g = cur.g, stage = $('.stage'), el = h('<div class="root"></div>'); el.classList.add('g-' + g.id); stage.replaceChildren(el);
+    stop(); const g = cur.g, stage = $('.stage'), el = h('<div class="root"></div>'); el.classList.add('g-' + g.id); stage.replaceChildren(el); if (CK.hitze) CK.hitze.mount(g, stage);
     cur.state = 'idle'; cur.el = el; cur.run = {}; const run = cur.run, me = cur, alive = () => cur === me && me.run === run;
     CK.seedRand(me.play && me.play.seed); { const ft = $('.foot'); if (ft) ft.hidden = false; }
     // Aufräum-Funktion → Ziel. Erledigte Zeitschaltungen und Listener entfernter Elemente fliegen wieder raus, sonst wächst der Speicher in langen Runden.
@@ -26,7 +26,7 @@
       after(fn, ms) { const t = setTimeout(() => { bag.delete(c); if (alive()) fn(); }, ms), c = clean(() => clearTimeout(t)); return t; },
       every(fn, ms) { const t = setInterval(() => alive() && fn(), ms); clean(() => clearInterval(t)); return t; },
       frame(fn) { let id, last = performance.now(), dead = false; const loop = t => { if (dead || !alive()) return; const dt = Math.min(50, Math.max(0, t - last)); last = t; if (fn(dt, t) === false) { bag.delete(kill); return; } id = requestAnimationFrame(loop); }; const kill = () => { dead = true; cancelAnimationFrame(id); bag.delete(kill); }; clean(kill); id = requestAnimationFrame(loop); return kill; },
-      start() { if (!alive() || me.state === 'playing') return; me.state = 'playing'; me.t0 = performance.now(); document.body.classList.add('playing'); if (me.typing && innerWidth < 760) $('.stage').scrollIntoView({ block: 'start' }); emit('start', { g, opts: ctx.opts, play: me.play }); },
+      start() { if (!alive() || me.state === 'playing') return; me.state = 'playing'; me.t0 = performance.now(); document.body.classList.add('playing'); if (me.typing && innerWidth < 760 || innerHeight < 480) $('.stage').scrollIntoView({ block: 'start' }); emit('start', { g, opts: ctx.opts, play: me.play }); },
       countdown(fn, n = 3) {
         ctx.start(); const o = h('<div class="cdown" aria-live="assertive"><b></b></div>'); el.append(o); clean(() => o.remove());
         const step = i => { if (!i) { o.remove(); CK.sound('go'); return fn(); } o.replaceChildren(h(`<b>${i}</b>`)); CK.sound('count'); ctx.after(() => step(i - 1), 600); }; step(n);
@@ -89,19 +89,24 @@
   };
   const harder = (g, o) => { const l = g.level; if (!l) return null; const i = l.values.findIndex(v => v[0] === o[l.id]); return l.values[i + 1] || null; };
   const split = t => { const m = /^(.*\d\S*)\s+(\D+)$/.exec(t); return m ? `${esc(m[1])}<small>${esc(m[2])}</small>` : esc(t); };
-  const countUp = (el, g, to) => {
-    if (calm()) return; let from = g.better === 'low' ? to * 2 : 0; const t0 = performance.now(), ms = 650;
-    const f = t => { if (!el.isConnected) return; const p = Math.min(1, Math.max(0, t - t0) / ms), e = 1 - (1 - p) ** 3; el.innerHTML = split(fmt(g, p === 1 ? to : from + (to - from) * e)); if (p < 1) requestAnimationFrame(f); };
+  // Zahl zählt hoch und tickt dabei; fertig ruft den Einschlag der Medaille
+  const countUp = (el, g, to, fertig) => {
+    if (calm() || document.hidden) return fertig(); const from = g.better === 'low' ? to * 2 : 0, t0 = performance.now(), ms = 800; let tick = 0;
+    const f = t => { if (!el.isConnected) return; const p = Math.min(1, Math.max(0, t - t0) / ms), e = 1 - (1 - p) ** 3; el.innerHTML = split(fmt(g, p === 1 ? to : from + (to - from) * e)); if (p < 1) { if (t - tick > 55 + p * 60) { tick = t; CK.sound('zaehl', e); } requestAnimationFrame(f); } else fertig(); };
     f(t0); requestAnimationFrame(f);
   };
+  // Hintergrund des Ergebnisses: Strahlen hinter der Zahl, unten ein Bergrücken, dessen Glut den Anteil am Richtwert zeigt
+  const STRAHL = `<svg class="strahlen" viewBox="-100 -100 200 200" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<path d="M0 0L-12-100H12z" transform="rotate(${i * 30})"/>`).join('')}</svg>`;
+  const BERG = '<svg class="ergberg" viewBox="0 0 1000 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path class="a" d="M0 200v-60q90-46 170-14t150-30 160 24 190-40 170 26 160-20v114z"/><path class="b" d="M430 200Q560 170 640 66q14-18 30-14 18 12 36 0 18-2 30 16 70 100 214 132z"/><path class="l" d="M664 54q22 12 44-2l12 30-14 8-8 46-14-34-12 12-14-26z"/><path class="c" d="M0 200v-26q140-26 300-8t320-4 380 0v38z"/></svg>';
+  const CUTS = [.5, .8, 1, 1.3];
 
   /* r = {score, facts:[[label, wert]], extra?:Element, note?:string, valid?:false} */
   const finish = r => {
     const me = cur, S = CK.S, g = me.g, opts = me.opts, v = variant(g, opts), ok = r.valid !== false && Number.isFinite(r.score);
     const ms = me.state === 'playing' ? performance.now() - me.t0 : 0;
-    stop(); me.run = {}; me.state = 'result'; me.resultAt = performance.now();
+    const heiss = (CK.hitze && CK.hitze.ende()) || 0; stop(); me.run = {}; me.state = 'result'; me.resultAt = performance.now();
     let rec = record(g, v); const old = rec && rec.best;
-    const res = { g, opts: { ...opts }, variant: v, score: r.score, valid: ok, ratio: ok ? ratio(g, r.score, v) : 0, isNew: false, first: ok && !rec, xp: 0, facts: r.facts || [], old, ms, play: me.play, stage: $('.stage') };
+    const res = { g, opts: { ...opts }, variant: v, score: r.score, valid: ok, ratio: ok ? ratio(g, r.score, v) : 0, isNew: false, first: ok && !rec, xp: 0, facts: r.facts || [], old, ms, heiss, play: me.play, stage: $('.stage') };
     if (ok) {
       const all = S.games[g.id] = S.games[g.id] || {}; rec = all[v] = all[v] || { best: r.score, n: 0, sum: 0, hist: [] };
       res.isNew = rec.n > 0 && better(g, r.score, rec.best); if (res.isNew) rec.best = r.score;
@@ -113,34 +118,43 @@
     CK.save(); if (cur !== me) return;
     let taken = false; if (me.play && me.play.onFinish) try { taken = me.play.onFinish(res) === true; } catch (e) { console.error(e); }
     if (cur !== me) return;
-    CK.sound(res.isNew ? 'win' : ok ? 'end' : 'error'); CK.header();
+    CK.header(); if (taken || calm() || !res.isNew) CK.sound(res.isNew ? 'win' : ok || (me.play && me.play.frei) ? 'end' : 'error');
     if (taken) { me.state = 'taken'; return paintHead(); }
     showResult(me, r, res, rec);
   };
 
   const showResult = (me, r, res, rec) => {
-    const { g, valid: ok } = res, next = suggest(g), up = ok && res.ratio >= .8 && !me.play && harder(g, me.opts), pct = Math.min(150, res.ratio * 100), par = parOf(g, res.variant), lv = CK.level();
-    const el = h(`<div class="result${res.isNew ? ' rekord' : ''}">
+    const { g, valid: ok } = res, next = suggest(g), up = ok && res.ratio >= .8 && !me.play && harder(g, me.opts), pct = Math.min(150, res.ratio * 100), par = parOf(g, res.variant), lv = CK.level(), med = ok && par && CK.medalOf && CK.medalSvg ? CK.medalOf(res.ratio) : 0;
+    const el = h(`<div class="result${res.isNew ? ' rekord' : ''}">${STRAHL}${BERG}
       <div class="haupt"><div class="mute">${esc(g.scoreLabel || T('Ergebnis', 'Result'))}</div><div class="score"${Number.isFinite(r.score) ? ` style="--n:${fmt(g, r.score).length}"` : ''}>${Number.isFinite(r.score) ? split(fmt(g, r.score)) : '–'}</div>
         ${res.isNew ? `<div class="new">${T(`Neuer Rekord, vorher ${esc(fmt(g, res.old))}`, `New record, was ${esc(fmt(g, res.old))}`)}</div>` : ''}
-        ${ok && par ? `<div class="pegel"><div class="skala" role="img" aria-label="${T(`${num(res.ratio * 100)} % vom Richtwert`, `${num(res.ratio * 100)} % of the target`)}"><i style="--p:${pct / 150}"></i><s></s></div><p><b>${grade(res.ratio)}</b><span>${T('Richtwert', 'Target')} ${esc(fmt(g, par))}</span></p></div>` : ''}
-        ${ok ? `<p class="fazit">${verdict(g, res, rec)}</p><p class="ertrag"><b class="heat">+${num(res.xp)} ${HEAT}</b> ${T(`noch ${num(lv.need - lv.have)} bis Level ${lv.l + 1}`, `${num(lv.need - lv.have)} to level ${lv.l + 1}`)}</p>` : `<p class="fazit">${T('Diese Runde zählt nicht.', 'This round does not count.')}</p>`}${r.note ? `<p class="note">${esc(r.note)}</p>` : ''}
+        ${ok && par ? `<div class="pegel${med ? ' mit' : ''}">${med ? `<div class="orden m${med}">${CK.medalSvg(med)}<b>${esc(CK.MEDALS[med])}</b></div>` : ''}<div class="pg"><div class="skala" role="img" aria-label="${T(`${num(res.ratio * 100)} % vom Richtwert`, `${num(res.ratio * 100)} % of the target`)}"><i style="--p:${pct / 150}"></i>${CUTS.map((c, i) => `<s class="${i === 2 ? 'ziel' : ''}${res.ratio >= c - 1e-9 ? ' da' : ''}" style="left:${c / 1.5 * 100}%"></s>`).join('')}</div><p><b>${grade(res.ratio)}</b><span>${T('Richtwert', 'Target')} ${esc(fmt(g, par))}</span></p></div></div>` : ''}
+        ${ok ? `<p class="fazit">${verdict(g, res, rec)}</p><p class="ertrag"><b class="heat">+${num(res.xp)} ${HEAT}</b> ${T(`noch ${num(lv.need - lv.have)} bis Level ${lv.l + 1}`, `${num(lv.need - lv.have)} to level ${lv.l + 1}`)}</p>${res.heiss ? `<p class="heissmal">${icon('flame')}${T(`${num(res.heiss)}-mal Overheat`, `Overheat ${num(res.heiss)} time${res.heiss > 1 ? 's' : ''}`)}</p>` : ''}` : `<p class="fazit">${T('Diese Runde zählt nicht.', 'This round does not count.')}</p>`}${r.note ? `<p class="note">${esc(r.note)}</p>` : ''}
         <div class="acts"><button class="btn go" id="again" disabled>${icon('retry')}<span>${T('Nochmal', 'Again')}</span></button>${up ? `<button class="btn" id="harder" disabled>${T(`Stufe ${esc(up[1])}`, `Try ${esc(up[1])}`)}</button>` : ''}<button class="btn ghost" id="tohome" disabled>${T('Zur Insel', 'Back to island')}</button></div><p class="mute desk tasten"><kbd>Tab</kbd> ${T('nochmal', 'again')} <kbd>Esc</kbd> ${T('zurück', 'back')}</p>${next && !me.play ? `<button class="nextg" data-zone="${next.group}" id="nextgame" disabled>${glyph(next)}<span><small>${T('Nächstes Spiel', 'Next game')}</small><b>${esc(next.name)}</b></span>${icon('play')}</button>` : ''}</div>
-      <div class="rside"><div class="facts">${res.facts.map(([a, b]) => `<div><b>${esc(b)}</b>${esc(a)}</div>`).join('')}</div>
+      <div class="rside"><div class="facts">${res.facts.map(([a, b], i) => `<div style="--i:${i}"><b>${esc(b)}</b>${esc(a)}</div>`).join('')}</div>
         <div class="extra"></div>${ok && par ? spark(g, rec.hist.slice(-20), rec.best) : ''}<div class="top5" hidden></div>
         </div></div>`);
     const ex = $('.extra', el); if (r.extra) ex.append(r.extra);
     for (const f of CK.resultExtras) { try { const x = f(res); if (x) ex.append(x); } catch (e) { console.error(e); } }
     if (!ex.children.length) ex.remove();
     const stage = $('.stage'), ft = $('.foot'); if (ft) ft.hidden = true; stage.replaceChildren(el); if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView();
-    if (ok) countUp($('.score', el), g, r.score);
+    if (ok) countUp($('.score', el), g, r.score, () => {
+      const mitte = e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, fx = CK.fx || {}, o = $('.orden', el);
+      el.classList.add('da'); const feier = () => {
+        if (!el.isConnected || !res.isNew) return; el.classList.add('feier'); if (calm()) return;
+        CK.sound('rekord'); try { fx.confetti && fx.confetti(); fx.burst && fx.burst(...mitte($('.score', el)), { n: 34 }); fx.erupt && fx.erupt(.6); } catch (e) { console.error(e); }
+      };
+      if (!o) return feier();
+      // Der Einschlag landet nach dem Flug der Medaille (CSS orden, 260 ms)
+      setTimeout(() => { if (!el.isConnected) return; CK.sound('stempel', med); if (!calm()) try { fx.burst && fx.burst(...mitte(o.firstElementChild), { n: 8 + med * 6, power: .7 + med * .12 }); fx.shake && fx.shake($('.haupt', el), .15 + med * .1); } catch (e) { console.error(e); } }, calm() ? 0 : 200);
+      setTimeout(feier, calm() ? 0 : 420);
+    });
     // Kurz gesperrt, damit Weiterklicken nach Spielende nichts auslöst.
     setTimeout(() => { if (cur === me) el.querySelectorAll('button').forEach(b => b.disabled = false); }, 700);
     $('#again', el).onclick = () => mount(); $('#tohome', el).onclick = () => CK.go('');
     if (up) $('#harder', el).onclick = () => setOpt({ [g.level.id]: up[0] });
     const n = $('#nextgame', el); if (n) n.onclick = () => CK.go(next.id);
     paintHead();
-    if (res.isNew) setTimeout(() => { if (!el.isConnected || !CK.fx) return; const b = $('.score', el).getBoundingClientRect(); try { CK.fx.confetti && CK.fx.confetti(); CK.fx.burst && CK.fx.burst(b.left + b.width / 2, b.top + b.height / 2, { n: 28 }); CK.fx.erupt && CK.fx.erupt(.6); } catch (e) { console.error(e); } }, 350);
     if (ok && par) topList($('.top5', el), res);
   };
   // Rangliste des Spiels, sobald eine Datenbank da ist

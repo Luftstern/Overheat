@@ -203,7 +203,7 @@ html.calm *,html.calm *::before,html.calm *::after{transition:none!important;ani
 .scene{position:relative;overflow:hidden;background:var(--sky1);isolation:isolate;container-type:size;--ko:color-mix(in srgb,var(--rock),#000 34%);
 --gr0:color-mix(in srgb,var(--reflex),var(--rock) 78%);--gr1:color-mix(in srgb,var(--reflex),var(--rock) 56%);--gr2:color-mix(in srgb,var(--reflex),var(--rock) 34%);--gr3:color-mix(in srgb,var(--reflex),var(--rock) 8%);--gr4:color-mix(in srgb,var(--reflex),var(--sun) 48%);
 --sand:color-mix(in srgb,var(--sun),var(--sky2) 42%);--lag:color-mix(in srgb,var(--type),var(--sea) 25%)}
-.scene.home{height:max(44vw,min(50vw,86vh));min-height:400px;max-height:none}
+.scene.home{height:max(44vw,min(56vw,100vh - 108px));height:max(44vw,min(56vw,100svh - 108px));min-height:400px;max-height:none}
 .scene.strip{height:clamp(130px,15vw,230px);margin-bottom:0}
 .bild{position:absolute;left:50%;bottom:0;width:max(100cqw,calc(100cqh*var(--ar)));aspect-ratio:var(--ar);transform:translateX(-50%) scale(1.035);transform-origin:50% 100%}
 .lage{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;overflow:visible}
@@ -230,11 +230,7 @@ html.calm *,html.calm *::before,html.calm *::after{transition:none!important;ani
 .scene .kt{fill:color-mix(in srgb,var(--type),#000 14%)}.scene .ktl{fill:var(--type)}.scene .ktd{fill:color-mix(in srgb,var(--type),var(--rock) 62%)}.scene .ktt{fill:var(--typei)}
 .scene .kr{fill:color-mix(in srgb,var(--click),#000 12%)}.scene .krl{fill:var(--click)}.scene .krd{fill:color-mix(in srgb,var(--click),var(--rock) 62%)}.scene .krt{fill:var(--clicki)}
 .scene text{font-family:var(--display)}
-.sz-krater,.sz-puff,.sz-glut,.sz-glitz{position:absolute;width:0;height:0;pointer-events:none}
-.sz-puff::before{content:"";position:absolute;width:5.4cqw;height:4.6cqw;margin:-2.3cqw -2.7cqw;border-radius:48% 52% 60% 40%/55% 45% 55% 45%;background:color-mix(in srgb,var(--rock2),var(--sky1) 42%);animation:sz-puff 10s linear infinite;animation-delay:inherit;opacity:0}
-@keyframes sz-puff{0%{transform:translate(0,2cqw) scale(.3);opacity:0}12%{opacity:1}70%{opacity:.9}100%{transform:translate(15cqw,-9cqw) scale(1.5);opacity:0}}
-.sz-glut::before{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--lava);animation:sz-glut 3.4s cubic-bezier(.2,.7,.5,1) infinite;animation-delay:inherit;opacity:0}
-@keyframes sz-glut{0%{transform:translate(0,0);opacity:0}8%{opacity:1}55%{transform:translate(calc(var(--d)*.6),-8cqw)}100%{transform:translate(var(--d),2cqw) scale(.4);opacity:0}}
+.sz-krater,.sz-glitz,.sz-schein,.sz-tor{position:absolute;width:0;height:0;pointer-events:none}
 .sz-glitz::before{content:"";position:absolute;width:26px;height:26px;margin:-13px;background:#fff;clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);animation:sz-glitz 4.2s ease-in-out infinite;animation-delay:inherit;opacity:0}
 @keyframes sz-glitz{0%,60%,100%{transform:scale(.2);opacity:0}78%{transform:scale(1);opacity:.95}}
 .scene:not(.live) *,body.playing .scene *{animation-play-state:paused!important}
@@ -245,26 +241,120 @@ html.calm *,html.calm *::before,html.calm *::after{transition:none!important;ani
 .schild::after{content:"";position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--zone);box-shadow:0 0 0 5px var(--rock)}
 .schild span{position:absolute;left:0;bottom:36px;width:max-content;transform:translateX(-50%) rotate(-1.500deg);display:grid;grid-template-columns:auto auto;column-gap:10px;align-items:center;white-space:nowrap;background:var(--zone);border-radius:15px 12px 16px 13px;padding:9px 17px 10px 12px;box-shadow:0 0 0 5px var(--rock),0 11px 0 var(--rock);transition:transform .16s var(--ease)}
 .schild:nth-child(even) span{transform:translateX(-50%) rotate(1.500deg)}
-.schild svg{width:30px;height:30px;grid-row:1/3}.schild b{font:400 clamp(16px,1.500vw,24px)/1.1 var(--display)}.schild small{font-size:14px;font-weight:600;line-height:1.15}.schild b:last-child{grid-row:1/3}
+.schild svg{width:30px;height:30px;grid-row:1/3}.schild b{font:400 clamp(16px,1.500vw,34px)/1.1 var(--display)}.schild small{font-size:14px;font-weight:600;line-height:1.15}.schild b:last-child{grid-row:1/3}
 .schild.an span,.schild:nth-child(even).an span{transform:translate(-50%,-8px) rotate(0)}.schild:active span,.schild:nth-child(even):active span{transform:translate(-50%,4px)}
 .schild:focus-visible span{outline:4px solid var(--bari);outline-offset:7px}
 @media(max-width:1000px){.schild span{padding:7px 11px 8px 9px;column-gap:7px;bottom:26px;box-shadow:0 0 0 4px var(--rock),0 8px 0 var(--rock)}.schild::before{height:32px}.schild svg{width:24px;height:24px}.schild small{font-size:13px}.schild b{font-size:15px}}
 @media(max-width:480px){.schild span{padding:5px 9px 6px 8px;bottom:22px}.schild svg{width:22px;height:22px}.schild b{font-size:14px}}
-@media(max-width:600px){.scene.home{height:clamp(420px,128vw,760px);max-height:none}.scene.strip{height:118px}}
+@media(max-width:600px){.scene.home{height:clamp(420px,min(158vw,100vh - 190px),860px);height:clamp(420px,min(158vw,100svh - 190px),860px);max-height:none}.scene.strip{height:118px}}
 
 /* Titel auf dem Himmel, Knöpfe über der Lagune */
-.home .hero h1{color:var(--skyi)}
+.home .hero h1{color:#fff6e2;-webkit-text-stroke:.2em var(--h-rock);paint-order:stroke fill;stroke-linejoin:round;text-shadow:0 .1em 0 var(--h-rock);letter-spacing:.01em;padding:.1em}
 @media(min-width:621px){.home .hero .acts{bottom:clamp(38px,3.4vw,62px)}}
-@media(min-width:621px) and (max-width:1200px){.home .hero h1{font-size:clamp(32px,5.1vw,60px)}}
+@media(min-width:621px){.home .hero h1{font-size:clamp(32px,4.800vw,140px);left:max(var(--pad),4.300vw)}.home .hero .acts{left:max(var(--pad),4.300vw)}}
 @media(max-width:1000px){.schild[data-zone=reflex] span{transform:translateX(-66%) rotate(1.500deg)}.schild[data-zone=reflex].an span{transform:translate(-66%,-6px)}.schild[data-zone=mind] span{transform:translateX(-42%) rotate(-1.500deg)}.schild[data-zone=mind].an span{transform:translate(-42%,-6px)}}
 @media(min-width:601px) and (max-width:900px){.schild small{display:none}.schild b{grid-row:1/3}.schild svg{width:20px;height:20px}.schild b{font-size:14px}.schild[data-zone=reflex] span{transform:translateX(-76%) rotate(1.500deg)}}
-/* Seitenfuß: Inselkette als Scherenschnitt */
-body::after{content:"";flex:none;height:clamp(70px,8.500vw,150px);background:var(--deep);pointer-events:none;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 140' preserveAspectRatio='none'%3E%3Cpath d='M0 140V104C70 84 150 86 220 98L300 70 366 26 384 34 402 24 424 30 500 78 580 100C680 112 760 84 860 90S1010 108 1080 98 1190 58 1250 60 1330 92 1400 92 1530 72 1600 80V140z'/%3E%3Cg fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath stroke-width='7' d='M880 96C884 72 890 54 902 38M1136 92C1132 70 1124 56 1112 44'/%3E%3Cpath stroke-width='8' d='M902 38C888 22 868 24 856 40M902 38C916 20 938 24 948 42M902 38C898 24 906 12 922 8M902 38C886 34 874 44 872 58M902 38C918 38 928 48 930 60M1112 44C1100 30 1084 32 1074 46M1112 44C1124 28 1142 32 1150 48M1112 44C1110 32 1116 22 1130 20M1112 44C1100 44 1092 52 1090 62'/%3E%3C/g%3E%3C/svg%3E") 50% 100%/max(100%,1000px) 100% no-repeat;-webkit-mask:var(--m);mask:var(--m)}
-@media(max-width:900px){body::after{display:none}}
 /* Spielkopf: niedriger Streifen zeigt den wichtigen Ausschnitt */
 .play .scene.strip{--ab:.25}.play .scene.strip[data-zone=click]{--ab:.9}.play .scene.strip[data-zone=mind]{--ab:.8}.play .scene.strip[data-zone=reflex]{--ab:.55}
 .play .scene.strip .bild{bottom:calc(max(0px,15cqw - 100cqh)*-1*var(--ab))}
 @media(min-width:901px){header a.lvl .bar{display:block}}
 @media(min-width:481px) and (max-width:900px){.lvl{padding-right:4px}}
 @media(min-width:901px) and (max-width:1420px){nav{gap:0}nav a{padding-inline:8px}}
-@media(min-width:1001px) and (max-width:1300px){.schild[data-zone=reflex] span{transform:translateX(-60%) rotate(-1.500deg)}.schild[data-zone=reflex].an span{transform:translate(-60%,-8px)}}
+@media(min-width:1001px) and (max-width:1300px){.schild[data-zone=reflex] span{transform:translateX(-74%) rotate(-1.500deg)}.schild[data-zone=reflex].an span{transform:translate(-74%,-8px)}}
+
+/* ---------- Tageszeit: tauscht nur die Farben der Szene. --h-* sind die Farben des Themes. ---------- */
+:root{--h-sky1:var(--sky1);--h-sky2:var(--sky2);--h-sun:var(--sun);--h-rock:var(--rock);--h-rock2:var(--rock2);--h-sea:var(--sea);--h-type:var(--type);--h-reflex:var(--reflex);--h-mind:var(--mind);--h-click:var(--click);--h-ink:var(--ink);--h-mute:var(--mute);--h-deep:var(--deep);--h-line:var(--line);--h-bg:var(--bg);--h-err:var(--err);--h-good:var(--good);--zp:62%}
+:root[data-set=sunset]{--zp:100%}:root:is([data-set=mitternacht],[data-set=obsidian],[data-set=asche],[data-set=magma]){--zp:44%}:root[data-set=gletscher]{--zp:55%}
+[data-zeit=tag] .scene{--sky1:color-mix(in oklab,#1797cf var(--zp),var(--h-sky1));--sky2:color-mix(in oklab,#c9f0de var(--zp),var(--h-sky2));--sun:color-mix(in oklab,#fff3b0 var(--zp),var(--h-sun))}
+[data-zeit=morgen] .scene{--sky1:color-mix(in oklab,#5b95cf var(--zp),var(--h-sky1));--sky2:color-mix(in oklab,#ffb99c var(--zp),var(--h-sky2));--sun:color-mix(in oklab,#fff1bd var(--zp),var(--h-sun))}
+[data-zeit=nacht] .scene{--star:1;--sky1:color-mix(in oklab,#080d2b 84%,var(--h-sky1));--sky2:color-mix(in oklab,#34509a 78%,var(--h-sky2));--sun:#f8efcd;--rock:color-mix(in oklab,var(--h-rock),#050718 52%);--rock2:color-mix(in oklab,var(--h-rock2),#0f1540 52%);--sea:color-mix(in oklab,var(--h-sea),#081440 62%);--type:color-mix(in oklab,var(--h-type),#0e2660 58%);--reflex:color-mix(in oklab,var(--h-reflex),#0c2350 52%);--mind:color-mix(in oklab,var(--h-mind),#2a2560 46%);--sand:color-mix(in oklab,#8f94b8,var(--h-sky2) 14%)}
+[data-zeit=nacht] .scene .k1l,[data-zeit=nacht] .scene .k2{fill:#c9cbe0}[data-zeit=nacht] .scene .k1{fill:#a5a8c8}
+.schilder{--type:var(--h-type);--reflex:var(--h-reflex);--mind:var(--h-mind);--rock:var(--h-rock)}.schilder .schild{--rock:var(--h-rock)}
+.krat{display:none}[data-zeit=nacht] .krat{display:inline}.mk{fill:#d9cca4}
+/* Lichter und Tiere der Insel */
+.scene canvas.lage{display:block}
+.sz-schein::before{content:"";position:absolute;width:74cqw;height:74cqw;margin:-37cqw;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--lava),transparent 15%),color-mix(in srgb,var(--click),transparent 62%) 34%,transparent);opacity:var(--sch,.42)}.sz-schein,.sz-tor{will-change:opacity}
+[data-zeit=tag] .sz-schein{--sch:.2}[data-zeit=morgen] .sz-schein{--sch:.3}[data-zeit=nacht] .sz-schein{--sch:.8}
+.sz-tor{display:none}[data-zeit=nacht] .sz-tor{display:block}.sz-tor::before{content:"";position:absolute;width:15cqw;height:15cqw;margin:-7.500cqw;background:radial-gradient(closest-side,#ffb84acc,#ff9a2e44 45%,transparent)}
+.tier{position:absolute;height:auto;display:block;overflow:visible;pointer-events:none}
+.tier.boot{animation:sz-boot 5.500s ease-in-out infinite alternate;transform-origin:50% 90%}@keyframes sz-boot{from{transform:rotate(-3.500deg) translateX(-14%)}to{transform:rotate(3.500deg) translate(14%,4%)}}
+.tier.augen{animation:sz-blinzeln 6.500s linear infinite}@keyframes sz-blinzeln{0%,92%,96%,100%{transform:none}94%{transform:scaleY(.08)}}
+.tier[data-klick],.sz-sonne{pointer-events:auto;cursor:pointer}.sz-sonne{position:absolute;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%)}.scene.auftakt .schild{animation:sz-schild .4s .25s both}@keyframes sz-schild{from{opacity:0}}::view-transition-old(root),::view-transition-new(root){animation-duration:.7s}
+/* Beim Wegscrollen bleiben die hinteren Ebenen zurück */
+@supports(animation-timeline:scroll()){@media(prefers-reduced-motion:no-preference){.scene.home .lage:not(.lw){animation:sz-tiefe linear both;animation-timeline:scroll();animation-range:0 90vh}
+@keyframes sz-tiefe{to{translate:0 var(--tz,0)}}.scene.home .l0{--tz:26vh}.scene.home :is(.l1,.fern,[data-tiefe="8"]){--tz:19vh}.scene.home :is(.l2,.nah,[data-tiefe="11"]){--tz:12vh}.scene.home :is(.l3,[data-tiefe="18"],[data-tiefe="20"],.schilder){--tz:6vh}}}
+/* Erster Blick: Himmel und Vordergrund fahren auf, alles Anklickbare steht von Anfang an still */
+.scene.auftakt :is(.l0,.fern,.l4){animation:sz-kamera 1.1s cubic-bezier(.12,.8,.2,1)}.scene.auftakt .l4{--ka:1.450}@keyframes sz-kamera{from{scale:var(--ka,1.180)}}
+@supports(animation-timeline:scroll()){@media(prefers-reduced-motion:no-preference){.scene.home.auftakt :is(.l0,.fern,.l4){animation:sz-tiefe linear both,sz-kamera 1.1s cubic-bezier(.12,.8,.2,1);animation-timeline:scroll(),auto;animation-range:0 90vh,normal}}}
+
+/* ---------- Die Welt unter der Insel: auf jeder Seite, vom Wasser bis zur Magmakammer ---------- */
+:root{--wsea:var(--sea);--grund:color-mix(in oklab,var(--bar) 80%,#000);--e0:color-mix(in oklab,var(--wsea) 54%,#04192f);--e1:color-mix(in oklab,var(--wsea) 44%,#04192f);--e2:color-mix(in oklab,var(--wsea) 34%,#04192f);--e3:color-mix(in oklab,var(--wsea) 22%,#08152c);
+--f1:color-mix(in oklab,var(--rock2) 30%,var(--grund));--f2:color-mix(in oklab,var(--rock2) 18%,var(--grund));--f3:color-mix(in oklab,var(--rock2) 9%,var(--grund));--f4:color-mix(in oklab,var(--click) 7%,var(--grund));--f5:color-mix(in oklab,var(--click) 12%,var(--grund));--f6:color-mix(in oklab,var(--click) 19%,var(--grund));--wtop:var(--e0);--wa:color-mix(in oklab,var(--grund),#000 24%);--wb:color-mix(in oklab,var(--grund),#000 44%)}
+:root[data-set=zucker]{--wsea:#23847b}
+:root[data-welt=type]{--f1:color-mix(in oklab,var(--sun) 17%,var(--e3));--f2:color-mix(in oklab,var(--sun) 11%,var(--e3));--f3:var(--e3)}
+:root[data-welt=click]{--gz:color-mix(in oklab,#2c0510 72%,var(--grund));--wtop:color-mix(in oklab,var(--click) 34%,var(--gz));--f1:var(--wtop);--f2:color-mix(in oklab,var(--click) 25%,var(--gz));--f3:color-mix(in oklab,var(--click) 17%,var(--gz));--f4:color-mix(in oklab,var(--click) 11%,var(--gz));--f5:color-mix(in oklab,var(--click) 18%,var(--gz));--f6:color-mix(in oklab,var(--click) 28%,var(--gz));--wa:color-mix(in oklab,var(--gz),#000 24%);--wb:color-mix(in oklab,var(--gz),#000 46%)}
+:root[data-welt=reflex]{--gz:color-mix(in oklab,#04180f 72%,var(--grund));--wtop:color-mix(in oklab,var(--reflex) 34%,var(--gz));--f1:var(--wtop);--f2:color-mix(in oklab,var(--reflex) 26%,var(--gz));--f3:color-mix(in oklab,var(--reflex) 19%,var(--gz));--f4:color-mix(in oklab,var(--reflex) 13%,var(--gz));--f5:color-mix(in oklab,var(--reflex) 17%,var(--gz));--f6:color-mix(in oklab,var(--reflex) 12%,var(--gz));--wa:color-mix(in oklab,var(--gz),#000 24%);--wb:color-mix(in oklab,var(--gz),#000 46%)}
+:root[data-welt=mind]{--gz:color-mix(in oklab,#230f0a 72%,var(--grund));--wtop:color-mix(in oklab,var(--mind) 30%,var(--gz));--f1:var(--wtop);--f2:color-mix(in oklab,var(--mind) 24%,var(--gz));--f3:color-mix(in oklab,var(--mind) 18%,var(--gz));--f4:color-mix(in oklab,var(--mind) 13%,var(--gz));--f5:color-mix(in oklab,var(--mind) 17%,var(--gz));--f6:color-mix(in oklab,var(--mind) 12%,var(--gz));--wa:color-mix(in oklab,var(--gz),#000 24%);--wb:color-mix(in oklab,var(--gz),#000 46%)}
+[data-zeit=nacht]{--e0:color-mix(in oklab,var(--wsea) 36%,#050f2a);--e1:color-mix(in oklab,var(--wsea) 29%,#050f2a);--e2:color-mix(in oklab,var(--wsea) 22%,#050f2a)}
+html{background:var(--grund)}body{position:relative;isolation:isolate;background:none}
+#app{--ink:var(--bari);--mute:color-mix(in oklab,var(--bari) 84%,var(--wtop));--bg:var(--wtop);--deep:color-mix(in oklab,var(--grund),#000 20%);--line:color-mix(in oklab,var(--bari) 34%,var(--grund));--err:#ffcabf;--good:#aef5c0;color:var(--ink)}
+#app :is(.panel:not(.night):not(.zone),.gc,.table td,.rang li,.f-dots li,.hell),#app a.row:hover{--ink:var(--h-ink);--mute:var(--h-mute);--deep:var(--h-deep);--line:var(--h-line);--bg:var(--h-bg);--err:var(--h-err);--good:var(--h-good);color:var(--ink)}
+#app .table tr.me td{color:var(--acci)}
+#app .panel{box-shadow:0 7px 0 var(--wb)}#app .panel.night{box-shadow:0 7px 0 var(--wb),inset 0 0 0 3px color-mix(in oklab,var(--n-case) 78%,var(--lava))}
+#welt{position:absolute;inset:0;z-index:-1;overflow:hidden;background:var(--wtop);pointer-events:none;contain:strict}
+#welt .wbild,#welt .wbild svg{position:absolute;left:0;top:0;display:block}
+#welt .e1{fill:var(--e1)}#welt .e2{fill:var(--e2)}#welt .e3{fill:var(--e3)}#welt .f1{fill:var(--f1)}#welt .f2{fill:var(--f2)}#welt .f3{fill:var(--f3)}#welt .f4{fill:var(--f4)}#welt .f5{fill:var(--f5)}#welt .f6{fill:var(--f6)}
+#welt .wa{fill:var(--wa)}#welt .wb{fill:var(--wb)}#welt .wg{fill:color-mix(in oklab,var(--mind) 42%,var(--wb));fill-rule:evenodd}
+#welt .licht{fill:url(#lichtv);opacity:.1}.fels{fill:var(--f1)}[data-zeit=nacht] #welt .licht{opacity:.05}
+#welt .naht{fill:none;stroke:var(--wb);stroke-width:5;opacity:.32}.ader{fill:none;stroke:var(--lava);stroke-width:5;stroke-linejoin:round}
+#welt .bl1{fill:color-mix(in oklab,var(--reflex) 44%,var(--grund))}#welt .bl2{fill:color-mix(in oklab,var(--reflex) 66%,var(--grund))}
+/* Bauteile unter Wasser und im Gestein */
+.str path{fill:none;stroke-linecap:round}
+.ko1{--k:color-mix(in oklab,var(--click) 72%,var(--e1))}.ko2{--k:color-mix(in oklab,var(--mind) 66%,var(--e1))}.ko3{--k:color-mix(in oklab,var(--sky1) 66%,var(--e1))}.ko4{--k:color-mix(in oklab,var(--reflex) 52%,var(--e2))}
+:is(.ko1,.ko2,.ko3,.ko4){fill:var(--k)}.str :is(.ko1,.ko2,.ko3,.ko4){stroke:var(--k)}
+.u3{fill:color-mix(in oklab,var(--sun) 24%,var(--e1))}.u4{fill:color-mix(in oklab,var(--sun) 40%,var(--e1))}.u5{fill:color-mix(in oklab,#fff0d8 74%,var(--grund))}.u6{fill:color-mix(in oklab,var(--bari) 38%,var(--grund))}.u7{fill:color-mix(in oklab,var(--rock2) 46%,var(--grund))}.u8{fill:var(--wb)}.u9{fill:var(--wb)}
+.fo{fill:none;stroke:color-mix(in oklab,var(--bari) 66%,var(--grund));stroke-linecap:round}.gold{fill:var(--mind)}
+.kr1{fill:color-mix(in oklab,var(--type),#000 34%)}.kr2{fill:var(--type)}.kr3{fill:color-mix(in oklab,var(--type),#fff 60%)}
+.mi1{fill:color-mix(in oklab,var(--click),#000 34%)}.mi2{fill:var(--click)}.mi3{fill:color-mix(in oklab,var(--lava),#fff 44%)}
+.schicht{position:relative;width:100vw;margin-inline:calc(50% - 50vw);height:clamp(170px,19vw,400px);overflow:hidden;pointer-events:none;container-type:size}
+.schicht.stollen{height:clamp(150px,16.300vw,340px)}
+.schicht>svg{position:absolute;inset:0;width:100%;height:100%}.schicht .ruine{opacity:.95}
+.schicht{--rock:var(--h-rock)}.schicht .m1{fill:color-mix(in oklab,var(--mind) 14%,var(--e3))}.schicht .m2{fill:color-mix(in oklab,var(--mind) 24%,var(--e2))}.schicht .m3{fill:color-mix(in oklab,var(--mind) 40%,var(--e1))}.schicht .m4{fill:color-mix(in oklab,var(--mind) 54%,var(--e1))}.schicht .m5{fill:color-mix(in oklab,var(--mind) 64%,var(--e1))}.schicht .m0{fill:var(--wb)}.schicht .l2{fill:var(--lava)}.schicht :is(.g2,.g3){fill:color-mix(in oklab,var(--reflex) 50%,var(--e1))}.schicht .r1{fill:var(--wb)}
+.schicht .k1{fill:#cdbfae}.schicht .k1l{fill:#efe6d4}.schicht .k1d{fill:color-mix(in oklab,#efe0c8 40%,var(--e2))}.schicht .k1t{fill:var(--rock)}.schicht .kt{fill:color-mix(in srgb,var(--type),#000 14%)}.schicht .ktl{fill:var(--type)}.schicht .ktd{fill:color-mix(in srgb,var(--type),var(--rock) 62%)}.schicht .ktt{fill:var(--typei)}.schicht .kr{fill:color-mix(in srgb,var(--click),#000 12%)}.schicht .krl{fill:var(--click)}.schicht .krd{fill:color-mix(in srgb,var(--click),var(--rock) 62%)}.schicht .krt{fill:var(--clicki)}
+.schicht .sn1{fill:color-mix(in oklab,var(--sun) 40%,var(--e1))}.schicht .sn3{fill:color-mix(in oklab,var(--sun) 16%,var(--e2))}.schicht text{font-family:var(--display)}
+.fi-zug{position:absolute;left:0;animation:fi-zug 24s linear infinite}.fi-zug svg{display:block;animation:fi-wipp 2.100s ease-in-out infinite alternate}
+@keyframes fi-zug{from{transform:translateX(-100px)}to{transform:translateX(calc(100vw + 100px))}}@keyframes fi-wipp{from{transform:translateY(-7px) rotate(-3deg)}to{transform:translateY(7px) rotate(3deg)}}
+.funkel{position:absolute;width:30px;height:30px;background:#fff;clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);animation:sz-glitz 4.600s ease-in-out infinite;opacity:0}
+/* Magmakammer am Seitenende */
+main{padding-bottom:calc(clamp(210px,25vw,460px) + var(--tabbar))}
+.magma{position:absolute;left:0;right:0;bottom:var(--tabbar);height:clamp(200px,25vw,480px);overflow:hidden;container-type:size}
+.magma svg{position:absolute;left:0;bottom:0;width:100%;height:100%;display:block}
+.magma .g3u{fill:none}.magma .mg0{fill:color-mix(in oklab,var(--click) 34%,var(--grund))}.magma .mg1{fill:color-mix(in oklab,var(--click) 58%,var(--grund))}.magma .mr1{fill:var(--wb)}.magma .mr2{fill:color-mix(in oklab,var(--click) 22%,var(--wb))}.magma .mgl{fill:var(--lava)}
+.magma .auge{animation:sz-blinzeln 7s linear infinite;transform-box:fill-box;transform-origin:50% 50%}
+.mg-schein{position:absolute;left:-10%;right:-10%;bottom:-40%;height:130%;background:radial-gradient(closest-side,color-mix(in srgb,var(--lava),transparent 30%),color-mix(in srgb,var(--click),transparent 70%) 50%,transparent);animation:mg-atem 4.500s ease-in-out infinite alternate}
+@keyframes mg-atem{from{opacity:.55}to{opacity:.95}}
+.magma .see{width:200%;height:34%;animation:mg-see 26s linear infinite;will-change:transform}.magma .s1{fill:var(--click)}.magma .s2{fill:var(--lava);height:27%;animation-duration:19s;animation-direction:reverse}.magma .s3{fill:color-mix(in oklab,var(--sun),#fff 25%);height:18%;animation-duration:14s}
+@keyframes mg-see{to{transform:translateX(-50%)}}
+.blase{position:absolute;bottom:22%;width:5cqh;height:5cqh;min-width:18px;min-height:18px;border-radius:50%;background:var(--lava);animation:mg-blase 5.200s ease-in infinite;opacity:0}
+@keyframes mg-blase{0%,30%{transform:translateY(60%) scale(.2);opacity:1}62%{transform:translateY(-60%) scale(1.500);opacity:1}66%,100%{transform:translateY(-90%) scale(2.100);opacity:0}}
+.glut{position:absolute;inset:0}.glut b{position:absolute;bottom:20%;width:6px;height:6px;border-radius:50%;background:var(--sun);animation:mg-glut 7s linear infinite;opacity:0}
+@keyframes mg-glut{0%{transform:none;opacity:0}10%{opacity:1}100%{transform:translate(4cqw,-78cqh) scale(.3);opacity:0}}
+:is(.magma,.schicht,.blocks>*):not(.live) *,body.playing #welt *{animation-play-state:paused!important}
+/* Seitenwechsel */
+.wisch{position:fixed;left:-2vw;right:-2vw;top:0;height:92vh;z-index:55;pointer-events:none;will-change:transform}.wisch svg{width:100%;height:100%;display:block}.wisch .a{fill:var(--click)}.wisch .b{fill:var(--lava)}.wisch .c{fill:var(--bar)}
+/* Kopfleiste: bleibt oben, unten glüht der Lavakanal mit dem Fortschritt zum nächsten Level */
+header::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:5px;background:linear-gradient(90deg,var(--lava) var(--heiz,0%),color-mix(in oklab,var(--lava) 26%,var(--bar)) 0)}
+@media(min-width:901px) and (min-height:620px){body:not(.spielt) header{position:sticky;top:0;z-index:40}}
+@media(forced-colors:active){#welt{display:none}}
+@media print{#welt{display:none}}
+@media(max-height:480px) and (min-width:621px){.home .hero .acts{bottom:auto;top:74px;width:210px;flex-wrap:wrap}}
+/* Leben in den Kopfbildern der Unterseiten */
+.funk b,.wurm b{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--lava);box-shadow:0 0 0 2px color-mix(in srgb,var(--click) 55%,transparent);animation:kb-funke 4s ease-out infinite}.funk.kl b{width:4px;height:4px;box-shadow:none}.wurm b{width:5px;height:5px;background:#f4ffbe;box-shadow:0 0 0 4px #d6ff7840;animation:kb-wurm 4s ease-in-out infinite alternate}
+@keyframes kb-funke{from{transform:none;opacity:1}70%{opacity:.9}to{transform:translate(34px,-90px) scale(.3);opacity:0}}@keyframes kb-wurm{0%,30%{opacity:0;transform:none}60%{opacity:1}to{opacity:0;transform:translate(38px,-22px)}}
+:is([data-zeit=tag],[data-zeit=morgen]) .wurm{display:none}
+.wippt,.fliegt,.blinzelt{transform-box:fill-box;transform-origin:50% 80%}.wippt{animation:kb-wippt 3s ease-in-out infinite alternate}.fliegt{animation:kb-fliegt 7s ease-in-out infinite alternate}.blinzelt{animation:sz-blinzeln 6.500s linear infinite;transform-origin:50% 50%}
+@keyframes kb-wippt{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateX(6%)}}@keyframes kb-fliegt{from{transform:translate(-20px,5px)}to{transform:translate(46px,-7px)}}
+.scene.strip:not(.live) :is(b,g),body.playing .scene.strip :is(b,g){animation-play-state:paused}
+.calm .scene.strip :is(b,g){animation:none}.calm .funk b,.calm .wurm b{display:none}
+@media(prefers-reduced-motion:reduce){.scene.strip :is(b,g){animation:none}.funk b,.wurm b{display:none}}
+.pflaster{position:absolute;width:44px;height:44px;margin:-22px;border-radius:50%;cursor:pointer;z-index:2}

@@ -4,10 +4,9 @@
   const ms = v => num(v) + ' ms', mean = a => a.reduce((x, y) => x + y, 0) / a.length;
   const zeig = feel.zeig;
   CK.css(`
-  .g-aim .feld,.g-verfolgen .feld{flex:1;position:relative;min-height:320px;overflow:hidden;background:linear-gradient(color-mix(in srgb,var(--reflex),var(--reflexi) 78%),color-mix(in srgb,var(--reflex),var(--reflexi) 58%));user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+  .g-aim .feld,.g-verfolgen .feld{flex:1;position:relative;min-height:320px;overflow:hidden;background:radial-gradient(80% 90% at 50% 46%,color-mix(in srgb,var(--reflex),var(--reflexi) 52%),color-mix(in srgb,var(--reflex),var(--reflexi) 76%));user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
   .g-aim .feld{cursor:crosshair}
   .g-aim .wald,.g-verfolgen .wald{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  .g-aim .wald .a,.g-verfolgen .wald .a{fill:color-mix(in srgb,var(--reflex),var(--reflexi) 66%)}.g-aim .wald .b,.g-verfolgen .wald .b{fill:color-mix(in srgb,var(--reflex),var(--reflexi) 84%)}
   .g-aim .hud div,.g-verfolgen .hud div{min-width:84px}
   .g-aim .tipp,.g-verfolgen .tipp{position:absolute;left:12px;right:12px;top:calc(50% + 74px);text-align:center;font-weight:600;font-size:18px;pointer-events:none}
   .g-aim .tipp span,.g-verfolgen .tipp span{display:inline-block;background:var(--bar);color:var(--bari);border-radius:16px;padding:8px 18px 10px}
@@ -26,6 +25,11 @@
   .aimkarte p{margin-top:6px}
 
   .g-reaktion .rfeld{position:relative;flex:1;min-height:320px;padding:20px;border:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;background:color-mix(in srgb,var(--reflex),var(--reflexi) 64%);color:var(--bari);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  .g-reaktion .rfeld::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 70% at 50% 45%,transparent 55%,color-mix(in srgb,var(--reflexi),transparent 45%) 130%)}
+  .g-reaktion .rfeld[data-z=signal]::before{background:radial-gradient(60% 70% at 50% 45%,var(--sun),transparent 78%)}
+  .g-reaktion .rfeld>*{position:relative}
+  .g-reaktion .lichtung{position:absolute;inset:auto 0 0;width:100%;height:100%;pointer-events:none;opacity:.55;color:var(--reflexi)}
+  .g-reaktion .buehne{position:relative;flex:1;display:flex;min-height:320px}
   .g-reaktion .rfeld svg{width:min(200px,38vw);height:auto;overflow:visible}
   .g-reaktion .rfeld b{font:400 clamp(30px,6vw,54px)/1.05 var(--display);font-variant-numeric:tabular-nums}
   .g-reaktion .rfeld span{font-size:18px;font-weight:500;max-width:36ch}
@@ -54,7 +58,7 @@
   .vfverlauf .x{grid-column:2;display:flex;justify-content:space-between;margin-top:3px}
   @media(max-width:480px){.g-aim .hud,.g-verfolgen .hud{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between}.g-aim .hud div,.g-verfolgen .hud div{min-width:0}.g-aim .hud b,.g-verfolgen .hud b{font-size:23px}.g-reaktion .reihe{padding:10px 8px;gap:6px}.g-reaktion .laut{padding-inline:12px}}`);
   // Dschungelrand: zwei Blattebenen, die Mitte bleibt frei
-  const WALD = '<svg class="wald" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="M0 0h1000v44q-60 46-120 10-50 52-116 4-70 40-124-8-60 56-130 8-70 44-130-6-66 46-128 4-64 44-116-8Q160 100 104 58 50 92 0 60zM0 420v-70q40-56 84-6 46-66 100-4 60-46 104 8 70-52 122 2 60-54 116-2 62-50 118 4 58-60 112-2 60-46 108 0 72-54 136 0v70z"/><path class="b" d="M0 0h70Q96 90 40 170 26 110 0 96zM1000 0h-84q-14 96 44 164 16-54 40-62zM0 420v-46q60-34 110 10 70-40 130 6 80-36 140 4 90-30 160 2 80-32 150 0 80-36 150-2 80-34 160 0v26z"/></svg>';
+  const WALD = feel.bild('wald');
 
   /* ---------- Aim-Trainer ---------- */
   const karte = (hits, d) => {
@@ -136,6 +140,8 @@
     frueh: pic(STIEL + '<path d="M-6 26q-50-4-56-52 40-8 60 20 10-40 46-44 12 50-30 74z" fill="var(--click)"/><path d="M-30-86l60 60M30-86l-60 60" stroke="var(--bari)" stroke-width="13" stroke-linecap="round"/>'),
     gut: pic(blatt(7, 78, 36, 'var(--click)') + '<circle r="38" fill="var(--sun)"/><path d="M-17 1l12 13 23-27" fill="none" stroke="var(--rock)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>')
   };
+  // Farne am Rand liegen über dem Feld, fangen aber keine Klicks und ändern sich beim Signal nicht.
+  const { farn, svg: malSvg } = feel.bild('teile'), LICHTUNG = malSvg('lichtung', farn(-20, 426, 250, -52, 'currentColor') + farn(-20, 430, 220, -18, 'currentColor') + farn(-20, 250, 170, -10, 'currentColor') + `<g transform="translate(1000 0) scale(-1 1)">${farn(-20, 426, 260, -50, 'currentColor') + farn(-20, 430, 220, -16, 'currentColor') + farn(-20, 240, 180, -8, 'currentColor')}</g>`);
   const WART = { leicht: [1000, 1200], mittel: [1200, 2800], schwer: [1000, 4500] }; // Mindestwartezeit und Spielraum in ms
   CK.game({
     id: 'reaktion', key: 'E', name: T('Reaktion', 'Reaction'), group: 'reflex', quick: true, tags: ['mouse', 'keyboard'], desc: T('Sofort drücken, wenn sie blüht', 'Press the moment it blooms'), scoreLabel: T('Schnitt aus 5 Versuchen', 'Average of 5 tries'),
@@ -146,7 +152,7 @@
     better: 'low', par: v => ({ leicht: 220, mittel: 230, schwer: 260 })[feel.hard(v)], format: ms,
     mount(ctx) {
       const N = 5, S = ctx.opts.stufe, ton = ctx.opts.signal === 'ton', stumm = ton && !(CK.S.cfg.vol > 0), sicht = !ton || stumm, times = [];
-      ctx.el.innerHTML = `<div class="hud"><div><b data-s>–</b>${T('Schnitt', 'Average')}</div><div><b data-f>0</b>${T('Fehlstarts', 'False starts')}</div></div>${stumm ? `<p class="laut">${T('Der Ton ist aus, deshalb kommt zusätzlich ein Farbsignal. Lauter stellst du ihn in den Optionen.', 'Sound is off, so you also get a colour signal. Turn it up in the options.')}</p>` : ''}<button class="rfeld" type="button"></button><ol class="reihe" style="--n:${N}">${Array.from({ length: N }, (_, i) => `<li><b>–</b>${i + 1}.</li>`).join('')}</ol>`;
+      ctx.el.innerHTML = `<div class="hud"><div><b data-s>–</b>${T('Schnitt', 'Average')}</div><div><b data-f>0</b>${T('Fehlstarts', 'False starts')}</div></div>${stumm ? `<p class="laut">${T('Der Ton ist aus, deshalb kommt zusätzlich ein Farbsignal. Lauter stellst du ihn in den Optionen.', 'Sound is off, so you also get a colour signal. Turn it up in the options.')}</p>` : ''}<div class="buehne"><button class="rfeld" type="button"></button>${LICHTUNG}</div><ol class="reihe" style="--n:${N}">${Array.from({ length: N }, (_, i) => `<li><b>–</b>${i + 1}.</li>`).join('')}</ol>`;
       const feld = $('.rfeld', ctx.el), slots = [...ctx.el.querySelectorAll('.reihe li')], set = (k, v) => $(`[data-${k}]`, ctx.el).textContent = v;
       let z = '', t0 = 0, runde = 0, sperre = 0, fehl = 0;
       const show = (zustand, bild, big, small = '') => { z = zustand; feld.dataset.z = zustand; feld.innerHTML = `${PIC[bild]}<b>${big}</b>${small && `<span>${small}</span>`}`; slots.forEach((s, i) => s.classList.toggle('dran', i === times.length)); };

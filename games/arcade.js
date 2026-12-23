@@ -1,5 +1,57 @@
 /* Tippküste: Wortregen, Tipprennen, Alphabet-Sprint, Tastentest. Oben: CK.feel, gemeinsames Spielgefühl für arcade, klick, reflex, denken, fabrik. */
 CK.feel = (() => {
+  /* ---------- Gemalte Kulissen der Bühnen ----------
+     Alles SVG aus den Farben des Themes, einmal gebaut und dann nur ein Standbild. Zierrat würfelt mit festem Startwert, nie mit CK.rand. */
+  const bilder = {}, mix = (a, b, p) => `color-mix(in srgb,var(--${a}),var(--${b}) ${p}%)`, f1 = v => Math.round(v * 10) / 10;
+  const wurf = seed => { let a = seed; return (x = 0, y = 1) => { a = (a * 1664525 + 1013904223) >>> 0; return x + a / 4294967296 * (y - x); }; };
+  const pfad = (d, fill, o = '') => `<path d="${d}" fill="${fill}"${o}/>`;
+  // Bergkamm von links nach rechts: zackig (r = 0) oder rund
+  const grat = (seed, y, hoch, n, rund, u = 420) => { const r = wurf(seed), w = 1000 / n; let d = `M-10 ${u}V${f1(y)}`; for (let i = 0; i < n; i++) { const x = i * w, a = y - r(.25, 1) * hoch, b = y - r(0, .3) * hoch, m = x + w * r(.35, .65); d += rund ? `Q${f1(m)} ${f1(a - hoch * .3)} ${f1(x + w)} ${f1(b)}` : `L${f1(m - w * .16)} ${f1(a + hoch * .14)}L${f1(m)} ${f1(a)}L${f1(m + w * .12)} ${f1(a + hoch * .1)}L${f1(x + w)} ${f1(b)}`; } return d + `L1010 ${u}z`; };
+  const wolke = (x, y, w, fill, o = 1) => `<g fill="${fill}" opacity="${o}"><rect x="${x}" y="${y}" width="${w}" height="${f1(w * .1)}" rx="${f1(w * .05)}"/><rect x="${f1(x + w * .16)}" y="${f1(y - w * .075)}" width="${f1(w * .5)}" height="${f1(w * .12)}" rx="${f1(w * .06)}"/><rect x="${f1(x + w * .3)}" y="${f1(y + w * .07)}" width="${f1(w * .9)}" height="${f1(w * .07)}" rx="${f1(w * .035)}"/></g>`;
+  const sonne = (x, y, r, um = 'sky2') => [2.6, 2, 1.45].map((k, i) => `<circle cx="${x}" cy="${y}" r="${f1(r * k)}" fill="${mix(um, 'sun', 22 + i * 22)}" opacity="${.35 + i * .15}"/>`).join('') + `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--sun)"/>`;
+  // Farnwedel: gebogene Rippe mit Fiedern, dreht um den Fuß
+  const farn = (x, y, l, dreh, fill, dicht = 9) => { let d = ''; for (let i = 1; i <= dicht; i++) { const t = i / (dicht + 1), px = l * t, py = -l * .34 * Math.sin(t * 2.2), b = l * .3 * Math.sin(Math.PI * (t * .82 + .14)); for (const s of [-1, 1]) d += `M${f1(px)} ${f1(py)}q${f1(b * .25)} ${f1(s * b * .55)} ${f1(b * .7)} ${f1(s * b)}q${f1(-b * .75)} ${f1(-s * b * .2)} ${f1(-b * .7 - l * .035)} ${f1(-s * b)}z`; } return `<g transform="translate(${x} ${y}) rotate(${dreh})" fill="${fill}"><path d="M0 0Q${f1(l * .55)} ${f1(-l * .4)} ${f1(l)} ${f1(-l * .27)}Q${f1(l * .55)} ${f1(-l * .34)} 0 ${f1(l * .04)}z"/><path d="${d}"/></g>`; };
+  // Bananenblatt mit Mittelrippe
+  const blatt = (x, y, l, dreh, fill, hell) => `<g transform="translate(${x} ${y}) rotate(${dreh})"><path d="M0 0C${f1(l * .2)} ${f1(-l * .3)} ${f1(l * .7)} ${f1(-l * .27)} ${l} 0C${f1(l * .7)} ${f1(l * .2)} ${f1(l * .2)} ${f1(l * .22)} 0 0z" fill="${fill}"/><path d="M0 0C${f1(l * .2)} ${f1(-l * .3)} ${f1(l * .7)} ${f1(-l * .27)} ${l} 0Q${f1(l * .5)} ${f1(-l * .06)} 0 0z" fill="${hell}"/></g>`;
+  const zapfen = (seed, y, n, l, fill, oben = 1) => { const r = wurf(seed); let d = `M-10 ${oben ? -10 : 430}V${y}`; for (let i = 0; i < n; i++) { const x = i * 1000 / n, w = 1000 / n, t = r(.2, 1) * l * (oben ? 1 : -1); d += `L${f1(x + w * .3)} ${f1(y + t * .12)}L${f1(x + w * r(.4, .6))} ${f1(y + t)}L${f1(x + w * .72)} ${f1(y + t * .16)}L${f1(x + w)} ${y}`; } return d + `V${oben ? -10 : 430}z`; };
+  const kristall = (x, y, h, dreh, a, b, c) => `<g transform="translate(${x} ${y}) rotate(${dreh})"><path d="M${f1(-h * .17)} 0L${f1(-h * .2)} ${f1(-h * .72)}L0 ${-h}L0 0z" fill="${a}"/><path d="M0 0V${-h}L${f1(h * .18)} ${f1(-h * .66)}L${f1(h * .15)} 0z" fill="${b}"/><path d="M${f1(-h * .2)} ${f1(-h * .72)}L0 ${-h}L${f1(h * .18)} ${f1(-h * .66)}L0 ${f1(-h * .58)}z" fill="${c}"/></g>`;
+  const punkte = (seed, n, x, y, w, h, r, fill, o) => { const z = wurf(seed); return `<g fill="${fill}" opacity="${o}">${Array.from({ length: n }, () => `<circle cx="${f1(x + z() * w)}" cy="${f1(y + z() * h)}" r="${f1(r * z(.5, 1.4))}"/>`).join('')}</g>`; };
+  const svg = (k, inhalt, par = 'xMidYMid slice', vb = '0 0 1000 420') => `<svg class="${k}" viewBox="${vb}" preserveAspectRatio="${par}" aria-hidden="true">${inhalt}</svg>`;
+  const MALEN = {
+    // Abendhimmel mit Sonne, Wolken und zwei fernen Bergketten
+    himmel: () => sonne(790, 118, 62) + wolke(60, 84, 190, mix('sky2', 'sun', 40), .55) + wolke(560, 60, 130, mix('sky2', 'sun', 55), .5) + wolke(850, 196, 170, mix('sky2', 'sun', 30), .6)
+      + pfad(grat(5, 318, 120, 7, 0), mix('rock2', 'sky2', 62)) + pfad(grat(11, 346, 92, 9, 0), mix('rock2', 'sky1', 38)),
+    // Vordergrund: Basaltkanten und Farn als dunkler Rahmen
+    ufer: () => pfad(grat(23, 412, 34, 15, 0), mix('rock', 'bar', 50)) + farn(-8, 424, 150, -38, mix('rock', 'bar', 60)) + farn(-6, 430, 120, -8, mix('rock', 'bar', 30)) + `<g transform="translate(1000 0) scale(-1 1)">${farn(-8, 428, 160, -42, mix('rock', 'bar', 60)) + farn(-6, 432, 130, -12, mix('rock', 'bar', 30))}</g>`,
+    // Dschungel: Tiefe durch immer dunklere Blattebenen, die Mitte bleibt ruhig, damit Ziele klar zu sehen sind
+    wald: () => {
+      const g = p => mix('reflex', 'reflexi', p), r = wurf(77), rand = (o, seed, p, lg, n) => { const z = wurf(seed); return Array.from({ length: n }, (_, i) => { const x = i / (n - 1) * 1000; return blatt(f1(x), o ? -14 : 434, f1(z(.7, 1.2) * lg), f1(o ? 90 + z(-46, 46) : -90 + z(-46, 46)), g(p), g(p - 7)); }).join(''); };
+      return svg('wald', `<g opacity=".5">${[180, 420, 660].map((x, i) => `<path d="M${x} -10h${60 + i * 16}l${-150 - i * 20} 440h${-90 - i * 12}z" fill="${g(58)}" opacity="${.5 - i * .1}"/>`).join('')}</g>`
+        + rand(1, 3, 68, 120, 13) + rand(0, 8, 68, 120, 13)
+        + `<g fill="none" stroke="${g(80)}" stroke-width="5" stroke-linecap="round"><path d="M140-10q26 90 4 150M150-10q-20 60 10 104M868-10q-30 110 6 176M842-10q20 70-8 120"/></g>`
+        + rand(1, 21, 78, 92, 15) + rand(0, 34, 78, 96, 15)
+        + `<g>${farn(-20, 150, 210, 18, g(87))}${farn(-14, 60, 190, 34, g(82))}${farn(-10, 300, 190, -26, g(86))}</g><g transform="translate(1000 0) scale(-1 1)">${farn(-20, 170, 210, 14, g(87))}${farn(-14, 70, 200, 36, g(82))}${farn(-10, 310, 200, -24, g(86))}</g>`
+        + blatt(-30, 430, 230, -52, g(88), g(82)) + blatt(40, 446, 190, -74, g(91), g(86)) + `<g transform="translate(1000 0) scale(-1 1)">${blatt(-30, 430, 240, -50, g(88), g(82)) + blatt(50, 446, 190, -76, g(91), g(86))}</g>`
+        + punkte(5, 16, 40, 40, 920, 340, 2.6, 'var(--sun)', .4), 'xMidYMid slice');
+    },
+    // Tempelhof bei Nacht: Sonnenscheibe, Stufenpyramide mit Lichtkante, Säulen und Fackelschein. Bleibt nah an der Bühnenfarbe, damit Text lesbar ist.
+    tempel: () => {
+      const z = p => mix('case', 'mind', p), s = p => mix('case', 'deep', p), stufe = (y, w, i) => `<path d="M${500 - w} ${y}H${500 + w}V${y + 44}H${500 - w}z" fill="${z(15 + i * 2)}"/><path d="M${500 - w} ${y}H${500 + w}v6H${500 - w}z" fill="${z(34)}"/><path d="M${500 + w * .3} ${y + 6}H${500 + w}V${y + 44}H${500 + w * .16}z" fill="${z(9 + i)}"/>`;
+      const saeule = x => `<path d="M${x} 420V118h58v302z" fill="${s(70)}"/><path d="M${x} 118h16v302h-16z" fill="${z(16)}"/><path d="M${x - 10} 100h78v22h-78zM${x - 4} 86h66v10h-66z" fill="${z(20)}"/><path d="M${x - 10} 100h78v5h-78z" fill="${z(42)}"/><path d="M${x} 214h58M${x} 306h58" stroke="${mix('deep', 'case', 20)}" stroke-width="5"/><path d="M${x + 18} 148h24v12h-12v12h12v12h-24v-12h12v-12h-12zM${x + 18} 244h24v24h-24zM${x + 26} 252h8v8h-8z" fill="${z(30)}" fill-rule="evenodd"/>`;
+      return svg('tempel', `<circle cx="500" cy="176" r="250" fill="${z(5)}"/><circle cx="500" cy="176" r="188" fill="${z(9)}"/><circle cx="500" cy="176" r="128" fill="${z(14)}"/>`
+        + punkte(9, 46, 0, 0, 1000, 220, 1.7, 'var(--mind)', .32) + pfad(grat(41, 366, 60, 12, 1), s(60))
+        + '<g transform="translate(0 112)">' + [[130, 96], [174, 160], [218, 226], [262, 294], [306, 364], [350, 436], [394, 510]].map(([y, w], i) => stufe(y, w, i)).join('') + `<path d="M452 420V150h96v270z" fill="${z(20)}"/>${[...Array(9)].map((_, i) => `<path d="M452 ${156 + i * 21}h96v4h-96z" fill="${s(40)}"/>`).join('')}<path d="M440 130v-54h26v-20h68v20h26v54z" fill="${z(20)}"/><path d="M440 76h120v5H440zM466 56h68v5h-68z" fill="${z(42)}"/><path d="M482 130V98a18 16 0 0 1 36 0v32z" fill="${mix('case', 'lava', 62)}"/></g><g transform="translate(0 56)">`
+        + saeule(56) + saeule(886) + '</g>' + farn(-10, 430, 150, -46, s(90)) + `<g transform="translate(1000 0) scale(-1 1)">${farn(-10, 430, 150, -46, s(90))}</g>`);
+    },
+    // Lagune bei Dämmerung, nah an der Bühnenfarbe
+    lagune: () => {
+      const m = (f, p) => mix('case', f, p);
+      return svg('lagune', `<circle cx="500" cy="196" r="210" fill="${m('type', 8)}"/><circle cx="500" cy="196" r="146" fill="${m('type', 15)}"/><circle cx="500" cy="196" r="90" fill="${m('type', 24)}"/>` + wolke(760, 66, 150, m('type', 14))
+        + pfad(grat(61, 262, 56, 6, 1), m('type', 14)) + pfad('M-10 252H1010V420H-10z', m('type', 24)) + pfad('M-10 292q125-14 250 0t250 0 250 0 270 0V420H-10z', m('type', 34)) + pfad('M-10 338q125-12 250 0t250 0 250 0 270 0V420H-10z', m('type', 26))
+        + `<path d="M330 268h340M380 280h240M420 308h160M452 322h96" stroke="${m('type', 58)}" stroke-width="4" stroke-linecap="round" fill="none"/>` + pfad('M-10 392q250-34 520-14t500-12v64H-10z', m('sun', 26)) + farn(-10, 424, 170, -44, mix('case', 'deep', 90)) + `<g transform="translate(1000 0) scale(-1 1)">${farn(-10, 424, 170, -44, mix('case', 'deep', 90))}</g>`);
+    }
+  };
+  MALEN.teile = () => ({ mix, grat, wolke, sonne, farn, blatt, zapfen, kristall, punkte, svg, pfad });
   const { T } = CK, L = { leicht: T('Leicht', 'Easy'), mittel: T('Mittel', 'Medium'), schwer: T('Schwer', 'Hard') };
   let zeiger = false; // zuletzt mit Maus oder Finger bedient, nicht mit Tab oder Pfeilen
   addEventListener('pointerdown', () => { zeiger = true; }, true); addEventListener('keydown', e => { if (e.key === 'Tab' || /^Arrow/.test(e.key)) zeiger = false; }, true);
@@ -21,7 +73,8 @@ CK.feel = (() => {
     // Tab verlassen und zurück: fn(true) beim Gehen, fn(false) beim Wiederkommen
     // Tasten, die einem Dialog oder Eingabefeld außerhalb des Spiels gelten, gehören nicht dem Spiel
     fremd: (ctx, e) => !!document.querySelector('.modal') || (e.target instanceof Element && !ctx.el.contains(e.target) && !!e.target.closest('input,textarea,select')),
-    away(ctx, fn) { ctx.on(document, 'visibilitychange', () => fn(document.hidden)); }
+    away(ctx, fn) { ctx.on(document, 'visibilitychange', () => fn(document.hidden)); },
+    bild: name => (bilder[name] = bilder[name] || MALEN[name]())
   };
 })();
 {
@@ -65,7 +118,11 @@ CK.feel = (() => {
   @media(max-width:760px){.g-wortregen .hud{flex-wrap:nowrap;gap:8px 20px;padding:12px 16px}.g-wortregen .word{font-size:18px;padding:11px 13px 12px}}`);
 
   const PALM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="st" d="M11 10c1.600 4 1.600 8 .6 12h3.200c.6-4.500 0-8.500-1.800-12z"/><path d="M12 9.500C10 5 5.500 4 2.500 7c3-.4 4.500.3 6 2C5 9 3 11.500 3.300 15c2-3 4.700-4 8.700-5 4 .2 6.500 1.600 8 4.700.8-3.300-1-6-4.500-6.500 1.700-1.300 3.500-1.700 6-1C19 3.500 14.500 4.500 12.700 8.300 12.700 5 11 2.800 8 2.300c2.500 2 3.500 4.200 4 7.200z"/></svg>';
-  const STRAND = `<svg viewBox="0 0 1000 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="730" cy="190" r="86" fill="var(--sun)"/><path d="M80 420l150-190q20-26 44-26h54q24 0 42 26l160 190z" fill="var(--rock2)"/><path d="M250 214q50 22 98 0l-10 40-18-14-14 60-20-52-16 24z" fill="var(--lava)"/><path d="M0 330q130-16 260 0t260 0 260 0 220 0v90H0z" fill="var(--sea)"/><path d="M0 352q130-14 260 0t260 0 260 0 220 0" fill="none" stroke="var(--sky2)" stroke-width="5" opacity=".55"/><path d="M0 386q250-34 520-16t480-14v64H0z" fill="var(--sun)"/><path d="M880 372c14-60 8-108-14-150l16-6c30 48 34 100 22 156z" fill="var(--rock)"/><path d="M872 222c-24-40-68-46-98-16 34-6 52 2 66 18-38-4-60 20-58 56 22-32 52-44 90-50 44-2 72 14 88 46 12-36-8-66-46-74 20-10 40-12 66-4-26-36-76-32-98 6-2-34-20-56-52-62 24 24 36 46 42 80z" fill="var(--rock)"/></svg>`;
+  const M = feel.bild('teile'), { mix } = M, palme = (x, y, k, f, f2) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-10 0C6-64-2-116-20-160l14-6C22-116 30-52 16 0z" fill="${f}"/>${[[-14, 100], [-52, 112], [-92, 108], [-138, 104], [-176, 96], [28, 86]].map(([d, l], i) => M.farn(-13, -163, l, d, i % 2 ? f : f2, 8)).join('')}<circle cx="-20" cy="-152" r="8" fill="${f2}"/><circle cx="-6" cy="-150" r="8" fill="${f}"/></g>`;
+  const STRAND = M.svg('', `${M.sonne(700, 176, 74)}${M.wolke(70, 92, 200, mix('sky2', 'sun', 40), .55)}${M.wolke(800, 70, 150, mix('sky2', 'sun', 55), .5)}${M.wolke(470, 48, 120, mix('sky2', 'sun', 40), .45)}
+    ${M.pfad(M.grat(5, 312, 60, 8, 0), mix('rock2', 'sky2', 58))}<path d="M60 420l166-196q20-28 46-28h52q26 0 44 28l172 196z" fill="var(--rock2)"/><path d="M324 196q26 0 44 28l172 196H400q-50-110-76-224z" fill="${mix('rock2', 'click', 34)}"/><path d="M244 206q52 22 106 0l-6 22-16 10-10 84-22-66-14 42-14-62-16 12z" fill="var(--click)"/><path d="M252 206q44 18 90 0l-6 16-18 8-8 60-18-54-10 30-12-46-12 6z" fill="var(--lava)"/>
+    <path d="M-10 326q130-16 260 0t260 0 260 0 240 0v100H-10z" fill="var(--sea)"/><path d="M-10 356q130-12 260 0t260 0 260 0 240 0v70H-10z" fill="${mix('sea', 'rock', 16)}"/><path d="M620 334h160M652 344h100M676 354h52" stroke="var(--sun)" stroke-width="5" stroke-linecap="round" opacity=".8"/><path d="M60 346q30-10 60 0t60 0M330 350q30-10 60 0t60 0M860 346q30-10 60 0t60 0" fill="none" stroke="${mix('sea', 'sky2', 45)}" stroke-width="4" stroke-linecap="round"/>
+    <path d="M-10 380q260-26 520-10t500-14v80H-10z" fill="${mix('sun', 'sky2', 30)}"/><path d="M-10 390q250-28 520-10t500-14v70H-10z" fill="var(--sun)"/>${palme(906, 398, 1.05, 'var(--rock)', mix('rock', 'rock2', 45))}<g transform="translate(1000 0) scale(-1 1)">${palme(930, 408, .78, mix('rock', 'rock2', 20), mix('rock', 'rock2', 60))}</g>`, 'xMidYMax slice');
   // gap = Sekunden zwischen zwei Wörtern, fall = Sekunden vom oberen zum unteren Rand, len = Wortlänge
   const RAIN = { leicht: { gap: 2.5, fall: 13, len: [2, 6] }, mittel: { gap: 1.9, fall: 10, len: [3, 8] }, schwer: { gap: 1.45, fall: 7.5, len: [4, 12] } };
   CK.game({
@@ -139,11 +196,11 @@ CK.feel = (() => {
   .g-rennen .track{position:relative;padding:18px 18px 4px;display:grid;gap:7px}
   .g-rennen .lane{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:center}
   .g-rennen .who{font-size:14px;line-height:1.2;color:var(--mute)}.g-rennen .who b{display:block;font-weight:700;font-size:16px;color:var(--ink)}
-  .g-rennen .road{position:relative;height:54px;border-radius:16px;background:color-mix(in srgb,var(--sea),var(--deep) 58%);overflow:hidden}
+  .g-rennen .road{position:relative;height:54px;border-radius:16px;background:linear-gradient(color-mix(in srgb,var(--sea),var(--deep) 48%),color-mix(in srgb,var(--sea),var(--deep) 66%));overflow:hidden;box-shadow:inset 0 5px 0 color-mix(in srgb,var(--deep),transparent 45%),inset 0 -3px 0 color-mix(in srgb,var(--sea),transparent 40%)}
   .g-rennen .road>svg.see{position:absolute;inset:0;width:100%;height:100%}
   .g-rennen .see path{fill:none;stroke:var(--sea);stroke-width:4;stroke-linecap:round}
   .g-rennen .road::after{content:"";position:absolute;right:28px;top:0;bottom:0;width:12px;background:repeating-conic-gradient(var(--bari) 0 25%,var(--bar) 0 50%) 0 0/12px 12px}
-  .g-rennen .me .road{background:color-mix(in srgb,var(--sea),var(--deep) 22%)}.g-rennen .me .see path{stroke:color-mix(in srgb,var(--sea),#fff 34%)}
+  .g-rennen .me .road{background:linear-gradient(color-mix(in srgb,var(--sea),#fff 6%),color-mix(in srgb,var(--sea),var(--deep) 30%));box-shadow:0 0 0 3px var(--acc)}.g-rennen .me .see path{stroke:color-mix(in srgb,var(--sea),#fff 34%)}
   .g-rennen .place{position:absolute;right:3px;top:0;bottom:0;width:22px;display:grid;place-items:center;font:400 16px var(--display)}
   .g-rennen .car{--k:var(--c2);--i:var(--c2i);position:absolute;left:3px;top:2px;width:70px;height:50px;z-index:1;overflow:visible}
   .g-rennen .car .segel{fill:var(--k)}.g-rennen .car .mast{stroke:var(--bari);stroke-width:3;stroke-linecap:round}.g-rennen .car .rumpf{fill:var(--bar)}.g-rennen .car .rand{fill:var(--k)}
@@ -154,7 +211,8 @@ CK.feel = (() => {
   .g-rennen .gate{position:absolute;inset:0 0 0 110px;display:grid;place-items:center;z-index:3;pointer-events:none}
   .g-rennen .gate .btn{pointer-events:auto}
   .g-rennen .count{width:124px;height:124px;border-radius:48% 52% 54% 46%/56% 48% 52% 44%;background:var(--acc);color:var(--acci);display:grid;place-items:center;font:400 68px/1 var(--display);box-shadow:0 0 0 7px var(--case)}
-  .g-rennen .text{margin:auto 0;padding:14px 24px 20px;cursor:text}
+  .g-rennen .lagune{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.7}.g-rennen>.text{z-index:1}
+  .g-rennen .text{position:relative;margin:auto 18px;padding:14px 22px 16px;background:var(--deep);border-radius:24px 20px 26px 22px;cursor:text}
   .g-rennen .text p{font:500 25px/1.6 var(--mono);color:var(--mute);max-width:1000px;overflow:hidden;position:relative;white-space:pre-wrap;overflow-wrap:break-word}
   .g-rennen .ok{color:var(--ink)}.g-rennen .no{background:var(--err);color:var(--bg);border-radius:3px}
   .g-rennen .cur{box-shadow:-3px 0 0 var(--acc);color:var(--ink)}
@@ -163,7 +221,7 @@ CK.feel = (() => {
   .g-rennen .track{padding:12px 12px 4px;gap:5px}.g-rennen .lane{grid-template-columns:62px minmax(0,1fr);gap:8px}
   .g-rennen .who{font-size:13px}.g-rennen .who b{font-size:14px;line-height:1.1}
   .g-rennen .road{height:40px;border-radius:13px}.g-rennen .car{width:50px;height:36px}.g-rennen .car text{font-size:17px}
-  .g-rennen .text{padding:10px 14px 12px}.g-rennen .text p{font-size:19px;max-height:91px}}`);
+  .g-rennen .text{margin-inline:10px;padding:10px 12px 10px}.g-rennen .text p{font-size:19px;max-height:91px}}`);
 
   const boot = (name, ghost) => `<svg class="car" viewBox="0 0 70 50" aria-hidden="true"><path class="welle" d="M-2 44q-6-5-12 0M-2 37q-9-6-17 0"/><path class="mast" d="M35 1v35"/><path class="segel" d="M35 3Q5 11 6 31h58Q63 11 35 3z"/>${ghost ? '<circle class="eye" cx="22" cy="22" r="3.500"/><circle class="eye" cx="46" cy="22" r="3.500"/>' : `<text x="35" y="28">${name}</text>`}<path class="rumpf" d="M2 34h66q-3 13-15 13H16Q5 47 2 34z"/><path class="rand" d="M2 34h66l-1 4H3z"/></svg>`;
   const RIVALS = { leicht: [16, 24, 32], mittel: [34, 44, 54], schwer: [58, 72, 88] };
@@ -179,7 +237,7 @@ CK.feel = (() => {
       const me = { name: T('Du', 'You'), cls: 'me', p: 0 }; racers.splice(1, 0, me);
       if (ghost && ghost.w > 0 && Array.isArray(ghost.s)) racers.push({ name: T('Geist', 'Ghost'), cls: 'ghost', wpm: ghost.w, s: ghost.s });
       const see = '<svg class="see" aria-hidden="true"><pattern id="wellen" width="64" height="27" patternUnits="userSpaceOnUse"><path d="M6 9q8-7 16 0M38 22q8-7 16 0"/></pattern><rect width="100%" height="100%" fill="url(#wellen)"/></svg>';
-      ctx.el.innerHTML = `<div class="track">${racers.map(r => `<div class="lane ${r.cls}"><div class="who"><b>${r.name}</b><span>${r === me ? '0' : num(r.wpm)} WPM</span></div><div class="road">${see}${boot(r.name, r.cls === 'ghost')}<div class="place"></div></div></div>`).join('')}<div class="gate"><button class="btn go big">Start</button></div></div><div class="text"><p><span class="ok"></span><span class="no"></span><span class="cur"></span><span class="rest"></span></p><div class="msg"></div></div>`;
+      ctx.el.innerHTML = `${feel.bild('lagune')}<div class="track">${racers.map(r => `<div class="lane ${r.cls}"><div class="who"><b>${r.name}</b><span>${r === me ? '0' : num(r.wpm)} WPM</span></div><div class="road">${see}${boot(r.name, r.cls === 'ghost')}<div class="place"></div></div></div>`).join('')}<div class="gate"><button class="btn go big">Start</button></div></div><div class="text"><p><span class="ok"></span><span class="no"></span><span class="cur"></span><span class="rest"></span></p><div class="msg"></div></div>`;
       const lanes = [...ctx.el.querySelectorAll('.lane')]; racers.forEach((r, i) => { const l = lanes[i]; r.road = $('.road', l); r.car = $('.car', l); r.wake = $('.welle', l); r.pl = $('.place', l); r.sp = $('.who span', l); r.T = r === me ? Infinity : L / 5 / r.wpm * 60000; });
       const gate = $('.gate', ctx.el), par = $('.text p', ctx.el), [okE, noE, curE, restE] = par.children, msg = $('.msg', ctx.el);
       const READY = touch ? T('Tippe auf Start.', 'Tap Start.') : T('Start mit Enter oder Leertaste.', 'Start with Enter or space.');
@@ -235,19 +293,20 @@ CK.feel = (() => {
 
   /* ================= Alphabet-Sprint: die Flut holt die Kiesel ================= */
   CK.css(`
+  .g-alphabet .lagune{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.g-alphabet>:not(.lagune){position:relative}.g-alphabet>.typer{position:absolute}
   .g-alphabet .center{padding:8px 18px 24px;gap:24px;cursor:text}
   .g-alphabet .now{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,18px)}
-  .g-alphabet .big{width:clamp(116px,18vw,164px);aspect-ratio:1;border-radius:46% 54% 52% 48%/54% 48% 52% 46%;display:grid;place-items:center;background:var(--zone);color:var(--zonei);font:400 clamp(62px,10vw,88px)/1 var(--display);box-shadow:0 11px 0 color-mix(in srgb,var(--zone),#1a0410 45%);margin-bottom:11px}
+  .g-alphabet .big{width:clamp(116px,18vw,164px);aspect-ratio:1;border-radius:46% 54% 52% 48%/54% 48% 52% 46%;display:grid;place-items:center;background:var(--zone);color:var(--zonei);font:400 clamp(62px,10vw,88px)/1 var(--display);box-shadow:inset 0 7px 0 color-mix(in srgb,var(--zone),#fff 38%),0 11px 0 color-mix(in srgb,var(--zone),#1a0410 45%),0 11px 0 12px color-mix(in srgb,var(--deep),transparent 40%);margin-bottom:11px}
   .g-alphabet .big.bad{background:var(--err);color:var(--bg);box-shadow:0 3px 0 color-mix(in srgb,var(--err),#1a0410 45%);transform:translateY(8px)}
   .g-alphabet .soon{width:48px;font:400 32px/1 var(--display);color:var(--mute);text-align:center}
   .g-alphabet .soon.weit{display:flex;gap:16px;width:auto;min-width:48px}.g-alphabet .soon.weit i{font-style:normal;opacity:.75}
   .g-alphabet .steine{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:9px 7px;width:100%;max-width:800px}
-  .g-alphabet .steine i{font-style:normal;font-weight:700;font-size:19px;height:46px;border-radius:44% 56% 50% 50%/56% 46% 54% 44%;display:grid;place-items:center;background:var(--c1);color:var(--c1i);box-shadow:0 5px 0 color-mix(in srgb,var(--c1),#1a0410 36%)}
+  .g-alphabet .steine i{font-style:normal;font-weight:700;font-size:19px;height:46px;border-radius:44% 56% 50% 50%/56% 46% 54% 44%;display:grid;place-items:center;background:var(--c1);color:var(--c1i);box-shadow:inset 0 3px 0 color-mix(in srgb,var(--c1),#fff 60%),0 5px 0 color-mix(in srgb,var(--c1),#1a0410 36%)}
   .g-alphabet .steine i:nth-child(3n){border-radius:54% 46% 46% 54%/46% 56% 44% 54%}
   .g-alphabet .steine i.done{background:color-mix(in srgb,var(--zone),var(--deep) 62%);color:var(--ink);box-shadow:none;transform:translateY(4px)}
   .g-alphabet .steine i.at{background:var(--zone);color:var(--zonei);box-shadow:0 5px 0 color-mix(in srgb,var(--zone),#1a0410 45%)}
   .g-alphabet .blind .steine i:not(.done){color:transparent}
-  .g-alphabet .rat{min-height:26px}
+  .g-alphabet .rat{min-height:26px;color:var(--ink)}
   @media(max-width:760px){.g-alphabet .hud{gap:8px 22px;padding:12px 16px}.g-alphabet .center{gap:14px}.g-alphabet .steine{grid-template-columns:repeat(9,minmax(0,1fr));gap:7px 4px}.g-alphabet .steine i{height:34px;font-size:16px}}`);
 
   const AZ = [...'abcdefghijklmnopqrstuvwxyz'], ORDER = { vor: 5, rueck: 9, zufall: 14 };
@@ -260,7 +319,7 @@ CK.feel = (() => {
     better: 'low', par: v => ORDER[v.split('-')[0]] * { leicht: 1, mittel: 1, schwer: v.startsWith('zufall') ? 1.5 : 1.1 }[feel.hard(v)], format: v => num(v, 2) + ' s',
     mount(ctx) {
       const list = ctx.opts.modus === 'vor' ? AZ : ctx.opts.modus === 'rueck' ? [...AZ].reverse() : shuffle(AZ), S = ctx.opts.stufe, vorschau = { leicht: 3, mittel: 1, schwer: 0 }[S];
-      ctx.el.innerHTML = `<div class="hud"><div><b data-t>${num(0, 1)}</b>${T('Sekunden', 'Seconds')}</div><div><b data-n>0/26</b>${T('Buchstaben', 'Letters')}</div><div><b data-e>0</b>${T('Fehler', 'Mistakes')}</div></div><div class="center${S === 'schwer' ? ' blind' : ''}"><div class="now"><div class="soon"></div><div class="big"></div><div class="soon${S === 'leicht' ? ' weit' : ''}"></div></div><div class="steine">${list.map(c => `<i>${c.toUpperCase()}</i>`).join('')}</div><p class="mute rat"></p></div>`;
+      ctx.el.innerHTML = `${feel.bild('lagune')}<div class="hud"><div><b data-t>${num(0, 1)}</b>${T('Sekunden', 'Seconds')}</div><div><b data-n>0/26</b>${T('Buchstaben', 'Letters')}</div><div><b data-e>0</b>${T('Fehler', 'Mistakes')}</div></div><div class="center${S === 'schwer' ? ' blind' : ''}"><div class="now"><div class="soon"></div><div class="big"></div><div class="soon${S === 'leicht' ? ' weit' : ''}"></div></div><div class="steine">${list.map(c => `<i>${c.toUpperCase()}</i>`).join('')}</div><p class="mute rat"></p></div>`;
       const uhrT = $('[data-t]', ctx.el), N = $('[data-n]', ctx.el), E = $('[data-e]', ctx.el), big = $('.big', ctx.el), [prev, next] = ctx.el.querySelectorAll('.soon'), caps = [...$('.steine', ctx.el).children], tip = $('.rat', ctx.el);
       let i = 0, bad = 0, t0 = 0, away = false; const times = [], up = k => (list[k] || '').toUpperCase();
       const info = () => tip.textContent = away ? (touch ? T('Tippe hier, um weiterzuschreiben.', 'Tap here to keep typing.') : T('Klick hier, um weiterzuschreiben.', 'Click here to keep typing.')) : t0 ? '' : touch ? T(`Tippe hier und schreib ${up(0)}.`, `Tap here and type ${up(0)}.`) : T(`Drück ${up(0)}, um zu starten.`, `Press ${up(0)} to start.`);
@@ -287,13 +346,13 @@ CK.feel = (() => {
   /* ================= Tastentest: jede Taste glüht einmal auf ================= */
   CK.css(`
   .g-tastentest .hud{align-items:flex-start}.g-tastentest .hud .lastk b{overflow-wrap:anywhere}
-  .g-tastentest .kb{--u:calc((100cqw - 20px)/15);display:flex;flex-wrap:wrap;gap:calc(var(--u)*.35);justify-content:center;background:var(--deep);border-radius:20px;padding:10px}
+  .g-tastentest .kb{--u:calc((100cqw - 20px)/15);display:flex;flex-wrap:wrap;gap:calc(var(--u)*.35);justify-content:center;background:var(--deep);border-radius:20px;padding:10px;box-shadow:inset 0 0 0 3px var(--line),0 9px 0 color-mix(in srgb,var(--deep),#000 40%),0 9px 34px 4px color-mix(in srgb,var(--zone),transparent 72%);margin-bottom:12px}
   .g-tastentest .wrap{container-type:inline-size;margin:4px 16px 0}
   .g-tastentest .blk{position:relative;flex:none;height:calc(var(--u)*6.25)}
   .g-tastentest .k{position:absolute;padding:1.5px}
   .g-tastentest .k i{font-style:normal;display:flex;align-items:center;justify-content:center;height:100%;border-radius:clamp(4px,.7cqw,8px);background:var(--c3);color:var(--c3i);font-weight:600;font-size:14px;line-height:1;white-space:nowrap;overflow:hidden;padding-bottom:3px;box-shadow:inset 0 -4px 0 color-mix(in srgb,var(--c3),#1a0410 42%)}
   .g-tastentest .k.ok i{background:var(--zone);color:var(--zonei);box-shadow:inset 0 -4px 0 color-mix(in srgb,var(--zone),#1a0410 30%)}
-  .g-tastentest .k.on i{background:var(--acc);color:var(--acci);box-shadow:none;padding:0;transform:translateY(2px)}
+  .g-tastentest .k.on{z-index:1}.g-tastentest .k.on i{background:var(--acc);color:var(--acci);box-shadow:0 0 0 3px var(--lava),0 0 22px 6px var(--click);padding:0;transform:translateY(2px)}
   .g-tastentest .ent i{clip-path:polygon(0 0,100% 0,100% 100%,16.7% 100%,16.7% 50%,0 50%)}
   .g-tastentest .k i::after{content:attr(data-l)}
   .g-tastentest .ent i::after{padding-left:17%}

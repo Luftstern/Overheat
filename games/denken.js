@@ -5,13 +5,13 @@
   const fuer = (ids, sel, regel) => ids.split(' ').map(i => `.g-${i} ${sel}`).join(',') + `{${regel}}`;
 
   // Steinplatten: --k ist die Farbe der Oberseite, die Kante entsteht daraus
-  const STEIN = '--k:var(--c1);--i:var(--c1i);background:var(--k);color:var(--i);box-shadow:inset 0 calc(100cqw / var(--s) * -.08) 0 color-mix(in srgb,var(--k),#1a0410 34%)';
+  const KANTE = 'inset 0 calc(100cqw / var(--s) * -.08) 0 color-mix(in srgb,var(--k),#1a0410 34%),inset 0 4px 0 color-mix(in srgb,var(--k),#fff 55%)', STEIN = `--k:var(--c1);--i:var(--c1i);background:var(--k);color:var(--i);box-shadow:${KANTE}`, GLUT = `${KANTE},0 0 0 4px var(--lava),0 0 34px 8px color-mix(in srgb,var(--click),transparent 25%)`;
   CK.css(`
-  ${fuer('sequenz muster schulte zahlen farbfalle', '.tempel', 'position:absolute;left:0;right:0;bottom:0;width:100%;height:min(46%,230px);pointer-events:none;z-index:0;fill:color-mix(in srgb,var(--mind),var(--deep) 84%)')}
+  ${fuer('sequenz muster schulte zahlen farbfalle', '.tempel', 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0')}
   ${fuer('sequenz muster schulte zahlen farbfalle', '>:not(.tempel)', 'position:relative;z-index:1')}
   ${fuer('sequenz muster', '.zeile', 'min-height:70px;padding:0 16px 12px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:600;font-size:19px')}
   ${fuer('sequenz muster schulte', '.platz', 'flex:1;display:grid;place-items:center;padding:0 12px 26px')}
-  ${fuer('sequenz muster schulte', '.feld', 'width:min(100%,max(320px,52vh),450px);display:grid;grid-template-columns:repeat(var(--s),minmax(0,1fr));container-type:inline-size;background:color-mix(in srgb,var(--mind),var(--mindi) 62%);border-radius:26px 22px 28px 24px;box-shadow:0 12px 0 color-mix(in srgb,var(--mind),var(--mindi) 82%);user-select:none;-webkit-user-select:none')}
+  ${fuer('sequenz muster schulte', '.feld', 'width:min(100%,max(320px,52vh),450px);display:grid;grid-template-columns:repeat(var(--s),minmax(0,1fr));container-type:inline-size;background:color-mix(in srgb,var(--mind),var(--mindi) 62%);border-radius:26px 22px 28px 24px;box-shadow:inset 0 5px 0 color-mix(in srgb,var(--mind),var(--mindi) 34%),inset 0 0 0 5px color-mix(in srgb,var(--mind),var(--mindi) 50%),0 14px 0 color-mix(in srgb,var(--mind),var(--mindi) 82%),0 26px 0 color-mix(in srgb,var(--deep),transparent 35%);user-select:none;-webkit-user-select:none')}
   ${fuer('muster schulte', '.feld button', 'position:relative;aspect-ratio:1;border:0;padding:0;background:none;font:400 calc(100cqw / var(--s) * .36)/1 var(--display);color:var(--c1i);font-variant-numeric:tabular-nums')}
   ${fuer('muster schulte', '.feld i', `position:absolute;inset:5%;border-radius:20% 24% 22% 18%;display:grid;place-items:center;font-style:normal;padding-bottom:6%;${STEIN};transition:transform .08s`)}
   ${fuer('muster schulte', '.feld button:nth-child(3n+1) i', 'border-radius:24% 18% 20% 25%')}
@@ -23,12 +23,12 @@
   .g-sequenz .feld{padding:clamp(10px,2vw,16px);gap:clamp(8px,1.8vw,12px)}
   .g-sequenz .kappe{position:relative;aspect-ratio:1;border:0;padding:0 0 8%;border-radius:22% 26% 24% 20%;${STEIN};font:400 clamp(26px,10cqw,42px)/1 var(--display);transition:transform .07s}
   .g-sequenz .kappe:nth-child(2n){border-radius:26% 20% 22% 27%}
-  .g-sequenz .kappe.an{--k:var(--lava);--i:var(--rock);transform:translateY(4px) scale(.98);outline:5px solid var(--lava);outline-offset:3px}
+  .g-sequenz .kappe.an{--k:var(--lava);--i:var(--rock);transform:translateY(4px);box-shadow:${GLUT};z-index:1}
   .g-sequenz .kappe.falsch{--k:var(--c3);--i:var(--c3i);outline:5px solid var(--err);outline-offset:-1px}
   .g-sequenz .feld.zu .kappe{cursor:default}
 
   .g-zahlen .mitte{flex:1;width:100%;max-width:760px;margin-inline:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:8px 18px 36px;text-align:center}
-  .g-zahlen .schirm{width:100%;container-type:inline-size;min-height:150px;padding:14px 20px 22px;display:grid;place-items:center;background:var(--c1);color:var(--c1i);border-radius:30px 24px 32px 26px;box-shadow:0 12px 0 color-mix(in srgb,var(--c1),#1a0410 38%);user-select:none;-webkit-user-select:none}
+  .g-zahlen .schirm{width:100%;container-type:inline-size;min-height:150px;padding:14px 20px 22px;display:grid;place-items:center;background:var(--c1);color:var(--c1i);border-radius:30px 24px 32px 26px;box-shadow:inset 0 5px 0 color-mix(in srgb,var(--c1),#fff 60%),0 12px 0 color-mix(in srgb,var(--c1),#1a0410 38%),0 12px 0 12px color-mix(in srgb,var(--mind),var(--mindi) 70%),0 0 0 12px color-mix(in srgb,var(--mind),var(--mindi) 56%);margin-bottom:14px;user-select:none;-webkit-user-select:none}
   .g-zahlen .zahl{font-family:var(--mono);font-weight:600;line-height:1.15;font-size:clamp(20px,calc(100cqw / var(--n) / .68),84px);overflow-wrap:anywhere}
   .g-zahlen .text{font-size:22px;font-weight:600}
   .g-zahlen .rest{width:min(100%,420px);height:14px;border-radius:9px;background:var(--deep);overflow:hidden}
@@ -44,7 +44,7 @@
 
   .g-muster .feld,.g-schulte .feld{padding:8px}
   .g-muster .feld i{--k:var(--c3)}
-  .g-muster .feld .an i{--k:var(--lava)}
+  .g-muster .feld .an i{--k:var(--lava);box-shadow:${GLUT}}.g-muster .feld .an{z-index:1}
   .g-muster .feld .falsch i{--k:var(--deep);box-shadow:inset 0 0 0 4px var(--err);background:linear-gradient(45deg,transparent 45%,var(--err) 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,var(--err) 45% 55%,transparent 55%),var(--k)}
   .g-muster .feld .rest i{box-shadow:inset 0 0 0 5px var(--lava)}
   .g-muster .feld.zu button{cursor:default}
@@ -57,18 +57,18 @@
   .g-schulte .feld .falsch i{--k:var(--c3);--i:var(--c3i);box-shadow:inset 0 0 0 5px var(--err)}
   .g-schulte .feld .weg{cursor:default}.g-schulte .feld .weg i{opacity:0}
 
-  .g-farbfalle .wort{flex:1;min-height:200px;margin:0 16px 16px;border-radius:30px 24px 32px 26px;background:#17121a;color:#f2f2f2;display:grid;place-items:center;font:400 clamp(46px,11vw,118px)/1 var(--display);box-shadow:0 0 0 0 #f2f2f2;user-select:none;-webkit-user-select:none}
+  .g-farbfalle .wort{flex:1;min-height:200px;margin:6px 28px 28px;border-radius:30px 24px 32px 26px;background:#17121a;color:#f2f2f2;display:grid;place-items:center;font:400 clamp(46px,11vw,118px)/1 var(--display);box-shadow:0 0 0 12px color-mix(in srgb,var(--mind),var(--mindi) 62%),0 -4px 0 13px color-mix(in srgb,var(--mind),var(--mindi) 36%),0 9px 0 13px color-mix(in srgb,var(--mind),var(--mindi) 84%);user-select:none;-webkit-user-select:none}
   .g-farbfalle .wort>span{padding:.16em .3em .24em;border-radius:.28em;border:.07em dashed transparent}
   .g-farbfalle .wort.rahmen>span{border-color:#f2f2f2}
   .g-farbfalle .regel{padding:0 16px 10px;text-align:center;font-weight:600;font-size:18px;min-height:37px}
-  .g-farbfalle .wort.falsch{box-shadow:inset 0 0 0 8px #f2f2f2}
+  .g-farbfalle .wort.falsch{box-shadow:inset 0 0 0 8px #f2f2f2,0 0 0 12px color-mix(in srgb,var(--mind),var(--mindi) 62%)}
   .g-farbfalle .antw{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;padding:0 16px 26px}
   .g-farbfalle .antw button{min-height:76px;border:0;border-radius:20px 24px 18px 22px;padding:6px 8px 16px;background:var(--c1);color:var(--c1i);font-weight:700;font-size:21px;box-shadow:inset 0 -9px 0 color-mix(in srgb,var(--c1),#1a0410 34%);user-select:none;-webkit-user-select:none}
   .g-farbfalle .antw button.down{transform:translateY(4px);box-shadow:inset 0 -4px 0 color-mix(in srgb,var(--c1),#1a0410 34%)}
   .g-farbfalle .antw small{font-size:15px;font-weight:600;opacity:.75;margin-right:8px}
   @media(max-width:760px){.g-farbfalle .antw.vier{grid-template-columns:repeat(2,minmax(0,1fr))}.g-farbfalle .antw button{font-size:18px}}`);
   // Stufentempel im Hintergrund jeder Runde
-  const TEMPEL = '<svg class="tempel" viewBox="0 0 1000 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M60 230v-44h70v-40h70v-40h70V66h70V28h60V8h200v20h60v38h70v40h70v40h70v40h70v44zM460 230v-92a40 34 0 0 1 80 0v92z" fill-rule="evenodd"/></svg>';
+  const TEMPEL = feel.bild('tempel');
 
   const hud = teile => `${TEMPEL}<div class="hud">${teile.map(([k, wert, text]) => `<div><b data-${k}>${wert}</b>${text}</div>`).join('')}</div>`;
   const setzer = ctx => (k, v) => { $(`[data-${k}]`, ctx.el).textContent = v; };
@@ -105,7 +105,7 @@
       const vorfuehren = () => {
         const me = ++lauf, L = folge.length; zeigt = true; sperre(true); i = 0; set('l', L); set('n', `0/${L}`); zeile.textContent = S === 'schwer' && L > 1 ? T('Der neue Stein', 'The new stone') : T('Hinschauen', 'Watch');
         const takt = Math.max(S === 'leicht' ? 480 : 380, (S === 'leicht' ? 820 : 680) - L * 25); let p = S === 'schwer' ? L - 1 : 0;
-        const zeig = () => { if (me !== lauf) return; if (p === L) { zeigt = false; sperre(false); zuletzt = performance.now(); zeile.textContent = T('Du bist dran', 'Your turn'); return; } licht(folge[p++], takt * .68); ctx.sound('combo', folge[p - 1]); ctx.after(zeig, takt); };
+        const zeig = () => { if (me !== lauf) return; if (p === L) { zeigt = false; sperre(false); zuletzt = performance.now(); zeile.textContent = T('Du bist dran', 'Your turn'); return; } licht(folge[p++], takt * .68); ctx.sound('combo', folge[p - 1], true); ctx.after(zeig, takt); };
         ctx.after(zeig, 500);
       };
       const runde = () => { let n; do n = rnd(1, FELDER.length); while (n === folge[folge.length - 1] && n === folge[folge.length - 2]); folge.push(n); vorfuehren(); };

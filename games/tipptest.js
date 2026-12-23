@@ -6,9 +6,9 @@
   CK.css(`
   .g-tipptest{padding:clamp(14px,2.6vw,32px)}
   .g-tipptest .body{flex:1;display:flex;flex-direction:column;position:relative;gap:12px}
-  .tt-live{display:flex;flex-wrap:wrap;gap:4px 30px;min-height:38px;align-items:baseline;color:var(--mute);font-size:15px;position:relative;z-index:2}
+  .tt-live{padding-top:8px;display:flex;flex-wrap:wrap;gap:4px 30px;min-height:38px;align-items:baseline;color:var(--mute);font-size:15px;position:relative;z-index:2}
   .tt-live b{font:400 clamp(24px,3vw,31px)/1.15 var(--display);color:var(--ink);font-variant-numeric:tabular-nums;margin-right:5px}
-  .tt-live span:first-child b{color:var(--acc)}.tt-live span:empty{display:none}
+  .tt-live span:first-child b{color:color-mix(in srgb,var(--acc),var(--ink) 25%)}.tt-live span:empty{display:none}
   .tt-view{margin-block:clamp(10px,4vh,38px) 8px;position:relative;z-index:2;cursor:text;transition:opacity .15s;font-family:var(--mono);font-variant-ligatures:none}
   .tt-words{height:calc(3 * 1.7em);overflow:hidden;font-size:clamp(21px,2.9vw,38px);line-height:1.7;color:var(--mute)}
   .tt-in{position:relative}.tt-in.weich{transition:transform .16s ease-out}

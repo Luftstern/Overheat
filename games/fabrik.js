@@ -64,6 +64,8 @@
     '<path d="M8 21l1.500-10h5L16 21zM4 21h16M10 8q-3-2 0-4M14 8q3-2 0-4M3 16q2-2 3 0M18 16q2-2 3 0"/>',
     '<path d="M2 21L9 9h6l7 12zM9 9l2 4 1-3 2 5 1-6M12 6V3M8 6L7 4M16 6l1-2"/>'
   ];
+  const M = CK.feel.bild('teile'), { mix } = M;
+  const BERGE = M.svg('berge', `${M.sonne(700, 62, 38)}${M.wolke(170, 40, 110, mix('sky2', 'sun', 45), .6)}${M.wolke(820, 34, 90, mix('sky2', 'sun', 50), .55)}${M.pfad(M.grat(5, 118, 46, 9, 0, 160), mix('rock2', 'sky2', 58))}<path d="M250 150L396 30q14-14 34-14h40q20 0 34 14l134 120z" fill="var(--rock2)"/><path d="M470 16q20 0 34 14l134 120H520q-40-66-50-134z" fill="${mix('rock2', 'click', 34)}"/><path d="M402 22q46 18 92 0l6 10-14 44-18-20-14 54-18-58-16 20z" fill="var(--click)"/><path d="M410 21q38 14 76 0l2 9-12 28-18-12-12 38-16-40-12 12z" fill="var(--lava)"/>${M.pfad(M.grat(29, 132, 26, 7, 1, 160), mix('rock2', 'rock', 45))}`, 'xMidYMax slice', '0 0 1000 150');
   const svg = (inner, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
   const effect = u => ({ klick: T(`Klicks bringen ${u.v}-mal so viel`, `Clicks give ${u.v} times as much`), tipp: T(`Wörter bringen ${u.v}-mal so viel`, `Words give ${u.v} times as much`), klickp: T(`Jeder Klick bringt dazu ${num(u.v * 100)} % vom Ertrag pro Sekunde`, `Each click also gives ${num(u.v * 100)} % of your output per second`), tippp: T(`Jeder Buchstabe bringt dazu ${num(u.v * 100)} % vom Ertrag pro Sekunde`, `Each letter also gives ${num(u.v * 100)} % of your output per second`), mach: u.i === undefined ? '' : T(`${MACH[u.i][0]}: doppelter Ertrag`, `${MACH[u.i][0]}: double output`) })[u.art];
 
@@ -87,8 +89,9 @@
   .g-fabrik .stand span{color:var(--mute)}
   .g-fabrik .boost{height:28px;margin-top:6px;visibility:hidden}.g-fabrik .boost.an{visibility:visible}
   .g-fabrik .boost em{font-style:normal;font-weight:600;font-size:15px;background:var(--acc);color:var(--acci);border-radius:8px;padding:3px 10px;font-variant-numeric:tabular-nums}
+  .g-fabrik .werk::before{content:"";position:absolute;inset:0;background:radial-gradient(closest-side at 50% 54%,color-mix(in srgb,var(--click),transparent 66%),transparent);pointer-events:none}.g-fabrik .werk>*{position:relative}
   .g-fabrik .platz{position:relative;width:100%;display:grid;place-items:center;padding-bottom:14px}
-  .g-fabrik .kappe{position:relative;width:196px;height:184px;border:0;padding:0;border-radius:36px 32px 38px 34px;color:var(--rock);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;background:var(--click);box-shadow:0 16px 0 var(--rock2),0 16px 0 8px var(--deep);transition:transform .06s}
+  .g-fabrik .kappe{position:relative;width:196px;height:184px;border:0;padding:0;border-radius:36px 32px 38px 34px;color:var(--rock);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;background:var(--click);box-shadow:inset 0 4px 0 color-mix(in srgb,var(--click),#fff 40%),0 16px 0 var(--rock2),0 16px 0 8px var(--deep),0 10px 44px 14px color-mix(in srgb,var(--click),transparent 62%);transition:transform .06s}
   .g-fabrik .kappe .flaeche{position:absolute;inset:8px 16px 34px;border-radius:26px 24px 28px 24px;background:linear-gradient(160deg,var(--sun),var(--lava) 55%);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:12px 16px 12px;text-align:left}
   .g-fabrik .kappe b{font:400 58px/1 var(--display)}
   .g-fabrik .kappe small{font-size:16px;font-weight:700;white-space:nowrap}
@@ -147,7 +150,7 @@
       let d = ctx.data; if (typeof d !== 'object' || Array.isArray(d)) d = CK.S.data.fabrik = {};
       heal(d);
       ctx.el.innerHTML = `
-      <div class="szene" aria-hidden="true"><svg class="berge" viewBox="0 0 1000 150" preserveAspectRatio="xMidYMax slice"><circle cx="640" cy="62" r="42" fill="var(--sun)"/><path d="M250 150L390 34q14-14 34-14h40q20 0 34 14l130 116z" fill="var(--rock2)"/><path d="M402 26q42 18 84 0l10 10-14 40-18-20-14 50-18-54-16 20z" fill="var(--lava)"/><path d="M0 150v-34q120-46 250-14t260 10 250-6 240-20v64z" fill="var(--rock2)"/></svg><div class="band"><div class="bahn"></div></div><div class="lauf"></div>
+      <div class="szene" aria-hidden="true">${BERGE}<div class="band"><div class="bahn"></div></div><div class="lauf"></div>
         <svg class="ofen" viewBox="0 0 150 150"><path d="M0 150V56q30-26 66-26 44 0 64 34 14 26 12 86z" fill="var(--rock)"/><path d="M36 34V0h44v30z" fill="var(--rock)"/><path d="M28 0h60v12H28z" fill="var(--rock2)"/><path d="M22 120V96q0-34 40-34t40 34v24z" fill="var(--rock2)"/><g class="glut"><path d="M30 118q-6-26 12-40 2 12 10 14 0-20 14-28 0 18 12 24 6-4 6-12 18 18 10 42z" fill="var(--click)"/><path d="M44 118q-4-14 8-22 4 8 10 8 2-10 8-14 14 14 10 28z" fill="var(--sun)"/></g></svg>
         <svg class="kahn" viewBox="0 0 130 150"><path d="M24 62h94v26H24z" fill="var(--c2)"/><path d="M30 54l14-22h26l10 22zM74 54l12-16h22l6 16z" fill="var(--c1)"/><path d="M10 82h120v68H34Q14 126 10 82z" fill="var(--rock)"/><path d="M10 82h120v10H12z" fill="var(--click)"/></svg></div>
       <div class="halle"><div class="werk">

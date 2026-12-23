@@ -1,6 +1,6 @@
 # Overheat
 
-33 kurze Tipp-, Klick-, Reflex- und Denkspiele auf einer Vulkaninsel, auf Deutsch und Englisch. Kein Build, keine Abhängigkeiten: `index.html` doppelklicken. Läuft genauso als claude.ai-Artifact. Die gemeinsame Rangliste läuft über Firebase und nur unter der GitHub-Pages-Adresse (siehe `DB.md`).
+41 kurze Tipp-, Klick-, Reflex- und Denkspiele auf einer Vulkaninsel, auf Deutsch und Englisch. Kein Build, keine Abhängigkeiten: `index.html` doppelklicken. Läuft genauso als claude.ai-Artifact. Die gemeinsame Rangliste läuft über Firebase und nur unter der GitHub-Pages-Adresse (siehe `DB.md`).
 
 ## Aufbau
 
@@ -8,13 +8,14 @@
 |---|---|
 | `core.js` | Helfer, Zufall, Ereignisse, Spielstand, Sprache, Spiel-Registrierung, Level, Themes, Aufgaben, Erfolge |
 | `core/run.js` | laufende Runde (`ctx`), Spielseite, Ergebnis, `CK.play` |
+| `core/hitze.js` | `CK.hitze`: Overheat-Leiste, nur Bild und Ton, ändert nie Punkte |
 | `core/shell.js` | Kopfzeile, Navigation, Seitenwechsel, Tasten, Start |
-| `core/sound.js` | Töne, alle berechnet |
+| `core/sound.js` | Töne und Musik, alle berechnet |
 | `core/net.js` | `CK.board`: Rangliste, Profil, Sicherung |
 | `core/fire.js`, `vendor/` | Verbindung zu Firebase und die drei SDK-Dateien (13.5.1) |
-| `art/` | Szene, Icons, Effekte (`CK.art`, `CK.fx`) |
+| `art/` | Szene, Icons, Effekte (`CK.art`, `CK.fx`); `leben.js`: Tageszeit, Wetter, Lava (`CK.zeit`, `CK.leben`) |
 | `words.js`, `games/` | Wortlisten und Spiele |
-| `features/` | Ränge, Quests, Serien, Truhe, Tagesausbruch, Modi, Geheimnisse, Befehlspalette |
+| `features/` | Ränge, Quests, Serien, Truhe, Tagesausbruch, Geheimnisse, Befehlspalette; `modes.js` Lavalauf und Seite Modi, `waechter.js` Bosskampagne, `party.js` 2 bis 4 Leute an einem Gerät, `duell-link.js` Herausforderung als Adresse, `chaos.js` Regel-Karten |
 | `pages.js`, `pages/` | Startseite, Bibliothek, Gebiete, Rangliste, Profil, Statistik, Erfolge, Optionen |
 | `style.css`, `core/core.css` | Design-System und Themes; Zusätze für Spielseite und Ergebnis |
 
@@ -37,8 +38,10 @@ Listener und Timer nur über `ctx`, dann räumt der Kern sie weg. Aufgaben nur m
 
 ## Erweitern
 
-- `CK.on('start' | 'finish' | 'xp' | 'level' | 'ach' | 'route' | 'boot' | 'sync', fn)`; bei `level` und `ach` unterdrückt `return true` den Standard-Hinweis.
-- `CK.play(id, {opts, seed, onFinish(r) → true, onQuit, bar, noRestart})` startet eine Runde ferngesteuert.
+- `CK.on('start' | 'finish' | 'xp' | 'level' | 'ach' | 'route' | 'boot' | 'sync' | 'overheat', fn)`; bei `level` und `ach` unterdrückt `return true` den Standard-Hinweis.
+- `CK.play(id, {opts, seed, onFinish(r) → true, onQuit, bar, noRestart})` startet eine Runde ferngesteuert. `frei: true`: zählt nicht für Rekorde und Rangliste (Party, Chaos, Herausforderung).
+- `CK.hitze.gut(stärke)` / `CK.hitze.schlecht()`: Hitze von Hand; die Töne `hit`, `combo`, `win`, `error` … lösen es von selbst aus.
+- `CK.zeit.phase`: `morgen` | `tag` | `abend` | `nacht`, auch als `data-zeit` am `<html>`. Text direkt auf der Seite ist in allen Themes hell; eigene Flächen mit `background:var(--case)` brauchen die Klasse `hell`.
 - Listen: `CK.pages`, `CK.nav`, `CK.homeBlocks`, `CK.settings`, `CK.resultExtras`, `CK.themes`, `CK.ACH`.
 
 ## Sprache
@@ -54,3 +57,9 @@ Listener und Timer nur über `ctx`, dann räumt der Kern sie weg. Aufgaben nur m
 - `node tests/affe.js [de|en]`: drückt in jedem Spiel wild herum, sucht Skriptfehler, Überlauf und deutsche Reste
 - `node tests/englisch.js`: spielt einzelne Spiele gezielt bis zum Ergebnis
 - `node tests/spiele.js [spiel …]`: Bots spielen die 16 neuen Spiele auf allen Stufen bis zum Ergebnis (alle zusammen etwa sechs Minuten; `HANDY=1`, `LANG2=en`, `STUFE=leicht`)
+- `node tests/neu8.js [spiel …]`: Bot, Untätig- und Berührungs-Test der acht neuesten Spiele (`NUR=bot|leer|finger`, `HANDY=1`)
+- `node tests/modi.js [waechter|link|party|chaos|lauf|seiten]`: alle Modi samt Herausforderungs-Link (ohne Angabe gut vier Minuten)
+- `node tests/neugier.js [de|en]`: was klickbar aussieht, tut das Erwartete
+- `node tests/tippen.js`: Umlaute, Akzenttasten, Handytastatur mit Wortvorschau
+- `node tests/breiten.js [seiten|spiele] [de|en]`: alle Seiten und Spiele von 320 bis 2560 px, Zoom 125 und 150 %, Handy quer
+- `node tests/altstand.js`: Spielstand der alten Version laden (Vorbereitung im Kopf der Datei)

@@ -34,15 +34,30 @@ header .rund:hover{background:color-mix(in srgb,var(--bari),transparent 86%)}
 .result{align-content:start}.result .score small{margin-left:.35em;white-space:nowrap}
 .result .haupt{display:flex;flex-direction:column;align-items:flex-start}
 .result .haupt>.mute:first-child{font-size:17px}.result .score{margin-top:4px;font-size:clamp(46px,8vw,min(96px,calc(720px / var(--n,7))))} /* lange Werte kleiner, damit die Einheit daneben passt */
-.result.rekord .score{animation:puls .5s .62s var(--ease)}
-@keyframes puls{40%{transform:scale(1.07) rotate(-1deg)}}
+.result{position:relative;overflow:hidden;isolation:isolate}
+.pegel.mit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;max-width:480px}
+.orden{display:grid;justify-items:center;gap:1px;opacity:0;font:400 17px/1.1 var(--display);color:var(--ink)}
+.orden .medal{width:clamp(70px,7vw,92px);height:auto;filter:drop-shadow(0 7px 0 color-mix(in srgb,var(--deep),#000 35%))}
+.da .orden{opacity:1;animation:orden .42s cubic-bezier(.3,0,.5,1)}
+@keyframes orden{0%{transform:translateY(-60px) scale(2.5) rotate(24deg);opacity:0}48%{transform:scale(.88) rotate(-7deg);opacity:1}70%{transform:scale(1.06) rotate(3deg)}to{transform:none}}
+.result.rekord .new{opacity:0;animation:none;font-size:18px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc),#1a0410 45%)}.result.feier .new{opacity:1;animation:stempel .45s var(--ease)}
+.result.feier .score{animation:puls .55s var(--ease)}
+@keyframes puls{40%{transform:scale(1.1) rotate(-1.5deg)}}
+.strahlen{position:absolute;z-index:-1;left:0;top:0;width:min(1100px,190%);aspect-ratio:1;translate:-34% -42%;fill:color-mix(in srgb,var(--acc),transparent 88%);opacity:0;pointer-events:none;-webkit-mask:radial-gradient(closest-side,#000 45%,transparent);mask:radial-gradient(closest-side,#000 45%,transparent)}
+.feier .strahlen{opacity:1;animation:strahlen 9s ease-out,blende .5s}
+@keyframes strahlen{from{transform:rotate(-70deg) scale(.7)}12%{transform:rotate(-52deg) scale(1)}}
+.ergberg{position:absolute;z-index:-2;left:0;right:0;bottom:0;width:100%;height:min(46%,230px);pointer-events:none}
+.ergberg .a{fill:color-mix(in srgb,var(--case),var(--ink) 5%)}.ergberg .b{fill:color-mix(in srgb,var(--case),#000 22%)}.ergberg .l{fill:color-mix(in srgb,var(--lava),var(--case) 52%)}.ergberg .c{fill:color-mix(in srgb,var(--case),#000 34%)}
+.rekord .ergberg .l{fill:var(--lava)}
+.result .facts div{animation:auf .34s calc(.12s + var(--i,0)*.07s) var(--ease) backwards}
+.heissmal{display:flex;align-items:center;gap:7px;margin-top:6px;font-weight:600}.heissmal svg{width:22px;height:22px;color:var(--acc)}
 .pegel{width:100%;max-width:420px;margin-top:20px}
 .skala{position:relative;height:24px;border-radius:12px;background:var(--deep);overflow:hidden}
-.skala i{position:absolute;inset:4px;border-radius:9px;background:var(--acc);transform-origin:left;transform:scaleX(var(--p));animation:steigt .8s .1s ease-out backwards}
+.skala i{position:absolute;inset:4px;border-radius:9px;background:linear-gradient(90deg,var(--click),var(--acc) 70%);transform-origin:left;transform:scaleX(var(--p));animation:steigt .8s cubic-bezier(.22,.7,.3,1) backwards}
 @keyframes steigt{from{transform:scaleX(0)}}
-.skala s{position:absolute;left:66.66%;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--ink)}
+.skala s{position:absolute;top:7px;bottom:7px;width:4px;margin-left:-2px;border-radius:4px;background:var(--mute);opacity:.7}.skala s.da{background:var(--case);opacity:.6}.skala s.ziel{top:0;bottom:0;border-radius:0;background:var(--ink);opacity:1}
 .pegel p{display:flex;justify-content:space-between;gap:2px 14px;flex-wrap:wrap;margin-top:7px;font-size:15px}.pegel p span{color:var(--mute)}
-.fazit{margin-top:14px}.fazit:empty{display:none}.ertrag{margin-top:4px;color:var(--mute)}.ertrag .heat{color:var(--acc);margin-right:.3em}.result .note{margin-top:8px}
+.fazit{margin-top:14px}.fazit:empty{display:none}.ertrag{margin-top:8px;color:var(--mute)}.ertrag .heat{color:var(--acc);margin-right:.3em}.result .note{margin-top:8px}
 .result .acts{margin-top:20px;gap:8px 12px}.result .tasten{margin-top:12px;font-size:15px}
 .rside{display:grid;gap:22px;align-content:start}.result .extra{display:grid;gap:18px}
 .verlauf p{margin-bottom:8px;font-size:15px}.sparkbox{position:relative;padding-right:8px}
@@ -60,5 +75,21 @@ header .rund:hover{background:color-mix(in srgb,var(--bari),transparent 86%)}
 @media(max-width:760px){.opt.stufe>span{display:none}.gname{flex:1 1 0}#hilfe{display:grid}.ghead .kennt{display:none}.stage{scroll-margin-top:8px}.play .scene.strip{height:72px}.play .ghead{padding-block:10px 10px;gap:4px 12px}.gicon{width:52px;height:52px}.gicon .glyph{width:32px;height:32px}
 .stage{min-height:clamp(360px,58vh,560px)}.result .btn.go{flex:1 1 170px}.result .acts{width:100%}}
 @media(max-width:480px){nav a{flex:1 1 auto;padding-inline:1px}.lvl{display:none}#zahn{margin-left:auto!important}header{column-gap:4px}header>.rund+.rund{margin-left:-4px}.sprache{margin-left:6px}}
-@media(max-width:359px){header .logo span{display:none}#voll{display:none}}
+@media(max-width:359px){header .logo{min-width:44px;justify-content:center}header .logo span{display:none}#voll{display:none}}
 .calm *,.calm *::before,.calm *::after{transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important}
+
+/* Handy quer: keine Leiste unten, knapper Kopf, die Bühne füllt das Bild und passt hinein */
+@media(max-height:480px) and (orientation:landscape){
+body{--tabbar:56px}nav{padding-block:4px calc(4px + env(safe-area-inset-bottom,0px))}nav a{flex-direction:row;gap:7px;min-height:44px}nav a svg{width:21px;height:21px}#app>.scene.strip,.scene.strip{height:84px!important}
+body:has(.play){--tabbar:0px}body:has(.play) nav{display:none}
+.play .scene.strip,.play .ghead p{display:none}.play .ghead,.play .opts{margin-block:4px;padding-block:4px}
+.play .stage{min-height:calc(100dvh - 14px);margin-bottom:14px;scroll-margin-top:4px}.play .stage .hud{padding-block:15px 3px;min-height:0;gap:2px 22px}.play .stage .hud b{font-size:20px}.play .stage .hud>*{display:flex;align-items:baseline;gap:6px}
+.stage :is(.nx-feld,.nx-spiel,.nx-denk){min-height:min(300px,calc(100dvh - 90px))!important}
+.stage :is(.pad,.feld,.rfeld,.buehne){min-height:min(300px,calc(100dvh - 130px))!important}.g-farbfalle .wort{min-height:110px!important}
+.g-golem .nx-feld .buehne{min-height:130px!important}.g-golem .nx-feld .unten{min-height:100px}
+.stage :is(.g-sequenz,.g-muster,.g-schulte) .feld{width:min(100%,calc(100dvh - 128px))!important;min-height:0!important}.stage :is(.g-sequenz,.g-muster) .zeile{min-height:0;padding-bottom:6px;font-size:16px}.stage :is(.g-sequenz,.g-muster,.g-schulte) .platz{padding-bottom:18px}
+.stage .g-leertaste .pad{min-height:84px!important;height:84px}.stage .g-leertaste .werk{min-height:120px}.stage .g-leertaste .bett{padding-block:12px 24px}
+.stage .g-reaktion :is(.rfeld,.buehne){min-height:calc(100dvh - 140px)!important}
+}
+.play .ghead :is(p,.rec){color:color-mix(in srgb,var(--mute),var(--ink) 45%)}
+@media(max-height:480px) and (orientation:landscape){.stage .g-rennen .track{gap:3px;padding-top:12px}.stage .g-rennen .road{height:38px}.stage .g-rennen .car{height:36px;width:50px}.stage .g-rennen .who b{font-size:14px}.stage .g-rennen .text{font-size:18px;padding-block:8px}}

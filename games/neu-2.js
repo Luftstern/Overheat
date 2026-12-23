@@ -106,11 +106,19 @@
       ctx.el.innerHTML = N.hud([['p', 0, T('Punkte', 'Points')], ['k', 0, T('in Folge', 'in a row')], ['g', '–', T('genau', 'accuracy')]]) + `<div class="nx-feld nx-spiel" role="application" aria-label="${T(`Trommeln mit den Tasten ${TASTE.join(', ')} oder durch Tippen`, `Drum with the keys ${TASTE.join(', ')} or by tapping`)}"></div>`;
       const feld = $('.nx-feld', ctx.el), set = N.setzer(ctx), F = N.funken(ctx), licht = Array(S).fill(0), LW = S === 2 ? 340 : 400; let LH = 460, LIN = 370, z = 'start', t0 = 0, jetzt = -VOR, letzt = 0, naechst = -16, w = 0, erl = 0, folge = 0, maxF = 0, puls = 0, urteil = null, zahl = [0, 0, 0, 0], versatz = [], ruck = 0;
       const stand = () => Math.round((w / A) * 850 + maxF / A * 150);
+      // Holzfiguren am Rand trommeln mit: Augen und Mund gehen im Takt auf
+      const tiki = (g, c, x, u, k, f, p) => {
+        g.save(); g.translate(x, u); g.scale(k * (1 + p * .03), k * (1 - p * .045)); N.oval(g, 0, -4, 64, 10, 0, c('--rock', -.5, .6)); g.fillStyle = c('--rock2', -.3); V.rund(-46, -168, 92, 170, 24); g.fill(); g.fillStyle = c('--rock2', .02); V.rund(-46, -168, 80, 170, 24); g.fill();
+        g.fillStyle = c(f, -.28); g.beginPath(); for (let i = 0; i < 5; i++) { g.moveTo(-42 + i * 17, -160); g.lineTo(-40 + i * 19 - 6, -204 - (i % 2 ? 0 : 14) - p * 6); g.lineTo(-24 + i * 17, -160); } g.fill(); g.fillStyle = c(f, -.1); V.rund(-46, -164, 84, 15, 6); g.fill();
+        for (const s of [-1, 1]) { N.kreis(g, s * 20 - 5, -112, 15, c('--rock', -.4)); N.kreis(g, s * 20 - 5, -112, 6 + p * 5, c('--lava', p * .4)); } g.fillStyle = c('--rock', -.3); g.beginPath(); g.moveTo(-38, -136); g.lineTo(-5, -122); g.lineTo(28, -136); g.lineTo(28, -128); g.lineTo(-5, -112); g.lineTo(-38, -128); g.fill();
+        const m = 16 + p * 16; g.fillStyle = c('--rock', -.45); V.rund(-31, -78, 52, m + 10, 12); g.fill(); g.fillStyle = c('--c1', -.12); for (let i = 0; i < 4; i++) g.fillRect(-26 + i * 11, -76, 8, 8); g.fillStyle = c(f, -.28); V.rund(-46, -30, 84, 9, 4); g.fill(); g.restore();
+      };
       const zeichne = V => {
-        const g = V.g, c = V.c, p = puls * puls; V.los(); const him = g.createLinearGradient(0, 0, 0, V.ph); him.addColorStop(0, c('--rock', -.3)); him.addColorStop(.7, c('--rock2')); him.addColorStop(1, c('--sky1', -.1)); g.fillStyle = him; g.fillRect(0, 0, V.pw, V.ph);
+        const g = V.g, c = V.c, p = ctx.reduced ? .3 : puls * puls; V.los(); const him = g.createLinearGradient(0, 0, 0, V.ph); him.addColorStop(0, c('--rock', -.3)); him.addColorStop(.7, c('--rock2')); him.addColorStop(1, c('--sky1', -.1)); g.fillStyle = him; g.fillRect(0, 0, V.pw, V.ph);
         // Vulkan im Hintergrund pulsiert mit dem Schlag
         { const m = V.pw / 2, q = V.ph; g.fillStyle = c('--sky2', 0, .12 + p * .16); g.beginPath(); g.arc(m, q * .2, q * (.22 + p * .05), 0, 7); g.fill(); g.fillStyle = c('--rock', -.12); g.beginPath(); g.moveTo(m - q * .95, q); g.quadraticCurveTo(m - q * .3, q * .7, m - q * .13, q * .2); g.lineTo(m + q * .13, q * .2); g.quadraticCurveTo(m + q * .3, q * .7, m + q * .95, q); g.fill(); g.fillStyle = c('--lava', 0, .75 + p * .25); g.beginPath(); g.ellipse(m, q * .2, q * .13, q * (.018 + p * .014), 0, 0, 7); g.fill(); }
-        V.welt(); const sw = LW / S, oben = 24, YU = LH + V.oy / V.s, YO = -V.oy / V.s;
+        V.welt(); { const { l, u } = N.sicht(V); for (const [d, k] of [[.92, .8], [.5, 1]]) if (-l > LW * d - 20) for (const s of [-1, 1]) tiki(g, c, LW / 2 + s * LW * (.5 + d), u + 6, k * LH / 460, d < .9 ? FARBE[s < 0 ? 0 : S - 1] : '--mind', p); }
+        const sw = LW / S, oben = 24, YU = LH + V.oy / V.s, YO = -V.oy / V.s;
         // Bahnen laufen nach oben zusammen
         const X = (b, y) => LW / 2 + (b * sw - LW / 2) * (.52 + .48 * klemm((y - YO) / (LIN - YO), 0, 1.4));
         for (let b = 0; b < S; b++) { g.fillStyle = c(FARBE[b], -.35, .3 + licht[b] * .4); g.beginPath(); g.moveTo(X(b, YO) + 2, YO); g.lineTo(X(b + 1, YO) - 2, YO); g.lineTo(X(b + 1, YU) - 3, YU); g.lineTo(X(b, YU) + 3, YU); g.fill(); }
@@ -128,7 +136,7 @@
       const schlag = b => {
         if (z !== 'spiel' || b < 0 || b >= S) return; licht[b] = 1; const t = (performance.now() - t0) / 1000; let n = null; for (const q of noten) { if (q.ok || q.weg || q.b !== b) continue; if (q.z > t + .17) break; if (Math.abs(q.z - t) <= .17) { n = q; break; } }
         if (!n) { N.ton(130, .06, 'triangle', .2, 90); return; }
-        const d = t - n.z, a = Math.abs(d); n.ok = true; erl++; versatz.push(d); const x = LW / S * (b + .5); folge++; maxF = Math.max(maxF, folge); N.ton(HZ(n.h) * 2, .3, 'triangle', .3); N.ton(HZ(n.h) * 4, .12, 'sine', .1); N.ton(150, .07, 'sine', .25, 70);
+        const d = t - n.z, a = Math.abs(d); n.ok = true; erl++; versatz.push(d); const x = LW / S * (b + .5); folge++; maxF = Math.max(maxF, folge); CK.hitze?.gut(a <= .05 ? 1.2 : .8); N.ton(HZ(n.h) * 2, .3, 'triangle', .3); N.ton(HZ(n.h) * 4, .12, 'sine', .1); N.ton(150, .07, 'sine', .25, 70);
         if (a <= .05) { w += 1; zahl[0]++; sag(T('Perfekt', 'Perfect'), '--sun'); F.add(x, LIN, 14, [V.c(FARBE[b], .3), V.c('--sun')], { v: 280, a0: -2.6, a1: -.5 }); } else if (a <= .1) { w += .7; zahl[1]++; sag(T('Gut', 'Good'), '--c1'); F.add(x, LIN, 6, V.c(FARBE[b]), { v: 190, a0: -2.6, a1: -.5 }); } else { w += .35; zahl[2]++; sag(d < 0 ? T('Etwas früh', 'A bit early') : T('Etwas spät', 'A bit late'), '--sky2'); }
         zeig(); melde();
       };
@@ -180,9 +188,17 @@
         () => { const lu = zw(LW * .15, LW * .85), br = Math.max(68, 100 - f() * 8), v = tempo() * .85; for (let kx = 9; kx < LW; kx += 21) if (Math.abs(kx - lu) > br / 2) warn.push({ t: .75, art: 'o', x: kx, fn(w) { kugel(w.x, -10, Math.PI / 2, v, 9); } }); },
         () => { const sx = zw(LW * .3, LW * .7), n = Math.round(12 + f() * 5), v = tempo() * .95, r = CK.pick([-1, 1]), o = zw(0, 3); warn.push({ t: .8, art: 'k', x: sx, y: 26, fn() { } }); for (let i = 0; i < n; i++) warn.push({ t: .8 + i * .075, art: '', fn() { const w = Math.PI / 2 + Math.sin(o + i * .38 * r) * 1.15; kugel(sx, 26, w, v, 7); } }); }
       ];
+      // Dunkler, kühler Grund, damit Glut und Tropfen sofort auffallen; das Schauspiel steht am Rand.
+      const hang = g => {
+        const c = V.c, { l, r, o, u } = N.sicht(V), st = N.streu, h = u - o, m = LW / 2; g.fillStyle = N.verlauf(g, 0, o, 0, u, c('--rock', -.45), c('--rock', -.1), c('--rock2', -.12)); g.fillRect(l, o, r - l, h);
+        N.schein(g, m, o + h * .42, h * .75, c('--click', -.1, .34), c('--click', 0, 0));
+        for (const [n, y, f, w] of [[9, .1, .05, 60], [8, .02, -.12, 70]]) for (let i = 0; i <= n; i++) N.oval(g, l + (r - l) * (i + st(i + n) * .5) / n, o + h * (y + .05 * st(i + 30)), w * (.9 + st(i + 5)), 20 + 16 * st(i + 11), 0, c('--rock', f));
+        N.kamm(g, l, r, o + h * .8, h * .3, u, c('--rock2', -.28), 3, 110); N.vulkan(g, c, m, o + h * .42, u, h * .12, h * .92, { dunkel: .36 }); N.kamm(g, l, r, o + h * .97, h * .12, u, c('--rock', -.42), 19, 62);
+        for (const s of [-1, 1]) for (let i = 0; i < 7; i++) { const x = s < 0 ? l + st(i) * Math.max(0, -l) : LW + st(i + 9) * Math.max(0, r - LW), y = o + h * (.2 + .7 * st(i + 17)); N.kreis(g, x, y, 1.5 + 2 * st(i + 3), c('--lava', 0, .5)); }
+      };
       const zeichne = V => {
-        const g = V.g, c = V.c; V.los(); const him = g.createLinearGradient(0, 0, 0, V.ph); him.addColorStop(0, c('--sky1', -.45)); him.addColorStop(1, c('--rock2')); g.fillStyle = him; g.fillRect(0, 0, V.pw, V.ph); { const m = V.pw / 2, q = V.ph; g.fillStyle = c('--rock', -.05); g.beginPath(); g.moveTo(m - q * .9, q); g.quadraticCurveTo(m - q * .25, q * .75, m - q * .12, q * .42); g.lineTo(m + q * .12, q * .42); g.quadraticCurveTo(m + q * .25, q * .75, m + q * .9, q); g.fill(); g.fillStyle = c('--click', -.2); g.beginPath(); g.moveTo(m - q * .12, q * .42); g.lineTo(m + q * .12, q * .42); g.lineTo(m + q * .07, q * .53); g.lineTo(m + q * .02, q * .46); g.lineTo(m - q * .04, q * .6); g.lineTo(m - q * .08, q * .47); g.fill(); }
-        V.welt(); if (ruck > 0) g.translate(Math.sin(zeit * 90) * ruck * 6, Math.cos(zeit * 75) * ruck * 4);
+        const g = V.g, c = V.c; V.welt(); (V.schicht = V.schicht || N.schicht(V))('hang', 1, hang);
+        if (ruck > 0) g.translate(Math.sin(zeit * 90) * ruck * 6, Math.cos(zeit * 75) * ruck * 4);
         g.strokeStyle = c('--c1', 0, .3); g.lineWidth = 3; g.setLineDash([3, 9]); g.lineCap = 'round'; V.rund(1.5, 1.5, LW - 3, LH - 3, 14); g.stroke(); g.setLineDash([]);
         for (const w of warn) { if (!w.art) continue; const a = klemm(1 - w.t / .85, .15, 1); g.globalAlpha = a; g.fillStyle = c('--lava'); if (w.art === 'o') { g.beginPath(); g.moveTo(w.x - 7, 4); g.lineTo(w.x + 7, 4); g.lineTo(w.x, 15); g.fill(); } else { g.strokeStyle = c('--lava'); g.lineWidth = 4; g.beginPath(); g.arc(w.x, w.y, 9 + w.t * 34, 0, 7); g.stroke(); g.beginPath(); g.arc(w.x, w.y, 6, 0, 7); g.fill(); } g.globalAlpha = 1; }
         if (tropfen) { const q = tropfen, r = 10 + Math.sin(zeit * 6) * 1.5; if (q.l > 1.2 || Math.sin(zeit * 24) > 0) { g.fillStyle = c('--type', .1); g.beginPath(); g.moveTo(q.x, q.y - r * 1.7); g.quadraticCurveTo(q.x + r * 1.3, q.y - 1, q.x + r * .85, q.y + r * .55); g.arc(q.x, q.y + r * .3, r * .9, .3, Math.PI - .3); g.quadraticCurveTo(q.x - r * 1.3, q.y - 1, q.x, q.y - r * 1.7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(q.x - 3, q.y + 1, 2.6, 0, 7); g.fill(); } }
@@ -205,7 +221,7 @@
           for (const k of kugeln) {
             k.x += k.vx * t; k.y += k.vy * t; const d = Math.hypot(k.x - x, k.y - y) - k.r * .8 - HIT;
             if (d < 0 && schutz <= 0) { k.weg = true; leben--; schutz = 1.6; folge = 0; ruck = 1; set('h', leben); CK.sound('error'); N.puff(.4, .45, 900); F.add(x, y, 26, [V.c('--lava'), V.c('--click'), V.c('--reflex')], { v: 300 }); for (const q of kugeln) if (Math.hypot(q.x - x, q.y - y) < 90) q.weg = true; if (!leben) { ende(); break; } }
-            else if (d < 11 && !k.nah && schutz <= 0) { k.nah = true; knapp++; extra += 3; F.text(k.x, k.y - 14, '+3', V.c('--c1'), 13); N.ton(1200, .04, 'sine', .1); }
+            else if (d < 11 && !k.nah && schutz <= 0) { k.nah = true; knapp++; CK.hitze?.gut(.5); extra += 3; F.text(k.x, k.y - 14, '+3', V.c('--c1'), 13); N.ton(1200, .04, 'sine', .1); }
           }
           kugeln = kugeln.filter(k => !k.weg && k.x > -40 && k.x < LW + 40 && k.y > -40 && k.y < LH + 40);
           if (tropfen) { tropfen.l -= t; if (Math.hypot(tropfen.x - x, tropfen.y - y) < 27) { folge++; tr++; const p = Math.min(50, 10 + folge * 5); extra += p; N.gut(folge + 2); F.text(tropfen.x, tropfen.y - 18, '+' + p, V.c('--type', .4), 19); F.add(tropfen.x, tropfen.y, 12, [V.c('--type'), '#ffffff'], { v: 180 }); tropfen = null; tropfZeit = 1.1; } else if (tropfen.l <= 0) { tropfen = null; folge = 0; tropfZeit = .8; } }

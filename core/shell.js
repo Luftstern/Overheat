@@ -8,7 +8,7 @@
   const isPage = id => id !== 'onkey' && !!pages[id];
 
   const header = () => {
-    const S = CK.S, l = CK.level(), rk = CK.rank(l.l), at = place().id, items = [...new Map(CK.nav.map(n => [n.id, n])).values()].filter(n => isPage(n.id)).sort((a, b) => (a.order || 0) - (b.order || 0));
+    const S = CK.S, l = CK.level(), rk = CK.rank(l.l), wo = place().id, at = /^(waechter|party|chaos|duell)/.test(wo) && !byId[wo] ? 'modi' : wo, items = [...new Map(CK.nav.map(n => [n.id, n])).values()].filter(n => isPage(n.id)).sort((a, b) => (a.order || 0) - (b.order || 0));
     let em = ''; try { em = CK.art && CK.art.emblem ? CK.art.emblem(rk.i) : ''; } catch { }
     const logo = CK.art && CK.art.logo ? CK.art.logo() : '';
     const box = $('#top'), had = box.contains(document.activeElement) && document.activeElement.dataset.f;
@@ -19,11 +19,13 @@
       ${isPage('optionen') ? `<a class="rund" id="zahn" data-f="zahn" href="#optionen"${at === 'optionen' ? ' aria-current="page"' : ''} aria-label="${T('Optionen', 'Options')}" title="${T('Optionen', 'Options')}">${icon('gear')}</a>` : ''}
       <button class="rund" id="ton" data-f="ton" aria-pressed="${!S.cfg.vol}" aria-label="${S.cfg.vol ? T('Ton ausschalten', 'Mute sound') : T('Ton einschalten', 'Unmute sound')}" title="${S.cfg.vol ? T('Ton ausschalten', 'Mute sound') : T('Ton einschalten', 'Unmute sound')}">${icon(S.cfg.vol ? 'sound' : 'mute')}</button>
       <button class="sprache" data-f="spr" lang="${EN ? 'de' : 'en'}" title="${EN ? 'Auf Deutsch umschalten' : 'Switch to English'}" aria-label="${EN ? 'Auf Deutsch umschalten' : 'Switch to English'}"><span${EN ? '' : ' class="an"'}>DE</span><span${EN ? ' class="an"' : ''}>EN</span></button>`;
-    $('.sprache').onclick = () => CK.setLang(EN ? 'de' : 'en');
+    box.style.setProperty('--heiz', (l.have / l.need * 100).toFixed(1) + '%');
+    $('.sprache').onclick = e => CK.setLang(e.target.closest('.sprache span') ? e.target.textContent.toLowerCase() : EN ? 'de' : 'en'); // Klick auf DE heißt Deutsch, Tastatur schaltet um
     if (CK.palette) $('#suchen').onclick = () => CK.palette();
     $('#ton').onclick = () => { if (S.cfg.vol) { S.cfg.volOld = S.cfg.vol; S.cfg.vol = 0; } else S.cfg.vol = S.cfg.volOld > 0 && S.cfg.volOld <= 100 ? S.cfg.volOld : 40; CK.save(); header(); CK.sound('hit'); emit('sound'); };
     if (had) { const f = box.querySelector(`[data-f="${CSS.escape(had)}"]`); if (f) f.focus({ preventScroll: true }); }
   };
+  const STREIF = { rangliste: 'click', modi: 'click', erfolge: 'mind', statistik: 'mind' };
   const emit = CK.emit;
   const go = id => { const t = '#' + (id || 'start'); if (location.hash === t) route(); else location.hash = t; };
   const route = () => {
@@ -31,7 +33,7 @@
     if (g) root.dataset.zone = g.group; else delete root.dataset.zone;
     header();
     if (g) run.showGame(g, play);
-    else { let p; try { p = (isPage(id) ? pages[id] : pages.start)(param); } catch (e) { console.error(e); p = h(`<section class="page"><h1>${T('Diese Seite lässt sich gerade nicht zeigen', 'This page cannot be shown right now')}</h1><p><a href="#start">${T('Zurück zur Insel', 'Back to the island')}</a></p></section>`); } $('#app').replaceChildren(p); }
+    else { let p; try { p = (isPage(id) ? pages[id] : pages.start)(param); } catch (e) { console.error(e); p = h(`<section class="page"><h1>${T('Diese Seite lässt sich gerade nicht zeigen', 'This page cannot be shown right now')}</h1><p><a href="#start">${T('Zurück zur Insel', 'Back to the island')}</a></p></section>`); } if (!p.querySelector('.scene')) try { const s = CK.art.scene({ mode: 'strip', zone: STREIF[id] }); s.classList.add('kopfbild'); p.prepend(s); } catch { } $('#app').replaceChildren(p); }
     document.title = g ? g.name + ' · Overheat' : 'Overheat'; scrollTo(0, 0); emit('route', { id: g || isPage(id) ? id : 'start', game: g || null, param });
   };
   CK.on('sync', () => { if (!run.cur) route(); else { header(); if (run.cur.state === 'idle') run.paintHead(); } });

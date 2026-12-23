@@ -138,15 +138,17 @@
   };
   const oldTasks = () => { const e = h(`<div class="panel aufg"><h2>${T('Aufgaben für heute', 'Tasks for today')}</h2><div class="a3"></div></div>`); $('.a3', e).append(...CK.tasks().map(t => h(`<a class="gl" href="#${t.id || 'spiele'}"><span class="gn"><strong>${esc(CK.taskText(t))}</strong><small>${CK.taskDone(t) ? T('Geschafft', 'Done') : `${num(t.n)} ${T('von', 'of')} ${num(t.goal)}`}</small><span class="bar"><i style="width:${Math.min(100, t.n / t.goal * 100)}%"></i></span></span></a>`))); return e; };
 
+  const schicht = (el, ort, art) => { try { ort.before(CK.art.schicht(art)); } catch (e) { console.warn(e); } };
+  let gesehen = false; // die Kamerafahrt gibt es einmal je Besuch
   CK.pages.start = () => {
     const rec = recent(), first = !rec.length, top = rec[0] || byId.tipptest || games[0], el = h(`<section class="home"><div class="hero"><h1>Overheat</h1><div class="acts"></div></div><p class="hint">${first ? T(`${games.length} Spiele in vier Gebieten.`, `${games.length} games in four areas.`) + ' ' : ''}<span class="maus">${T('Klick ein Gebiet der Insel an oder tipp einfach den Namen eines Spiels.', 'Click an area of the island or just start typing the name of a game.')}</span><span class="hand">${T('Tipp auf ein Gebiet der Insel.', 'Tap an area of the island.')}</span></p><div class="weiter"></div><div class="blocks"></div><div class="neues"></div></section>`);
-    $('.hero', el).prepend(scene({ mode: 'home' }, true));
+    const insel = scene({ mode: 'home' }, true); if (!gesehen && !(CK.calm && CK.calm())) insel.classList.add('auftakt'); gesehen = true; $('.hero', el).prepend(insel);
     const find = h(`<button class="btn">${ico('search')}<span>${T('Suchen', 'Search')}</span></button>`); find.onclick = () => finder();
     $('.hero .acts', el).append(playBtn(top, first ? T('Erste Runde', 'First round') : T('Weiterspielen', 'Keep playing')), diceBtn(T('Zufall', 'Random')), find);
 
     const side = first ? ['cps', 'reaktion', 'sequenz'].map(i => byId[i]).filter(Boolean) : rec.slice(1, 4);
     if (!first && side.length < 3) side.push(...games.filter(g => g !== top && !side.includes(g) && g.par && !CK.plays(g)).slice(0, 3 - side.length));
-    const s = h(`<div class="side"><h2>${first ? T('Oder etwas Kurzes', 'Or something short') : T('Zuletzt gespielt', 'Recently played')}</h2></div>`);
+    const s = h(`<div class="side"><h2>${first ? T('Oder etwas Kurzes', 'Or something short') : side.every(lastPlayed) ? T('Zuletzt gespielt', 'Recently played') : side.some(lastPlayed) ? T('Zuletzt gespielt und neu für dich', 'Recent and new to you') : T('Probier auch', 'Try these')}</h2></div>`);
     s.append(...side.map(g => row(g, first || !lastPlayed(g) ? esc(g.desc) : `${ago(lastPlayed(g))}${g.par ? `, ${T('Rekord', 'best')} ${esc(bestText(g))}` : ''}`)));
     $('.weiter', el).append(feature(top, first ? T('Gut für den Anfang', 'A good first game') : ago(lastPlayed(top))), s);
 
@@ -154,9 +156,11 @@
     blocks.push(oldTasks()); const bx = $('.blocks', el); bx.append(rankBand(), ...blocks);
     // Zwölf Spalten; was in einer Reihe übrig bleibt, bekommt der letzte Block der Reihe.
     let sum = 0, prev = null; const span = (b, n) => { b.style.setProperty('--s', n); }; for (const b of blocks) { const n = +b.dataset.span || 6; if (sum + n > 12) { span(prev, +prev.style.getPropertyValue('--s') + 12 - sum); sum = 0; } span(b, n); sum += n; prev = b; } if (sum < 12) span(prev, +prev.style.getPropertyValue('--s') + 12 - sum);
-    const neu = games.filter(g => g.isNew).sort((a, b) => !!CK.plays(a) - !!CK.plays(b));
+    const neu = games.filter(g => g.isNew).slice(-8).sort((a, b) => !!CK.plays(a) - !!CK.plays(b)); // die zuletzt eingebundenen sind die neuesten
     if (neu.length) { const n = h(`<div><div class="kopf"><h2>${T('Neu auf der Insel', 'New on the island')}</h2><a class="btn" href="#spiele">${T(`Alle ${games.length} Spiele`, `All ${games.length} games`)}</a></div><div class="regal" tabindex="0" role="group" aria-label="${T('Neue Spiele', 'New games')}"></div></div>`); $('.regal', n).append(...neu.map(g => card(g))); $('.neues', el).append(...n.childNodes); }
     else $('.neues', el).append(h(`<a class="btn go" href="#spiele">${T(`Alle ${games.length} Spiele`, `All ${games.length} games`)}</a>`));
+    if (CK.art && CK.art.sicht) [...bx.children].forEach(CK.art.sicht); // Figuren in Blöcken ruhen außerhalb des Bildes
+    schicht(el, $('.blocks', el), 'riff'); schicht(el, $('.neues', el), 'stollen');
     return el;
   };
 
@@ -241,9 +245,9 @@ a.btn,.home .btn,.gebiet .btn,.feat .btn{display:inline-flex;align-items:center;
 .hero h1,.hero .acts{position:absolute;left:max(var(--pad,16px),calc(50vw - var(--wrap,1160px)/2))}.hero h1{top:clamp(14px,2.600vw,34px);font:400 clamp(38px,5.400vw,72px)/1 var(--display,var(--ui));pointer-events:none}.hero .acts{bottom:36px;right:var(--pad,16px);width:fit-content;margin:0}
 .hint{margin-top:16px;font-weight:500;font-size:18px;line-height:1.4}
 .weiter{display:grid;grid-template-columns:minmax(0,1.700fr) minmax(0,1fr);gap:28px;margin-top:22px;align-items:stretch}.side h2{margin:4px 10px 8px}
-.blocks{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-flow:dense;gap:24px;margin-top:36px}.blocks>*{grid-column:span var(--s,6)}.blocks>.rankband{grid-column:1/-1}
+.blocks{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-flow:dense;gap:24px}.blocks>*{grid-column:span var(--s,6)}.blocks>.rankband{grid-column:1/-1}
 .rankband{display:flex;align-items:center;gap:20px;text-decoration:none;padding:8px 0}.rankband .em{flex:none;width:92px}.rankband .em svg{width:92px;height:92px;display:block}.rankband .em:empty{display:none}.rt{flex:1;display:grid;gap:4px}.rt b{font:400 24px/1.1 var(--display,var(--ui))}.rt>span{color:var(--mute)}.rt .bar{height:18px;margin-top:4px}
-.neues{margin-top:44px}.regal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;padding:16px 4px 20px;margin-inline:-4px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.regal .gc{flex:1 0 220px;scroll-snap-align:start}.regal .gc:nth-child(3n+1){flex:1.400 0 300px}.regal .gp{aspect-ratio:auto;height:160px}
+.neues{margin-top:26px}.home .schicht{margin-block:26px 0}.gebiet .scene.strip{height:clamp(170px,23vw,420px)}.scene.strip.kopfbild{height:clamp(104px,13vw,240px);--ab:.7}.scene.kopfbild[data-zone]{--ab:.95}.scene.kopfbild .bild{bottom:calc(max(0px,15cqw - 100cqh)*-1*var(--ab))}.regal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;padding:16px 4px 20px;margin-inline:-4px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.regal .gc{flex:1 0 220px;scroll-snap-align:start}.regal .gc:nth-child(3n+1){flex:1.400 0 300px}.regal .gp{aspect-ratio:auto;height:160px}
 .dice.roll svg{animation:roll .38s linear}@keyframes roll{to{transform:rotate(360deg) scale(1.1)}}
 .a3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:6px 20px;margin:12px -10px 0}
 .hand{display:none}@media(hover:none) and (pointer:coarse){.hand{display:inline}.maus{display:none}}
@@ -254,7 +258,7 @@ a.btn,.home .btn,.gebiet .btn,.feat .btn{display:inline-flex;align-items:center;
 .zs{margin-top:34px}.zk{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap;text-decoration:none;margin-bottom:14px;min-height:44px}.page .zk h2{font:400 clamp(24px,3vw,32px)/1.1 var(--display,var(--ui));margin:0;border-bottom:6px solid var(--zone)}.zk span{color:var(--mute)}.zk:hover h2{border-color:var(--acc)}
 .nix{padding:40px 0;display:grid;gap:12px;justify-items:start}.page .nix h2{margin:0}
 /* Gebiet */
-.gebiet .gkopf>:first-child{--bg:var(--zone)}.page.gebiet .gkopf{position:relative;margin-inline:calc(50% - 50vw);overflow:hidden}.gkt{padding:18px max(var(--pad,16px),calc(50vw - var(--wrap,1160px)/2)) 20px;background:var(--zone);color:var(--zonei)}.gkt h1{font:400 clamp(32px,5vw,56px)/1.05 var(--display,var(--ui));margin:0}.gkt p{margin-top:8px;max-width:60ch;font-weight:500}
+.page.gebiet .gkopf{position:relative;margin-inline:calc(50% - 50vw);overflow:hidden}.gkt{padding:18px max(var(--pad,16px),calc(50vw - var(--wrap,1160px)/2)) 20px;}.gkt h1{font:400 clamp(32px,5vw,56px)/1.05 var(--display,var(--ui));margin:0}.gkt p{margin-top:8px;max-width:60ch;font-weight:500}
 .gtop{display:grid;grid-template-columns:minmax(0,1.700fr) minmax(0,1fr);gap:32px;margin:30px 0 36px;align-items:center}.page .mreihe h2{margin:0 0 12px}.mm{display:flex;flex-wrap:wrap;margin:0 -5px 10px}.mm a{padding:4px 5px;border-radius:10px;min-width:44px;display:grid;place-items:center}.mm a:hover svg{transform:translateY(-3px)}.mreihe .acts{margin-top:14px}
 .nachbar{display:flex;justify-content:space-between;gap:12px;margin:44px 0 10px;width:auto}.nachbar a{display:flex;align-items:center;gap:10px;background:var(--zone);color:var(--zonei);border-radius:18px;padding:14px 20px;min-height:56px;font:400 18px/1.15 var(--display,var(--ui));text-decoration:none;flex:0 1 auto}.nachbar a:hover{background:var(--zone);color:var(--zonei);filter:brightness(1.06)}.nachbar svg{width:22px;height:22px;flex:none}.nachbar a:last-child svg{transform:scaleX(-1)}
 /* Schnellstart */
