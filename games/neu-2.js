@@ -1,19 +1,21 @@
-/* Neue Spiele 2: Lavasprung, Vulkantrommel, Ascheregen, Torwache. Braucht CK.neu aus neu-1.js. */
+/* Neue Spiele 2: Absprung (lavasprung), Takt (takt), Ausweichen (asche), Schleuse (torwache). Braucht CK.neu aus neu-1.js.
+   Eine Bildsprache für alle: heiß und rund = du oder etwas zum Sammeln, kantig in Schriftfarbe = Gefahr. */
 {
   const { T, num, $ } = CK, N = CK.neu, { klemm, zw } = N;
+  N.punkt = (g, x, y, r, f) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   const tippTaste = e => !e.ctrlKey && !e.metaKey && !e.altKey;
 
-  /* ================= Lavasprung ================= */
-  const I_SPRUNG = '<path d="M4 40c4-4 7 4 11 0s7 4 11 0 7 4 11 0 5 2 7 0"/><path d="M4 32V20h10v12M34 32V16h10v16"/><path d="M12 14C16 4 28 2 33 9" stroke-dasharray="3 4"/><circle cx="24" cy="20" r="5"/><path d="M29 20l5 3M19 21l-4 4"/>';
+  /* ================= Absprung ================= */
+  const I_SPRUNG = '<path d="M4 38h12M32 38h12"/><path d="M8 26h12v12H8z"/><path d="M20 20C24 8 34 10 37 28" stroke-dasharray="3 4"/>';
   CK.game({
-    id: 'lavasprung', key: '', name: T('Lavasprung', 'Lava Leap'), group: 'reflex', desc: T('Springen, bis es heiß wird', 'Jump until it gets hot'), scoreLabel: T('Punkte', 'Points'),
-    how: T('Der Gecko läuft von allein. Tippe zum Springen, halte für höhere Sprünge, tippe in der Luft noch einmal. Früchte in Folge zählen immer mehr.', 'The gecko runs by itself. Tap to jump, hold to jump higher, tap again in mid-air. Fruit in a row counts more and more.'),
+    id: 'lavasprung', key: '', name: T('Absprung', 'Leap'), group: 'reflex', desc: T('Über Lücken und Blöcke springen', 'Jump over gaps and blocks'), scoreLabel: T('Punkte', 'Points'),
+    how: T('Dein Block läuft von allein. Tippe zum Springen, halte für höhere Sprünge, tippe in der Luft noch einmal. Kugeln in Folge zählen immer mehr, kantige Hindernisse kosten ein Leben.', 'Your block runs by itself. Tap to jump, hold to jump higher, tap again in mid-air. Orbs in a row count more and more, sharp-edged obstacles cost a life.'),
     icon: I_SPRUNG, isNew: true, tags: ['action', 'arcade'], level: 'stufe', opts: [N.stufe()], better: 'high', par: N.par(1100, 1000, 800), unit: T('Punkte', 'points'),
     mount(ctx) {
       const K = { leicht: { v0: 200, v1: 390, d: 75, h: 3 }, mittel: { v0: 245, v1: 480, d: 60, h: 3 }, schwer: { v0: 300, v1: 560, d: 45, h: 2 } }[ctx.opts.stufe], G = 2300, VJ = 730, LUFT = 2 * VJ / G;
       ctx.el.innerHTML = N.hud([['p', 0, T('Punkte', 'Points')], ['m', '0 m', T('Strecke', 'Distance')], ['h', K.h, T('Leben', 'Lives')]]) + `<div class="nx-feld nx-spiel" role="application" aria-label="${T('Lauf: Leertaste oder Tippen springt', 'Run: space or tap to jump')}"></div>`;
       const feld = $('.nx-feld', ctx.el), set = N.setzer(ctx), F = N.funken(ctx);
-      const boden = [{ x: -300, b: 1000, y: 0 }], hind = [], obst = []; let z = 'start', dist = 0, zeit = 0, y = 0, vy = 0, spruenge = 0, amBoden = true, halt = false, leben = K.h, schutz = 0, punkte = 0, kette = 0, maxK = 0, fr = 0, vorab = 0, ruck = 0, anzS = 0, streck = 0, LW, LH, PX;
+      const spur = [], warm = []; const boden = [{ x: -300, b: 1000, y: 0 }], hind = [], obst = []; let z = 'start', dist = 0, zeit = 0, y = 0, vy = 0, spruenge = 0, amBoden = true, halt = false, leben = K.h, schutz = 0, punkte = 0, kette = 0, maxK = 0, fr = 0, vorab = 0, ruck = 0, anzS = 0, streck = 0, LW, LH, PX;
       const tempo = () => K.v0 + (K.v1 - K.v0) * (1 - Math.exp(-zeit / K.d * 1.6)) + zeit * 1.4;
       // Der Weg entsteht vor dem Bild. Jede Lücke ist mit einem einzelnen Sprung zu schaffen.
       const bau = () => {
@@ -29,24 +31,18 @@
       };
       const unter = x => boden.find(b => x > b.x - 8 && x < b.x + b.b + 8);
       const zeichne = V => {
-        const g = V.g, c = V.c; V.los(); const him = g.createLinearGradient(0, 0, 0, V.ph); him.addColorStop(0, c('--sky1')); him.addColorStop(1, c('--sky2')); g.fillStyle = him; g.fillRect(0, 0, V.pw, V.ph);
-        V.welt(); const XL = -V.ox / V.s, XR = LW - XL, YU = LH + V.oy / V.s, B = LH - 74; if (ruck > 0) g.translate(Math.sin(zeit * 90) * ruck * 5, 0);
-        g.fillStyle = c('--sun'); g.beginPath(); g.arc(LW * .72, B - 150, 40, 0, 7); g.fill();
-        for (const [k, far, hell, ho, w] of [[.08, '--rock2', .22, 150, 430], [.2, '--rock2', 0, 100, 300]]) { g.fillStyle = c(far, hell); const o = (dist * k) % w; for (let x = XL - o - w; x < XR + w; x += w) { g.beginPath(); g.moveTo(x, YU); g.quadraticCurveTo(x + w * .33, B - ho * .3, x + w * .42, B - ho); g.lineTo(x + w * .56, B - ho); g.quadraticCurveTo(x + w * .68, B - ho * .3, x + w * 1.05, YU); g.fill(); if (ho > 120) { g.fillStyle = c('--lava'); g.beginPath(); g.moveTo(x + w * .42, B - ho); g.lineTo(x + w * .56, B - ho); g.lineTo(x + w * .52, B - ho + 26); g.lineTo(x + w * .49, B - ho + 10); g.lineTo(x + w * .45, B - ho + 34); g.fill(); g.fillStyle = c(far, hell); } } }
-        const welle = (dy, f, a) => { g.fillStyle = f; g.beginPath(); g.moveTo(XL - 9, YU + 9); for (let x = XL - 9; x <= XR + 18; x += 9) g.lineTo(x, B + dy + Math.sin((x + dist * a) / 26 + zeit * 2.4) * 5); g.lineTo(XR + 18, YU + 9); g.fill(); };
-        welle(34, c('--click', -.15), .5);
-        for (const b of boden) { const x = b.x - dist + PX; if (x > XR || x + b.b < XL) continue; const o = B - b.y; g.fillStyle = c('--rock'); g.beginPath(); g.moveTo(x, o); g.lineTo(x + b.b, o); g.lineTo(x + b.b - 16, YU + 9); g.lineTo(x + 16, YU + 9); g.fill(); g.fillStyle = c('--rock', .13); g.beginPath(); g.moveTo(x, o); g.lineTo(x + 46, o); g.lineTo(x + 34, YU + 9); g.lineTo(x + 16, YU + 9); g.fill(); g.fillStyle = c('--reflex'); V.rund(x - 5, o - 4, b.b + 10, 15, 7); g.fill(); g.fillStyle = c('--reflex', .3); V.rund(x + 2, o - 2, b.b - 4, 3.5, 2); g.fill(); g.fillStyle = c('--reflex'); for (let q = 14; q < b.b - 10; q += 37) { g.beginPath(); g.arc(x + q, o + 9, 7, 0, 7); g.fill(); } }
-        for (const h of hind) { const x = h.x - dist + PX; if (x > XR + 40 || x < XL - 60) continue; const u = B - h.y;
-          if (h.vogel) { const w = Math.sin(zeit * 13 + h.x) * 11, m = u - 12; g.fillStyle = c('--rock'); g.beginPath(); g.moveTo(x + 8, m); g.quadraticCurveTo(x + 14, m - 16 - w, x + 31, m - 13 - w); g.lineTo(x + 25, m + 2); g.fill(); g.fillStyle = c('--click'); g.beginPath(); g.ellipse(x + 17, m, 17, 9, 0, 0, 7); g.fill(); g.fillStyle = c('--lava'); g.beginPath(); g.moveTo(x + 2, m - 5); g.lineTo(x - 11, m + 1); g.lineTo(x + 2, m + 5); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 7, m - 3, 3, 0, 7); g.fill(); }
-          else { g.fillStyle = c('--c1', -.28); V.rund(x - 3, u - h.h, h.b + 6, h.h + 2, 7); g.fill(); g.fillStyle = c('--c1'); V.rund(x - 3, u - h.h, h.b, h.h + 2, 7); g.fill(); g.fillStyle = c('--click'); V.rund(x - 7, u - h.h - 6, h.b + 14, 10, 4); g.fill(); g.fillStyle = c('--rock'); g.fillRect(x + 2, u - h.h + 12, 6, 5); g.fillRect(x + 14, u - h.h + 12, 6, 5); V.rund(x + 3, u - h.h + 22, 16, 5, 2); g.fill(); } }
-        for (const o of obst) { if (o.weg) continue; const x = o.x - dist + PX; if (x > XR + 9 || x < XL - 20) continue; const yy = B - o.y + Math.sin(zeit * 4 + o.x) * 3; g.fillStyle = c('--rock', -.1); g.beginPath(); g.arc(x, yy, 11, 0, 7); g.fill(); g.fillStyle = c('--mind'); g.beginPath(); g.arc(x, yy, 9, 0, 7); g.fill(); g.fillStyle = c('--reflex', -.2); g.beginPath(); g.ellipse(x + 3, yy - 10, 6, 3, -.5, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x - 3, yy - 3, 2.2, 0, 7); g.fill(); }
-        if (z !== 'ende' && (schutz <= 0 || Math.sin(zeit * 40) > -.3)) { // Gecko
-          g.save(); g.translate(PX, B - y - 15); g.rotate(klemm(-vy / 2200, -.35, .4)); g.scale(1 - streck * .25, 1 + streck * .25); const la = amBoden ? Math.sin(dist / 11) * 8 : 6, f = c('--type'), dk = c('--type', -.35);
-          g.strokeStyle = dk; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(-14, 2); g.quadraticCurveTo(-30, 6, -36, -6 + Math.sin(zeit * 9) * 4); g.stroke(); g.lineWidth = 6; g.beginPath(); g.moveTo(-8, 6); g.lineTo(-8 - la, 14); g.moveTo(8, 6); g.lineTo(8 + la, 14); g.stroke();
-          g.fillStyle = f; g.beginPath(); g.ellipse(0, 1, 19, 11, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(18, -9, 13, 11, 0, 0, 7); g.fill(); g.fillStyle = c('--type', .45); g.beginPath(); g.ellipse(3, 7, 13, 4, 0, 0, 7); g.fill(); g.fillStyle = c('--mind'); for (const q of [-9, 0, 9]) { g.beginPath(); g.arc(q, -5, 2.6, 0, 7); g.fill(); }
-          g.fillStyle = '#fff'; g.beginPath(); g.arc(21, -14, 6, 0, 7); g.fill(); g.fillStyle = '#1b0b18'; g.beginPath(); g.arc(23, -14, 3, 0, 7); g.fill(); g.strokeStyle = '#1b0b18'; g.lineWidth = 2; g.beginPath(); g.moveTo(20, -4); g.lineTo(29, -6); g.stroke(); g.restore();
-        }
-        welle(48, c('--lava'), 1); welle(62, c('--lava', .4), 1.3); F.draw(V);
+        const g = V.g, c = V.c; V.leer(); V.welt(); const XL = -V.ox / V.s, XR = LW - XL, YU = LH + V.oy / V.s, B = LH - 74, ink = c('--ink'), sx = x => x - dist + PX;
+        // Streckenmarken alle 20 m
+        g.fillStyle = c('--line'); for (let m = Math.max(1, Math.ceil((dist - PX + XL) / 500)); sx(m * 500) < XR; m++) { g.fillStyle = c('--line'); g.fillRect(sx(m * 500), -V.oy / V.s, 1, YU + V.oy / V.s); V.text(num(m * 20) + ' m', sx(m * 500) + 7, 14 - V.oy / V.s, Math.max(12, 12 / V.s), c('--mute'), { al: 'left', mono: true, w: 400 }); }
+        for (const b of boden) { const x = sx(b.x); if (x > XR || x + b.b < XL) continue; const o = B - b.y; g.fillStyle = c('--deep'); g.fillRect(x, o, b.b, YU - o + 9); g.fillStyle = c('--mute'); g.fillRect(x, o, b.b, 2); g.fillStyle = c('--line'); g.fillRect(x, o + 2, 1, YU); g.fillRect(x + b.b - 1, o + 2, 1, YU); }
+        // Wo du aufkommst, bleibt die Kante eine Weile heiß.
+        for (const w of warm) { const x = sx(w.x), q = 1 - (zeit - w.t) / 1.6; if (q <= 0 || x < XL - 80) continue; g.globalAlpha = Math.min(1, q * 2); g.fillStyle = CK.heat(q * w.k); const l = Math.max(w.a, w.x - 34 * q), r = Math.min(w.e, w.x + 34 * q); g.fillRect(sx(l), B - w.y, r - l, 4); g.globalAlpha = 1; }
+        for (const h of hind) { const x = sx(h.x); if (x > XR + 40 || x < XL - 60) continue; const u = B - h.y; g.fillStyle = ink; if (h.vogel) { g.beginPath(); g.moveTo(x - 2, u - 12); g.lineTo(x + h.b, u - 24); g.lineTo(x + h.b, u); g.fill(); } else g.fillRect(x, u - h.h, h.b, h.h); }
+        for (const o of obst) { if (o.weg) continue; const x = sx(o.x); if (x > XR + 9 || x < XL - 20) continue; N.punkt(g, x, B - o.y, 7, CK.heat(.86)); }
+        // Spur: Temperatur nach Alter
+        const heiss = .6 + .38 * klemm(kette / 12, 0, 1); g.lineWidth = 3; for (let i = 1; i < spur.length; i++) { const a = spur[i - 1], b = spur[i], q = i / spur.length; g.globalAlpha = q; g.strokeStyle = CK.heat(q * heiss); g.beginPath(); g.moveTo(sx(a.x), B - a.y - 13); g.lineTo(sx(b.x), B - b.y - 13); g.stroke(); } g.globalAlpha = 1;
+        if (z !== 'ende') { const yy = B - y; if (schutz > 0) { g.strokeStyle = CK.heatText(.4); g.lineWidth = 2; g.strokeRect(PX - 12, yy - 25, 24, 24); } else { g.fillStyle = CK.heat(heiss); g.fillRect(PX - 13, yy - 26, 26, 26); } }
+        F.draw(V);
       };
       const V = N.canvas(ctx, feld, V => { mass(V); zeichne(V); }), mass = V => { V.flaeche(172000, 1.25, 2.1); LW = V.lw; LH = V.lh; PX = Math.min(120, LW * .2); }; mass(V); bau();
       const melde = () => {
@@ -55,11 +51,11 @@
       };
       const spring = () => {
         if (z !== 'spiel') return; if (!amBoden && spruenge > 1) { vorab = .12; return; }
-        const zwei = !amBoden; vy = zwei ? VJ * .86 : VJ; spruenge = zwei ? 2 : 1; amBoden = false; halt = true; anzS++; streck = 1; N.ton(zwei ? 420 : 300, .13, 'triangle', .25, zwei ? 760 : 560); F.add(PX, LH - 74 - y, zwei ? 10 : 6, V.c('--c1'), { v: 110, a0: .4, a1: 2.7, g: 200 });
+        const zwei = !amBoden; vy = zwei ? VJ * .86 : VJ; spruenge = zwei ? 2 : 1; amBoden = false; halt = true; anzS++; streck = 1; N.ton(zwei ? 420 : 300, .1, 'triangle', .2, zwei ? 620 : 440); V.hitze(PX, LH - 74 - y, .3, 20);
       };
       const aua = lava => {
-        if (z !== 'spiel') return; leben--; set('h', leben); kette = 0; ruck = 1; schutz = 1.7; CK.sound('error'); N.puff(.4, .4, lava ? 1600 : 700); F.add(PX, LH - 74 - y, 22, [V.c('--lava'), V.c('--sun'), V.c('--click')], { v: 320, a0: -2.7, a1: -.4 });
-        if (leben <= 0) { z = 'ende'; melde(); N.burst(feld, 20); ctx.after(() => ctx.finish({ score: punkte, facts: [[T('Strecke', 'Distance'), num(dist / 25) + ' m'], [T('Früchte', 'Fruit'), num(fr)], [T('Längste Fruchtkette', 'Longest fruit chain'), num(maxK)], [T('Sprünge', 'Jumps'), num(anzS)], [T('Höchsttempo', 'Top speed'), num(tempo() / 25 * 3.6) + ' km/h']] }), 900); }
+        if (z !== 'spiel') return; leben--; set('h', leben); kette = 0; ruck = 1; schutz = 1.7; CK.sound('error'); N.puff(.4, .4, lava ? 1600 : 700); spur.length = 0;
+        if (leben <= 0) { z = 'ende'; melde(); ctx.after(() => ctx.finish({ score: punkte, facts: [[T('Strecke', 'Distance'), num(dist / 25) + ' m'], [T('Kugeln', 'Orbs'), num(fr)], [T('Längste Kette', 'Longest chain'), num(maxK)], [T('Sprünge', 'Jumps'), num(anzS)], [T('Höchsttempo', 'Top speed'), num(tempo() / 25 * 3.6) + ' km/h']] }), 900); }
       };
       let extra = 0;
       const schritt = dt => {
@@ -69,11 +65,11 @@
           if (!amBoden) { vy -= G * t; y += vy * t; }
           const b = unter(dist);
           if (amBoden && (!b || Math.abs(b.y - y) > 2)) { if (b && b.y > y && b.y - y < 14) y = b.y; else { amBoden = false; spruenge = 1; vy = 0; } }
-          else if (!amBoden && b && vy <= 0 && yAlt >= b.y - 14 && y <= b.y) { y = b.y; vy = 0; amBoden = true; spruenge = 0; streck = -.8; F.add(PX, LH - 74 - y, 4, V.c('--c1'), { v: 80, g: 200 }); if (vorab > 0) spring(); }
+          else if (!amBoden && b && vy <= 0 && yAlt >= b.y - 14 && y <= b.y) { y = b.y; vy = 0; amBoden = true; spruenge = 0; streck = -.8; warm.push({ x: dist, y, t: zeit, k: .6 + .4 * klemm(tempo() / K.v1, 0, 1), a: b.x, e: b.x + b.b }); if (warm.length > 8) warm.shift(); V.hitze(PX, LH - 74 - y, .35, 22); if (vorab > 0) spring(); }
           if (y < -46) { aua(true); if (z === 'spiel') { y = -40; vy = 980; spruenge = 1; amBoden = false; halt = true; } }
           if (schutz <= 0) for (const h of hind) if (h.x < dist + 20 && h.x + h.b > dist - 12 && y < h.y + h.h - 5 && y + 24 > h.y) { aua(false); break; }
-          for (const o of obst) if (!o.weg && Math.abs(o.x - dist - 6) < 27 && Math.abs(o.y - y - 14) < 30) { o.weg = true; fr++; kette++; maxK = Math.max(maxK, kette); const p = Math.min(20, 2 + kette); extra += p; N.gut(kette % 15); F.text(o.x - dist + PX, LH - 90 - o.y, '+' + p, V.c('--sun'), 17); F.add(o.x - dist + PX, LH - 74 - o.y, 5, V.c('--mind'), { v: 130 }); } else if (!o.weg && !o.vorbei && o.x < dist - 40) { o.vorbei = true; if (o.y < y + 200) kette = 0; }
-          punkte = Math.floor(dist / 25) + extra; set('p', num(punkte)); set('m', num(dist / 25) + ' m');
+          for (const o of obst) if (!o.weg && Math.abs(o.x - dist - 6) < 27 && Math.abs(o.y - y - 14) < 30) { o.weg = true; fr++; kette++; maxK = Math.max(maxK, kette); const p = Math.min(20, 2 + kette); extra += p; N.gut(kette % 15); F.text(o.x - dist + PX, LH - 90 - o.y, '+' + p, '', 15); V.hitze(o.x - dist + PX, LH - 74 - o.y, .35 + Math.min(.45, kette * .04), 24); } else if (!o.weg && !o.vorbei && o.x < dist - 40) { o.vorbei = true; if (o.y < y + 200) kette = 0; }
+          spur.push({ x: dist, y }); if (spur.length > 34) spur.shift(); punkte = Math.floor(dist / 25) + extra; set('p', num(punkte)); set('m', num(dist / 25) + ' m');
         }
         melde(); zeichne(V);
       };
@@ -86,14 +82,14 @@
     }
   });
 
-  /* ================= Vulkantrommel ================= */
-  const I_TAKT = '<ellipse cx="24" cy="18" rx="16" ry="6"/><path d="M8 18l4 20c3 4 21 4 24 0l4-20M12 38l6-15M36 38l-6-15M24 41V24"/><path d="M8 4l10 10M40 4L30 14"/>';
+  /* ================= Takt ================= */
+  const I_TAKT = '<path d="M12 4v40M36 4v40M24 4v40M6 36h36"/><path d="M13 12h10v5H13zM25 24h10v5H25z"/>';
   CK.game({
-    id: 'takt', key: '', name: T('Vulkantrommel', 'Volcano Drums'), group: 'reflex', desc: T('Im Takt des Vulkans', 'To the beat of the volcano'), scoreLabel: T('Punkte im Takt', 'Rhythm points'),
-    how: T('Schlag die Trommel, wenn der Stein die Linie erreicht. Je genauer du triffst, desto mehr Punkte. Jeder Treffer spielt die Melodie weiter.', 'Hit the drum when the stone reaches the line. The more precise you are, the more points you get. Every hit plays the tune.'),
+    id: 'takt', key: '', name: T('Takt', 'Beat'), group: 'reflex', desc: T('Die Linie genau auf den Schlag treffen', 'Hit the line exactly on the beat'), scoreLabel: T('Punkte im Takt', 'Rhythm points'),
+    how: T('Tippe auf die Bahn oder drück ihre Taste, wenn der Balken die Linie erreicht. Je genauer du triffst, desto mehr Punkte. Jeder Treffer spielt die Melodie weiter.', 'Tap the lane or press its key when the bar reaches the line. The more precise you are, the more points you get. Every hit plays the tune.'),
     icon: I_TAKT, isNew: true, tags: ['musik', 'timing', 'rhythmus'], level: 'stufe', opts: [N.stufe()], better: 'high', par: N.par(760, 730, 680), unit: T('Punkte', 'points'), limit: [0, 1000],
     mount(ctx) {
-      const K = { leicht: { bpm: 96, sp: 2, flug: 1.9 }, mittel: { bpm: 112, sp: 4, flug: 1.55 }, schwer: { bpm: 132, sp: 4, flug: 1.2 } }[ctx.opts.stufe], stufe = ctx.opts.stufe, S = K.sp, SCHLAG = 60 / K.bpm, TAKTE = { leicht: 16, mittel: 20, schwer: 24 }[stufe], FARBE = S === 2 ? ['--type', '--lava'] : ['--type', '--mind', '--click', '--reflex'], TASTE = S === 2 ? ['F', 'J'] : ['D', 'F', 'J', 'K'];
+      const K = { leicht: { bpm: 96, sp: 2, flug: 1.9 }, mittel: { bpm: 112, sp: 4, flug: 1.55 }, schwer: { bpm: 132, sp: 4, flug: 1.2 } }[ctx.opts.stufe], stufe = ctx.opts.stufe, S = K.sp, SCHLAG = 60 / K.bpm, TAKTE = { leicht: 16, mittel: 20, schwer: 24 }[stufe], TASTE = S === 2 ? ['F', 'J'] : ['D', 'F', 'J', 'K'];
       // Stück würfeln: a-Moll-Pentatonik über vier Harmonien, jeder Abschnitt dichter als der davor.
       const AK = CK.pick([[0, 5, 3, 7], [0, 3, 5, 7], [0, 7, 5, 3]]), PEN = [0, 3, 5, 7, 10, 12, 15, 17], noten = [];
       const RASTER = { leicht: [[0, 4, 8, 12], [0, 4, 8, 12], [0, 4, 8, 10, 12], [0, 4, 6, 8, 12]], mittel: [[0, 4, 8, 12], [0, 4, 8, 10, 12], [0, 4, 6, 8, 12, 14], [0, 2, 4, 8, 10, 12], [0, 4, 6, 8, 10, 12, 14]], schwer: [[0, 4, 6, 8, 12], [0, 2, 4, 8, 10, 12, 14], [0, 3, 6, 8, 11, 14], [0, 2, 4, 6, 8, 10, 12, 14], [0, 3, 6, 8, 10, 12, 13, 14]] }[stufe];
@@ -103,31 +99,22 @@
         r.forEach((s, k) => { mel = klemm(mel + MOT[t % 4 < 2 ? 0 : 1][k % 8], 0, 7); if (t === TAKTE - 1 && k === r.length - 1) mel = 5; let b = S === 2 ? (mel + k) % 2 : Math.floor(mel / 2); if (b === vor && CK.rand() < .55) b = (b + CK.pick([1, S - 1])) % S; vor = b; const z = (t * 4 + s / 4) * SCHLAG, h = PEN[mel]; noten.push({ z, b, h }); if (stufe === 'schwer' && f > .3 && s % 8 === 0 && CK.rand() < .4) noten.push({ z, b: (b + 2) % 4, h: h - 5 }); });
       }
       const A = noten.length, LEN = TAKTE * 4 * SCHLAG, HZ = h => 220 * Math.pow(2, h / 12), VOR = 4 * SCHLAG;
-      ctx.el.innerHTML = N.hud([['p', 0, T('Punkte', 'Points')], ['k', 0, T('in Folge', 'in a row')], ['g', '–', T('genau', 'accuracy')]]) + `<div class="nx-feld nx-spiel" role="application" aria-label="${T(`Trommeln mit den Tasten ${TASTE.join(', ')} oder durch Tippen`, `Drum with the keys ${TASTE.join(', ')} or by tapping`)}"></div>`;
-      const feld = $('.nx-feld', ctx.el), set = N.setzer(ctx), F = N.funken(ctx), licht = Array(S).fill(0), LW = S === 2 ? 340 : 400; let LH = 460, LIN = 370, z = 'start', t0 = 0, jetzt = -VOR, letzt = 0, naechst = -16, w = 0, erl = 0, folge = 0, maxF = 0, puls = 0, urteil = null, zahl = [0, 0, 0, 0], versatz = [], ruck = 0;
+      ctx.el.innerHTML = N.hud([['p', 0, T('Punkte', 'Points')], ['k', 0, T('in Folge', 'in a row')], ['g', '–', T('genau', 'accuracy')]]) + `<div class="nx-feld nx-spiel" role="application" aria-label="${T(`Spielen mit den Tasten ${TASTE.join(', ')} oder durch Tippen`, `Play with the keys ${TASTE.join(', ')} or by tapping`)}"></div>`;
+      const feld = $('.nx-feld', ctx.el), set = N.setzer(ctx), F = N.funken(ctx), licht = Array(S).fill(0), LW = S === 2 ? 340 : 400; let LH = 460, LIN = 370, z = 'start', t0 = 0, jetzt = -VOR, letzt = 0, naechst = -16, w = 0, erl = 0, folge = 0, maxF = 0, puls = 0, urteil = null, zahl = [0, 0, 0, 0], versatz = [], mess = [];
       const stand = () => Math.round((w / A) * 850 + maxF / A * 150);
-      // Holzfiguren am Rand trommeln mit: Augen und Mund gehen im Takt auf
-      const tiki = (g, c, x, u, k, f, p) => {
-        g.save(); g.translate(x, u); g.scale(k * (1 + p * .03), k * (1 - p * .045)); N.oval(g, 0, -4, 64, 10, 0, c('--rock', -.5, .6)); g.fillStyle = c('--rock2', -.3); V.rund(-46, -168, 92, 170, 24); g.fill(); g.fillStyle = c('--rock2', .02); V.rund(-46, -168, 80, 170, 24); g.fill();
-        g.fillStyle = c(f, -.28); g.beginPath(); for (let i = 0; i < 5; i++) { g.moveTo(-42 + i * 17, -160); g.lineTo(-40 + i * 19 - 6, -204 - (i % 2 ? 0 : 14) - p * 6); g.lineTo(-24 + i * 17, -160); } g.fill(); g.fillStyle = c(f, -.1); V.rund(-46, -164, 84, 15, 6); g.fill();
-        for (const s of [-1, 1]) { N.kreis(g, s * 20 - 5, -112, 15, c('--rock', -.4)); N.kreis(g, s * 20 - 5, -112, 6 + p * 5, c('--lava', p * .4)); } g.fillStyle = c('--rock', -.3); g.beginPath(); g.moveTo(-38, -136); g.lineTo(-5, -122); g.lineTo(28, -136); g.lineTo(28, -128); g.lineTo(-5, -112); g.lineTo(-38, -128); g.fill();
-        const m = 16 + p * 16; g.fillStyle = c('--rock', -.45); V.rund(-31, -78, 52, m + 10, 12); g.fill(); g.fillStyle = c('--c1', -.12); for (let i = 0; i < 4; i++) g.fillRect(-26 + i * 11, -76, 8, 8); g.fillStyle = c(f, -.28); V.rund(-46, -30, 84, 9, 4); g.fill(); g.restore();
-      };
       const zeichne = V => {
-        const g = V.g, c = V.c, p = ctx.reduced ? .3 : puls * puls; V.los(); const him = g.createLinearGradient(0, 0, 0, V.ph); him.addColorStop(0, c('--rock', -.3)); him.addColorStop(.7, c('--rock2')); him.addColorStop(1, c('--sky1', -.1)); g.fillStyle = him; g.fillRect(0, 0, V.pw, V.ph);
-        // Vulkan im Hintergrund pulsiert mit dem Schlag
-        { const m = V.pw / 2, q = V.ph; g.fillStyle = c('--sky2', 0, .12 + p * .16); g.beginPath(); g.arc(m, q * .2, q * (.22 + p * .05), 0, 7); g.fill(); g.fillStyle = c('--rock', -.12); g.beginPath(); g.moveTo(m - q * .95, q); g.quadraticCurveTo(m - q * .3, q * .7, m - q * .13, q * .2); g.lineTo(m + q * .13, q * .2); g.quadraticCurveTo(m + q * .3, q * .7, m + q * .95, q); g.fill(); g.fillStyle = c('--lava', 0, .75 + p * .25); g.beginPath(); g.ellipse(m, q * .2, q * .13, q * (.018 + p * .014), 0, 0, 7); g.fill(); }
-        V.welt(); { const { l, u } = N.sicht(V); for (const [d, k] of [[.92, .8], [.5, 1]]) if (-l > LW * d - 20) for (const s of [-1, 1]) tiki(g, c, LW / 2 + s * LW * (.5 + d), u + 6, k * LH / 460, d < .9 ? FARBE[s < 0 ? 0 : S - 1] : '--mind', p); }
-        const sw = LW / S, oben = 24, YU = LH + V.oy / V.s, YO = -V.oy / V.s;
-        // Bahnen laufen nach oben zusammen
-        const X = (b, y) => LW / 2 + (b * sw - LW / 2) * (.52 + .48 * klemm((y - YO) / (LIN - YO), 0, 1.4));
-        for (let b = 0; b < S; b++) { g.fillStyle = c(FARBE[b], -.35, .3 + licht[b] * .4); g.beginPath(); g.moveTo(X(b, YO) + 2, YO); g.lineTo(X(b + 1, YO) - 2, YO); g.lineTo(X(b + 1, YU) - 3, YU); g.lineTo(X(b, YU) + 3, YU); g.fill(); }
-        for (let s = Math.ceil(jetzt / SCHLAG); s * SCHLAG < jetzt + K.flug; s++) { const y = YO + (LIN - YO) * (1 - (s * SCHLAG - jetzt) / K.flug); g.fillStyle = c('--c1', 0, s % 4 ? .1 : .3); g.fillRect(X(0, y), y - 1, X(S, y) - X(0, y), s % 4 ? 2 : 3); }
-        g.fillStyle = c('--c1'); V.rund(X(0, LIN) - 8, LIN - 2, X(S, LIN) - X(0, LIN) + 16, 4, 2); g.fill();
-        for (let b = 0; b < S; b++) { const x = (X(b, LIN) + X(b + 1, LIN)) / 2, r = Math.min(44, sw * .42) * (1 + licht[b] * .1 + p * .03); g.fillStyle = c(FARBE[b], -.5); g.beginPath(); g.ellipse(x, LIN + 9, r, r * .5, 0, 0, 7); g.fill(); g.fillStyle = c(FARBE[b], licht[b] * .5); g.beginPath(); g.ellipse(x, LIN + licht[b] * 5, r, r * .5, 0, 0, 7); g.fill(); g.fillStyle = c(FARBE[b], -.6); g.beginPath(); g.ellipse(x, LIN + licht[b] * 5, r * .76, r * .36, 0, 0, 7); g.fill(); if (!N.isTouch()) { g.fillStyle = c('--c1'); V.rund(x - 15, LIN + 34, 30, 30, 8); g.fill(); V.text(TASTE[b], x, LIN + 50, 17, c('--c1i')); } }
-        for (let i = noten.length - 1; i >= 0; i--) { const n = noten[i]; if (n.ok || n.z > jetzt + K.flug) continue; const q = (n.z - jetzt) / K.flug, y = YO + (LIN - YO) * (1 - q); if (y > YU + 30) continue; const x = (X(n.b, y) + X(n.b + 1, y)) / 2, gr = .55 + .45 * klemm(1 - q, 0, 1.1), r = Math.min(34, sw * .34) * gr; if (n.weg) g.globalAlpha = .3; g.fillStyle = c('--rock', -.5); g.beginPath(); g.ellipse(x, y + 5 * gr, r + 2, r * .6, 0, 0, 7); g.fill(); g.fillStyle = c(FARBE[n.b]); g.beginPath(); g.ellipse(x, y, r, r * .56, 0, 0, 7); g.fill(); g.fillStyle = c(FARBE[n.b], .65); g.beginPath(); g.ellipse(x, y - 2 * gr, r * .5, r * .24, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
-        F.draw(V); if (urteil && urteil.l > 0) { g.globalAlpha = Math.min(1, urteil.l * 3); V.text(urteil.t, LW / 2, LIN - 90 - (1 - urteil.l) * 10, 27, c(urteil.f), { rand: c('--rock', -.4), display: true, w: 400 }); g.globalAlpha = 1; } if (folge >= 10) V.text('×' + folge, LW / 2, LIN - 130, 20, c('--sun'), { rand: c('--rock', -.4) });
-        if (jetzt < 0 && z === 'spiel') { const q = Math.ceil(-jetzt / SCHLAG); if (q <= 3) V.text(q, LW / 2, LH * .36, 74, c('--sun'), { display: true, w: 400, rand: c('--rock', -.4) }); }
+        const g = V.g, c = V.c; V.leer(); V.welt(); const sw = LW / S, YU = LH + V.oy / V.s, YO = -V.oy / V.s, XR = (V.pw - V.ox) / V.s, ink = c('--ink'), mute = c('--mute'), breit = XR > LW + 210, Y = q => YO + (LIN - YO) * (1 - q);
+        for (let b = 0; b < S; b++) if (licht[b] > 0) { g.fillStyle = c('--ink', 0, Math.round(licht[b] * 10) / 100); g.fillRect(b * sw, YO, sw, LIN - YO); }
+        g.fillStyle = c('--line'); for (let b = 0; b <= S; b++) g.fillRect(b * sw - .5, YO, 1, YU - YO);
+        for (let s = Math.ceil(jetzt / SCHLAG); s * SCHLAG < jetzt + K.flug; s++) g.fillRect(0, Y((s * SCHLAG - jetzt) / K.flug), LW, s % 4 ? 1 : 2);
+        // Balken: je näher an der Linie, desto heißer. Verpasste bleiben als leerer Umriss.
+        for (let i = noten.length - 1; i >= 0; i--) { const n = noten[i]; if (n.ok || n.z > jetzt + K.flug) continue; const q = (n.z - jetzt) / K.flug, y = Y(q); if (y > YU + 30) continue; const x = n.b * sw + 7, w = sw - 14; if (n.weg) { g.strokeStyle = mute; g.lineWidth = 1; g.strokeRect(x + .5, y - 6.5, w - 1, 13); } else { g.fillStyle = CK.heatText(klemm(1 - q, 0, 1) ** 1.6 * .9); g.fillRect(x, y - 7, w, 14); } }
+        g.fillStyle = ink; g.fillRect(-10, LIN - 1.5, LW + 20, 3);
+        for (let b = 0; b < S; b++) { const x = (b + .5) * sw; if (N.isTouch()) { g.fillStyle = c('--line'); g.fillRect(b * sw + 7, LIN + 10, sw - 14, 40); } else V.text(TASTE[b], x, LIN + 34, 20, licht[b] > .2 ? ink : mute, { mono: true, w: 600 }); }
+        // Abweichung der letzten Anschläge, Mitte = genau auf dem Schlag
+        if (breit) { const m = LW + 125, y = LIN - 1.5, h = 46; g.fillStyle = c('--line'); g.fillRect(m - 85, y, 170, 1); g.fillStyle = mute; g.fillRect(m - .5, y - h, 1, h); V.text(T('früh', 'early'), m - 85, y + 15, 12, mute, { al: 'left', w: 400 }); V.text(T('spät', 'late'), m + 85, y + 15, 12, mute, { al: 'right', w: 400 }); mess.forEach((d, i) => { const q = (i + 1) / mess.length; g.globalAlpha = .25 + .75 * q; g.fillStyle = CK.heatText(1 - Math.abs(d) / .17); g.fillRect(m + d / .17 * 85 - 1, y - h * (.35 + .5 * q), 2, h * (.35 + .5 * q)); }); g.globalAlpha = 1; if (mess.length) { const d = mess[mess.length - 1] * 1000; V.text(`${d < 0 ? '−' : '+'}${num(Math.abs(d))} ms`, m, y - h - 14, 15, ink, { mono: true }); } }
+        F.draw(V); if (urteil && urteil.l > 0) { g.globalAlpha = Math.min(1, urteil.l * 3); breit ? V.text(urteil.t, -34, LIN, 20, urteil.f, { w: 600, al: 'right' }) : V.text(urteil.t, LW / 2, LIN - 78, 22, urteil.f, { w: 600 }); g.globalAlpha = 1; } if (folge >= 10) breit ? V.text(num(folge), -34, LIN - 46, 52, CK.heatText(.4 + Math.min(.6, folge / A)), { display: true, al: 'right' }) : V.text(num(folge), LW / 2, LIN - 116, 34, CK.heatText(.4 + Math.min(.6, folge / A)), { display: true });
+        if (jetzt < 0 && z === 'spiel') { const q = Math.ceil(-jetzt / SCHLAG); if (q <= 3) V.text(q, LW / 2, LH * .4, 84, ink, { display: true }); }
       };
       const V = N.canvas(ctx, feld, V => { mass(V); zeichne(V); }), mass = V => { LH = klemm(LW * V.ph / V.pw, 400, 620); V.fest(LW, LH); LIN = LH - (N.isTouch() ? 62 : 86); }; mass(V);
       const melde = () => { const n = noten.filter(n => !n.ok && !n.weg).slice(0, 2); N.daten(feld, { zustand: z, zeit: jetzt.toFixed(3), naechste: n[0] ? n[0].z.toFixed(3) : '', bahn: n[0] ? n[0].b : '', punkte: stand() }); };
@@ -136,8 +123,8 @@
       const schlag = b => {
         if (z !== 'spiel' || b < 0 || b >= S) return; licht[b] = 1; const t = (performance.now() - t0) / 1000; let n = null; for (const q of noten) { if (q.ok || q.weg || q.b !== b) continue; if (q.z > t + .17) break; if (Math.abs(q.z - t) <= .17) { n = q; break; } }
         if (!n) { N.ton(130, .06, 'triangle', .2, 90); return; }
-        const d = t - n.z, a = Math.abs(d); n.ok = true; erl++; versatz.push(d); const x = LW / S * (b + .5); folge++; maxF = Math.max(maxF, folge); CK.hitze?.gut(a <= .05 ? 1.2 : .8); N.ton(HZ(n.h) * 2, .3, 'triangle', .3); N.ton(HZ(n.h) * 4, .12, 'sine', .1); N.ton(150, .07, 'sine', .25, 70);
-        if (a <= .05) { w += 1; zahl[0]++; sag(T('Perfekt', 'Perfect'), '--sun'); F.add(x, LIN, 14, [V.c(FARBE[b], .3), V.c('--sun')], { v: 280, a0: -2.6, a1: -.5 }); } else if (a <= .1) { w += .7; zahl[1]++; sag(T('Gut', 'Good'), '--c1'); F.add(x, LIN, 6, V.c(FARBE[b]), { v: 190, a0: -2.6, a1: -.5 }); } else { w += .35; zahl[2]++; sag(d < 0 ? T('Etwas früh', 'A bit early') : T('Etwas spät', 'A bit late'), '--sky2'); }
+        const d = t - n.z, a = Math.abs(d); n.ok = true; erl++; versatz.push(d); mess.push(d); if (mess.length > 24) mess.shift(); const x = LW / S * (b + .5); folge++; maxF = Math.max(maxF, folge); CK.hitze?.gut(a <= .05 ? 1.2 : .8); N.ton(HZ(n.h) * 2, .3, 'triangle', .3); N.ton(HZ(n.h) * 4, .12, 'sine', .1); N.ton(150, .07, 'sine', .25, 70);
+        if (a <= .05) { w += 1; zahl[0]++; sag(T('Perfekt', 'Perfect'), CK.heatText(1)); V.hitze(x, LIN, .85, LW / S * .5); } else if (a <= .1) { w += .7; zahl[1]++; sag(T('Gut', 'Good'), CK.heatText(.6)); V.hitze(x, LIN, .55, LW / S * .4); } else { w += .35; zahl[2]++; sag(d < 0 ? T('Etwas früh', 'A bit early') : T('Etwas spät', 'A bit late'), V.c('--ink')); V.hitze(x, LIN, .28, LW / S * .35); }
         zeig(); melde();
       };
       // Begleitung wird in Sechzehnteln kurz im Voraus an die Audio-Uhr gegeben, damit sie nicht wackelt.
@@ -149,17 +136,17 @@
       };
       const fertig = () => {
         z = 'ende'; melde(); const m = versatz.length ? versatz.reduce((a, b) => a + b, 0) / versatz.length * 1000 : 0, voll = zahl[3] === 0;
-        if (voll) { CK.fx?.confetti?.(); CK.fx?.erupt?.(.8); } ctx.finish({ score: stand(), note: voll ? T('Kein einziger Stein verpasst.', 'You did not miss a single stone.') : '', facts: [[T('Perfekt', 'Perfect'), `${num(zahl[0])}/${num(A)}`], [T('Längste Folge', 'Longest streak'), num(maxF)], [T('Verpasst', 'Missed'), num(zahl[3])], [m < 0 ? T('Im Schnitt zu früh', 'Early on average') : T('Im Schnitt zu spät', 'Late on average'), num(Math.abs(m)) + ' ms']] });
+        ctx.finish({ score: stand(), note: voll ? T('Kein einziger Balken verpasst.', 'You did not miss a single bar.') : '', facts: [[T('Perfekt', 'Perfect'), `${num(zahl[0])}/${num(A)}`], [T('Längste Folge', 'Longest streak'), num(maxF)], [T('Verpasst', 'Missed'), num(zahl[3])], [m < 0 ? T('Im Schnitt zu früh', 'Early on average') : T('Im Schnitt zu spät', 'Late on average'), num(Math.abs(m)) + ' ms']] });
       };
       const schritt = (dt, uhr) => {
         const n = performance.now(), t = dt / 1000; if (n - letzt > 400) t0 += n - letzt; letzt = n; jetzt = (n - t0) / 1000; for (let b = 0; b < S; b++) licht[b] = Math.max(0, licht[b] - t * 6); if (urteil) urteil.l -= t * 2;
         const ph = jetzt / SCHLAG; puls = 1 - (ph - Math.floor(ph)); F.step(t); let lat = 0; try { const a = N.audio(); lat = a ? Math.min(.15, a.outputLatency || a.baseLatency || 0) : 0; } catch { }
         while (naechst * SCHLAG / 4 < jetzt + .14 + lat) { klang(naechst, naechst * SCHLAG / 4 - jetzt - lat); naechst++; }
-        for (const q of noten) { if (q.z > jetzt - .17) break; if (!q.ok && !q.weg) { q.weg = true; erl++; zahl[3]++; folge = 0; sag(T('Verpasst', 'Missed'), '--click'); zeig(); } }
+        for (const q of noten) { if (q.z > jetzt - .17) break; if (!q.ok && !q.weg) { q.weg = true; erl++; zahl[3]++; folge = 0; sag(T('Verpasst', 'Missed'), V.c('--mute')); zeig(); } }
         melde(); zeichne(V); if (jetzt > LEN + .4) { fertig(); return false; }
       };
       zeichne(V); melde();
-      N.los(ctx, feld, { icon: I_TAKT, text: N.isTouch() ? T('Tippe auf die Trommel, wenn der Stein sie erreicht. Mit Ton macht es mehr Spaß.', 'Tap the drum when the stone reaches it. More fun with sound on.') : T(`Tasten ${TASTE.join(' ')} oder klicken, wenn der Stein die Linie erreicht. Mit Ton macht es mehr Spaß.`, `Press ${TASTE.join(' ')} or click when the stone reaches the line. More fun with sound on.`), fn() {
+      N.los(ctx, feld, { icon: I_TAKT, text: N.isTouch() ? T('Tippe auf die Bahn, wenn der Balken die Linie erreicht. Mit Ton geht es leichter.', 'Tap the lane when the bar reaches the line. It is easier with sound on.') : T(`Tasten ${TASTE.join(' ')} oder klicken, wenn der Balken die Linie erreicht. Mit Ton geht es leichter.`, `Press ${TASTE.join(' ')} or click when the bar reaches the line. It is easier with sound on.`), fn() {
         z = 'spiel'; letzt = performance.now(); t0 = letzt + VOR * 1000; ctx.frame(schritt);
         ctx.on(feld, 'pointerdown', e => { if (e.button) return; const r = feld.getBoundingClientRect(); schlag(klemm(Math.floor(((e.clientX - r.left - V.ox) / V.s) / (LW / S)), 0, S - 1)); });
         const PF = S === 2 ? { ArrowLeft: 0, ArrowRight: 1 } : { ArrowLeft: 0, ArrowDown: 1, ArrowUp: 2, ArrowRight: 3 };
@@ -168,15 +155,15 @@
     }
   });
 
-  /* ================= Ascheregen ================= */
-  const I_ASCHE = '<circle cx="24" cy="36" r="5"/><path d="M8 6l5 9M40 6l-5 9M24 4v11"/><circle cx="14" cy="19" r="3.5"/><circle cx="34" cy="19" r="3.5"/><circle cx="24" cy="20" r="3.5"/><path d="M8 36h7M33 36h7M11 33l-3 3 3 3M37 33l3 3-3 3"/>';
+  /* ================= Ausweichen ================= */
+  const I_ASCHE = '<circle cx="24" cy="35" r="5"/><circle cx="24" cy="35" r="10"/><path d="M7 5l9 3-6 6zM41 5l-9 3 6 6zM24 18l-4-9h8z"/>';
   CK.game({
-    id: 'asche', key: '', name: T('Ascheregen', 'Ashfall'), group: 'reflex', desc: T('Ausweichen, was das Zeug hält', 'Dodge for dear life'), scoreLabel: T('Punkte', 'Points'),
-    how: T('Weich den Glutbrocken aus und sammle Wassertropfen. Knapp vorbei gibt Extrapunkte. Der Vulkan wirft immer schneller.', 'Dodge the embers and collect water drops. Near misses give extra points. The volcano keeps throwing faster.'),
+    id: 'asche', key: '', name: T('Ausweichen', 'Dodge'), group: 'reflex', desc: T('Zwischen den Splittern durchkommen', 'Thread your way between shards'), scoreLabel: T('Punkte', 'Points'),
+    how: T('Weich den spitzen Splittern aus und sammle die heißen Kugeln. Nur dein Kern zählt als Treffer, knapp vorbei gibt Extrapunkte. Es kommen immer mehr und schneller.', 'Dodge the pointed shards and collect the hot orbs. Only your core counts as a hit, near misses give extra points. More and more come, faster and faster.'),
     icon: I_ASCHE, isNew: true, quick: true, tags: ['action', 'ausweichen'], level: 'stufe', opts: [N.stufe()], better: 'high', par: N.par(700, 550, 420), unit: T('Punkte', 'points'),
     mount(ctx) {
       const K = { leicht: { v: 105, p: 1.75, h: 3, s: 45 }, mittel: { v: 135, p: 1.4, h: 3, s: 36 }, schwer: { v: 170, p: 1.15, h: 2, s: 30 } }[ctx.opts.stufe];
-      ctx.el.innerHTML = N.hud([['p', 0, T('Punkte', 'Points')], ['s', num(0, 1) + ' s', T('überlebt', 'survived')], ['h', K.h, T('Leben', 'Lives')]]) + `<div class="nx-feld nx-spiel" role="application" aria-label="${T('Figur mit Maus, Finger oder Pfeiltasten bewegen', 'Move with mouse, finger or arrow keys')}"></div>`;
+      ctx.el.innerHTML = N.hud([['p', 0, T('Punkte', 'Points')], ['s', num(0, 1) + ' s', T('überlebt', 'survived')], ['h', K.h, T('Leben', 'Lives')]]) + `<div class="nx-feld nx-spiel" role="application" aria-label="${T('Punkt mit Maus, Finger oder Pfeiltasten bewegen', 'Move with mouse, finger or arrow keys')}"></div>`;
       const feld = $('.nx-feld', ctx.el), set = N.setzer(ctx), F = N.funken(ctx); let z = 'start', zeit = 0, x, y, zx, zy, leben = K.h, schutz = 0, kugeln = [], warn = [], tropfen = null, naechst = .9, letzt = -1, extra = 0, knapp = 0, tr = 0, ruck = 0, LW, LH, tasten = new Set(), folge = 0, tropfZeit = 1.5, tonZ = 0;
       const R = 11, HIT = 7, f = () => 1 + zeit / K.s, tempo = () => K.v * Math.min(2.1, .9 + .35 * f());
       const kugel = (kx, ky, w, v, r = 8) => { if (kugeln.length < 160) kugeln.push({ x: kx, y: ky, vx: Math.cos(w) * v, vy: Math.sin(w) * v, r, a: Math.random() * 6 }); };
@@ -188,24 +175,16 @@
         () => { const lu = zw(LW * .15, LW * .85), br = Math.max(68, 100 - f() * 8), v = tempo() * .85; for (let kx = 9; kx < LW; kx += 21) if (Math.abs(kx - lu) > br / 2) warn.push({ t: .75, art: 'o', x: kx, fn(w) { kugel(w.x, -10, Math.PI / 2, v, 9); } }); },
         () => { const sx = zw(LW * .3, LW * .7), n = Math.round(12 + f() * 5), v = tempo() * .95, r = CK.pick([-1, 1]), o = zw(0, 3); warn.push({ t: .8, art: 'k', x: sx, y: 26, fn() { } }); for (let i = 0; i < n; i++) warn.push({ t: .8 + i * .075, art: '', fn() { const w = Math.PI / 2 + Math.sin(o + i * .38 * r) * 1.15; kugel(sx, 26, w, v, 7); } }); }
       ];
-      // Dunkler, kühler Grund, damit Glut und Tropfen sofort auffallen; das Schauspiel steht am Rand.
-      const hang = g => {
-        const c = V.c, { l, r, o, u } = N.sicht(V), st = N.streu, h = u - o, m = LW / 2; g.fillStyle = N.verlauf(g, 0, o, 0, u, c('--rock', -.45), c('--rock', -.1), c('--rock2', -.12)); g.fillRect(l, o, r - l, h);
-        N.schein(g, m, o + h * .42, h * .75, c('--click', -.1, .34), c('--click', 0, 0));
-        for (const [n, y, f, w] of [[9, .1, .05, 60], [8, .02, -.12, 70]]) for (let i = 0; i <= n; i++) N.oval(g, l + (r - l) * (i + st(i + n) * .5) / n, o + h * (y + .05 * st(i + 30)), w * (.9 + st(i + 5)), 20 + 16 * st(i + 11), 0, c('--rock', f));
-        N.kamm(g, l, r, o + h * .8, h * .3, u, c('--rock2', -.28), 3, 110); N.vulkan(g, c, m, o + h * .42, u, h * .12, h * .92, { dunkel: .36 }); N.kamm(g, l, r, o + h * .97, h * .12, u, c('--rock', -.42), 19, 62);
-        for (const s of [-1, 1]) for (let i = 0; i < 7; i++) { const x = s < 0 ? l + st(i) * Math.max(0, -l) : LW + st(i + 9) * Math.max(0, r - LW), y = o + h * (.2 + .7 * st(i + 17)); N.kreis(g, x, y, 1.5 + 2 * st(i + 3), c('--lava', 0, .5)); }
-      };
       const zeichne = V => {
-        const g = V.g, c = V.c; V.welt(); (V.schicht = V.schicht || N.schicht(V))('hang', 1, hang);
-        if (ruck > 0) g.translate(Math.sin(zeit * 90) * ruck * 6, Math.cos(zeit * 75) * ruck * 4);
-        g.strokeStyle = c('--c1', 0, .3); g.lineWidth = 3; g.setLineDash([3, 9]); g.lineCap = 'round'; V.rund(1.5, 1.5, LW - 3, LH - 3, 14); g.stroke(); g.setLineDash([]);
-        for (const w of warn) { if (!w.art) continue; const a = klemm(1 - w.t / .85, .15, 1); g.globalAlpha = a; g.fillStyle = c('--lava'); if (w.art === 'o') { g.beginPath(); g.moveTo(w.x - 7, 4); g.lineTo(w.x + 7, 4); g.lineTo(w.x, 15); g.fill(); } else { g.strokeStyle = c('--lava'); g.lineWidth = 4; g.beginPath(); g.arc(w.x, w.y, 9 + w.t * 34, 0, 7); g.stroke(); g.beginPath(); g.arc(w.x, w.y, 6, 0, 7); g.fill(); } g.globalAlpha = 1; }
-        if (tropfen) { const q = tropfen, r = 10 + Math.sin(zeit * 6) * 1.5; if (q.l > 1.2 || Math.sin(zeit * 24) > 0) { g.fillStyle = c('--type', .1); g.beginPath(); g.moveTo(q.x, q.y - r * 1.7); g.quadraticCurveTo(q.x + r * 1.3, q.y - 1, q.x + r * .85, q.y + r * .55); g.arc(q.x, q.y + r * .3, r * .9, .3, Math.PI - .3); g.quadraticCurveTo(q.x - r * 1.3, q.y - 1, q.x, q.y - r * 1.7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(q.x - 3, q.y + 1, 2.6, 0, 7); g.fill(); } }
-        for (const k of kugeln) { const w = Math.atan2(k.vy, k.vx); g.fillStyle = c('--click'); g.beginPath(); g.arc(k.x, k.y, k.r, w - 1.5, w + 1.5); g.lineTo(k.x - Math.cos(w) * k.r * 2.3, k.y - Math.sin(w) * k.r * 2.3); g.fill(); g.fillStyle = c('--lava'); g.beginPath(); g.arc(k.x, k.y, k.r * .72, 0, 7); g.fill(); g.fillStyle = c('--sun', .5); g.beginPath(); g.arc(k.x + k.r * .15, k.y - k.r * .15, k.r * .34, 0, 7); g.fill(); }
-        if (z !== 'ende' && (schutz <= 0 || Math.sin(zeit * 40) > -.3)) { // Frosch
-          const lx = klemm((zx - x) / 30, -1, 1); g.fillStyle = c('--rock', -.5, .5); g.beginPath(); g.ellipse(x, y + 13, 13, 4, 0, 0, 7); g.fill(); g.fillStyle = c('--reflex', -.3); for (const s of [-1, 1]) { g.beginPath(); g.ellipse(x + s * 11, y + 8, 6, 4.5, s * .5, 0, 7); g.fill(); } g.fillStyle = c('--reflex', .08); g.beginPath(); g.ellipse(x, y + 1, 13.5, 11, 0, 0, 7); g.fill(); g.fillStyle = c('--c1'); g.beginPath(); g.ellipse(x, y + 5, 8.5, 5.5, 0, 0, 7); g.fill(); for (const s of [-1, 1]) { g.fillStyle = c('--reflex', .08); g.beginPath(); g.arc(x + s * 6.5, y - 9, 5.8, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + s * 6.5, y - 9.5, 4, 0, 7); g.fill(); g.fillStyle = '#1b0b18'; g.beginPath(); g.arc(x + s * 6.5 + lx * 1.8, y - 9.5, 2.1, 0, 7); g.fill(); }
-        }
+        const g = V.g, c = V.c, ink = c('--ink'), mute = c('--mute'); V.leer(); V.welt();
+        g.strokeStyle = c('--line'); g.lineWidth = 1; g.strokeRect(.5, .5, LW - 1, LH - 1);
+        g.save(); g.beginPath(); g.rect(0, 0, LW, LH); g.clip();
+        // Ankündigungen: Strich am Rand oder ein Ring, der sich zuzieht
+        for (const w of warn) { if (!w.art) continue; g.globalAlpha = klemm(1 - w.t / .85, .2, 1); g.strokeStyle = g.fillStyle = ink; if (w.art === 'o') g.fillRect(w.x - 1, 0, 2, 6 + 16 * klemm(1 - w.t / .85, 0, 1)); else { g.lineWidth = 1.5; g.beginPath(); g.arc(w.x, w.y, 6 + w.t * 40, 0, 7); g.stroke(); N.punkt(g, w.x, w.y, 2.5, ink); } g.globalAlpha = 1; }
+        if (tropfen) { const q = tropfen; N.punkt(g, q.x, q.y, 9, CK.heat(.9)); g.strokeStyle = CK.heat(.9); g.lineWidth = 2; g.beginPath(); g.arc(q.x, q.y, 15, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * klemm(q.l / 5, 0, 1)); g.stroke(); }
+        g.fillStyle = ink; g.beginPath(); for (const k of kugeln) { const v = Math.hypot(k.vx, k.vy) || 1, a = k.vx / v * k.r, b = k.vy / v * k.r; g.moveTo(k.x + a * 1.25, k.y + b * 1.25); g.lineTo(k.x - a - b * .85, k.y - b + a * .85); g.lineTo(k.x - a + b * .85, k.y - b - a * .85); g.closePath(); } g.fill(); g.restore();
+        if (z !== 'ende') { const w = .62 + .36 * klemm(folge / 8, 0, 1); g.strokeStyle = schutz > 0 ? mute : ink; g.lineWidth = 1.5; if (schutz > 0) g.setLineDash([4, 4]); g.beginPath(); g.arc(x, y, R + 1, 0, 7); g.stroke(); g.setLineDash([]); if (schutz <= 0) N.punkt(g, x, y, HIT, CK.heat(w)); }
+        if (ruck > 0) { g.globalAlpha = ruck; g.strokeStyle = ink; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 20 + 70 * (1 - ruck), 0, 7); g.stroke(); g.globalAlpha = 1; } // zeigt, welche Splitter der Treffer weggeräumt hat
         F.draw(V);
       };
       const mass = V => { const a = LW, b = LH; V.flaeche(150000, .78, 1.6); LW = V.lw; LH = V.lh; if (a) { x *= LW / a; y *= LH / b; zx = x; zy = y; } else { x = zx = LW / 2; y = zy = LH * .75; } };
@@ -220,17 +199,17 @@
           for (const w of warn) { w.t -= t; if (w.t <= 0) { w.fn(w); w.weg = true; if (w.art && tonZ <= 0) { tonZ = .12; N.ton(170, .12, 'square', .07, 80); } } } warn = warn.filter(w => !w.weg);
           for (const k of kugeln) {
             k.x += k.vx * t; k.y += k.vy * t; const d = Math.hypot(k.x - x, k.y - y) - k.r * .8 - HIT;
-            if (d < 0 && schutz <= 0) { k.weg = true; leben--; schutz = 1.6; folge = 0; ruck = 1; set('h', leben); CK.sound('error'); N.puff(.4, .45, 900); F.add(x, y, 26, [V.c('--lava'), V.c('--click'), V.c('--reflex')], { v: 300 }); for (const q of kugeln) if (Math.hypot(q.x - x, q.y - y) < 90) q.weg = true; if (!leben) { ende(); break; } }
-            else if (d < 11 && !k.nah && schutz <= 0) { k.nah = true; knapp++; CK.hitze?.gut(.5); extra += 3; F.text(k.x, k.y - 14, '+3', V.c('--c1'), 13); N.ton(1200, .04, 'sine', .1); }
+            if (d < 0 && schutz <= 0) { k.weg = true; leben--; schutz = 1.6; folge = 0; ruck = 1; set('h', leben); CK.sound('error'); N.puff(.4, .45, 900); for (const q of kugeln) if (Math.hypot(q.x - x, q.y - y) < 90) q.weg = true; if (!leben) { ende(); break; } }
+            else if (d < 11 && !k.nah && schutz <= 0) { k.nah = true; knapp++; CK.hitze?.gut(.5); extra += 3; F.text(k.x, k.y - 14, '+3', '', 13); V.hitze(k.x, k.y, .4, 18); N.ton(1200, .04, 'sine', .1); }
           }
           kugeln = kugeln.filter(k => !k.weg && k.x > -40 && k.x < LW + 40 && k.y > -40 && k.y < LH + 40);
-          if (tropfen) { tropfen.l -= t; if (Math.hypot(tropfen.x - x, tropfen.y - y) < 27) { folge++; tr++; const p = Math.min(50, 10 + folge * 5); extra += p; N.gut(folge + 2); F.text(tropfen.x, tropfen.y - 18, '+' + p, V.c('--type', .4), 19); F.add(tropfen.x, tropfen.y, 12, [V.c('--type'), '#ffffff'], { v: 180 }); tropfen = null; tropfZeit = 1.1; } else if (tropfen.l <= 0) { tropfen = null; folge = 0; tropfZeit = .8; } }
+          if (tropfen) { tropfen.l -= t; if (Math.hypot(tropfen.x - x, tropfen.y - y) < 27) { folge++; tr++; const p = Math.min(50, 10 + folge * 5); extra += p; N.gut(folge + 2); F.text(tropfen.x, tropfen.y - 20, '+' + p, '', 17); V.hitze(tropfen.x, tropfen.y, .45 + Math.min(.45, folge * .06), 36); tropfen = null; tropfZeit = 1.1; } else if (tropfen.l <= 0) { tropfen = null; folge = 0; tropfZeit = .8; } }
           else if ((tropfZeit -= t) <= 0) { let q; do q = { x: zw(26, LW - 26), y: zw(LH * .22, LH - 26), l: 5 }; while (Math.hypot(q.x - x, q.y - y) < 110); tropfen = q; }
           set('p', num(punkte())); set('s', num(zeit, 1) + ' s');
         }
-        melde(); zeichne(V);
+        if (z === 'spiel' && schutz <= 0 && !ctx.reduced) V.hitze(x, y, .045 + .03 * klemm(folge / 8, 0, 1), 15); melde(); zeichne(V);
       };
-      const ende = () => { z = 'ende'; melde(); ctx.after(() => ctx.finish({ score: punkte(), facts: [[T('Überlebt', 'Survived'), num(zeit, 1) + ' s'], [T('Tropfen', 'Drops'), num(tr)], [T('Knapp vorbei', 'Near misses'), num(knapp)], [T('Treffer kassiert', 'Hits taken'), num(K.h)]] }), 850); };
+      const ende = () => { z = 'ende'; melde(); ctx.after(() => ctx.finish({ score: punkte(), facts: [[T('Überlebt', 'Survived'), num(zeit, 1) + ' s'], [T('Kugeln', 'Orbs'), num(tr)], [T('Knapp vorbei', 'Near misses'), num(knapp)], [T('Treffer kassiert', 'Hits taken'), num(K.h)]] }), 850); };
       zeichne(V); melde();
       N.los(ctx, feld, { icon: I_ASCHE, text: T('Maus, Finger irgendwo auf dem Feld ziehen oder Pfeiltasten.', 'Move the mouse, drag a finger anywhere on the field, or use the arrow keys.'), fn() {
         z = 'spiel'; ctx.frame(schritt); let fi = null; const grenz = () => { zx = klemm(zx, R, LW - R); zy = klemm(zy, R + 4, LH - R); };
@@ -241,67 +220,66 @@
     }
   });
 
-  /* ================= Torwache ================= */
-  const I_TOR = '<path d="M6 42V16l6-8h24l6 8v26"/><path d="M14 42V24a10 10 0 0 1 20 0v18"/><path d="M19 33l4 4 7-9"/><path d="M4 42h40"/>';
-  const TIERE = {
-    krabbe: [T('Krabben', 'crabs'), f => `<path d="M34 92l-16 14M42 100l-10 16M106 92l16 14M98 100l10 16" stroke="${f[1]}" stroke-width="8" stroke-linecap="round"/><path d="M34 66C18 62 12 46 20 34l10 12 8-14c10 12 6 26-4 34zM106 66c16-4 22-20 14-32l-10 12-8-14c-10 12-6 26 4 34z" fill="${f[0]}"/><ellipse cx="70" cy="84" rx="42" ry="28" fill="${f[0]}"/><path d="M28 86a42 26 0 0 0 84 0 44 34 0 0 1-84 0z" fill="${f[1]}"/><path d="M58 58V46M82 58V46" stroke="${f[1]}" stroke-width="6"/><circle cx="58" cy="42" r="9" fill="#fff"/><circle cx="82" cy="42" r="9" fill="#fff"/><circle cx="59" cy="43" r="4.5" fill="#1b0b18"/><circle cx="81" cy="43" r="4.5" fill="#1b0b18"/><path d="M60 84q10 8 20 0" stroke="#1b0b18" stroke-width="4" fill="none" stroke-linecap="round"/>`, 24],
-    frosch: [T('Frösche', 'frogs'), f => `<ellipse cx="36" cy="108" rx="20" ry="11" fill="${f[1]}"/><ellipse cx="104" cy="108" rx="20" ry="11" fill="${f[1]}"/><ellipse cx="70" cy="84" rx="42" ry="34" fill="${f[0]}"/><ellipse cx="70" cy="96" rx="28" ry="19" fill="#fff3dc"/><circle cx="46" cy="48" r="16" fill="${f[0]}"/><circle cx="94" cy="48" r="16" fill="${f[0]}"/><circle cx="46" cy="46" r="10" fill="#fff"/><circle cx="94" cy="46" r="10" fill="#fff"/><circle cx="48" cy="47" r="5" fill="#1b0b18"/><circle cx="92" cy="47" r="5" fill="#1b0b18"/><path d="M48 76q22 16 44 0" stroke="#1b0b18" stroke-width="4" fill="none" stroke-linecap="round"/>`, 30],
-    vogel: [T('Vögel', 'birds'), f => `<path d="M58 112v10M82 112v10" stroke="#f7a21b" stroke-width="7" stroke-linecap="round"/><ellipse cx="70" cy="84" rx="35" ry="33" fill="${f[0]}"/><path d="M36 74c-18 6-20 26-10 38 12-4 18-16 16-28zM104 74c18 6 20 26 10 38-12-4-18-16-16-28z" fill="${f[1]}"/><circle cx="70" cy="52" r="26" fill="${f[0]}"/><path d="M58 58h24L70 78z" fill="#f7a21b"/><circle cx="58" cy="48" r="8.5" fill="#fff"/><circle cx="82" cy="48" r="8.5" fill="#fff"/><circle cx="60" cy="49" r="4.5" fill="#1b0b18"/><circle cx="80" cy="49" r="4.5" fill="#1b0b18"/>`, 26]
+  /* ================= Schleuse ================= */
+  const I_TOR = '<path d="M8 4v40M40 4v40"/><circle cx="24" cy="24" r="8"/><path d="M2 24h3M43 24h3"/>';
+  // Form, Füllung und Ring sind ohne Farbe erkennbar; die Temperatur gehört fest zur Füllung.
+  const FORMEN = {
+    krabbe: [T('Dreiecke', 'triangles'), '<path d="M0-46L44 32H-44z"/>'],
+    frosch: [T('Quadrate', 'squares'), '<path d="M-36-36H36V36H-36z"/>'],
+    vogel: [T('Kreise', 'circles'), '<circle r="40"/>']
   };
-  const FELL = { rot: [T('roten', 'red'), 'click'], gruen: [T('grünen', 'green'), 'reflex'], gelb: [T('gelben', 'yellow'), 'mind'] };
-  const HUT = y => `<g transform="translate(70 ${y})"><ellipse rx="33" ry="7" fill="var(--c1)"/><path d="M-19-2c0-26 38-26 38 0z" fill="var(--c1)"/><path d="M-19-4h38v-6h-37z" fill="var(--nx-sky1)"/></g>`;
+  const FUELL = { rot: [T('hohlen', 'hollow'), 0], gruen: [T('gestreiften', 'striped'), .5], gelb: [T('vollen', 'solid'), 1] };
   CK.css(`
-  .g-torwache .nx-feld{display:flex;flex-direction:column;background:linear-gradient(var(--nx-sky2),var(--nx-sun));min-height:400px;touch-action:manipulation;cursor:pointer}
-  .g-torwache .regel{position:relative;z-index:3;margin:12px 12px 0;padding:11px 16px;border-radius:16px;background:var(--case);color:var(--ink);font-size:18px;line-height:1.3;font-weight:600;text-align:center;min-height:50px;display:grid;place-items:center}
+  .g-torwache .nx-feld{display:flex;flex-direction:column;min-height:400px;touch-action:manipulation;cursor:pointer}
+  .g-torwache .regel{position:relative;z-index:3;margin:22px 0 0;padding:0 12px;color:var(--ink);font-size:clamp(20px,2.4vw,28px);line-height:1.25;font-weight:600;text-align:center;text-wrap:balance;min-height:2.5em;display:grid;place-items:center}
   .g-torwache .tor{position:relative;flex:1;min-height:250px;overflow:hidden}
-  .g-torwache .tor>svg{position:absolute;left:50%;bottom:0;height:100%;width:auto;transform:translateX(-50%);overflow:visible}
-  .g-torwache .gast{position:absolute;left:50%;bottom:9%;height:54%;aspect-ratio:1.1;margin-left:0;transform:translateX(-50%)}
+  .g-torwache .wand{position:absolute;left:50%;top:6%;bottom:6%;width:2px;margin-left:-1px;background:var(--ink)}
+  .g-torwache .gast{position:absolute;inset:0;margin:auto;height:min(62%,220px);aspect-ratio:1}
   .g-torwache .gast svg{width:100%;height:100%;overflow:visible;display:block}
-  .g-torwache .urteil{position:absolute;left:0;right:0;top:6%;text-align:center;font:400 28px/1 var(--display,var(--ui));color:var(--c1);-webkit-text-stroke:7px var(--nx-rock);paint-order:stroke fill;pointer-events:none}
-  .g-torwache .rest{height:9px;margin:0 12px 12px;border-radius:9px;background:color-mix(in srgb,var(--nx-rock),transparent 40%);overflow:hidden;position:relative;z-index:3}.g-torwache .rest i{display:block;height:100%;background:var(--nx-click);transform-origin:left}`);
+  .g-torwache .urteil{position:absolute;left:0;right:0;bottom:3%;text-align:center;font-size:18px;font-weight:600;line-height:1.2;color:var(--ink);pointer-events:none}`);
   CK.game({
-    id: 'torwache', key: '', name: T('Torwache', 'Gatekeeper'), group: 'reflex', desc: T('Wer darf rein?', 'Who may come in?'), scoreLabel: T('Punkte', 'Points'),
-    how: T('Tippe schnell, wenn der Gast nach der Regel rein darf. Sonst Finger weg. Die Regel wechselt zweimal.', 'Tap fast if the guest may enter under the rule. Otherwise keep still. The rule changes twice.'),
+    id: 'torwache', key: '', name: T('Schleuse', 'Gate'), group: 'reflex', desc: T('Durchlassen oder stillhalten', 'Let it through or hold still'), scoreLabel: T('Punkte', 'Points'),
+    how: T('Tippe schnell, wenn der Körper nach der Regel durch darf. Sonst nichts tun, bis die Schleuse zu ist. Die Regel wechselt zweimal.', 'Tap fast if the shape may pass under the rule. Otherwise do nothing until the gate has closed. The rule changes twice.'),
     icon: I_TOR, isNew: true, quick: true, tags: ['reaktion', 'konzentration'], level: 'stufe', opts: [N.stufe()], better: 'high', par: N.par(500, 480, 450), unit: T('Punkte', 'points'), limit: [0, 720],
     mount(ctx) {
-      const K = { leicht: { a: 1150, b: 850 }, mittel: { a: 950, b: 640 }, schwer: { a: 780, b: 520 } }[ctx.opts.stufe], schwer = ctx.opts.stufe === 'schwer', PRO = 12, JA = 8, RUNDEN = 3, arten = Object.keys(TIERE), felle = Object.keys(FELL);
-      ctx.el.innerHTML = N.hud([['p', 0, T('Punkte', 'Points')], ['k', 0, T('richtig in Folge', 'correct in a row')], ['n', `1/${PRO * RUNDEN}`, T('Gast', 'Guest')]]) + `<div class="nx-feld"><div class="regel" aria-live="polite"></div><div class="tor"><svg viewBox="0 0 400 300" aria-hidden="true"><path d="M-900 262h2200v60H-900z" fill="var(--nx-reflex)"/><path d="M-900 262h2200v9H-900z" fill="#fff" opacity=".25"/><path d="M74 270V74l34-40h184l34 40v196z" fill="var(--nx-rock2)"/><path d="M74 270V74l34-40h30v236z" fill="var(--nx-rock)" opacity=".5"/><path d="M116 270V138c0-112 168-112 168 0v132z" fill="var(--nx-rock)"/><path d="M96 34h208l12-20H84z" fill="var(--nx-click)"/><path d="M190 4l10-18 10 18z" fill="var(--nx-lava)"/><circle cx="96" cy="104" r="9" fill="var(--nx-lava)"/><circle cx="304" cy="104" r="9" fill="var(--nx-lava)"/><path d="M96 113v26M304 113v26" stroke="var(--nx-sun)" stroke-width="7" stroke-linecap="round"/></svg><div class="gast"></div><div class="urteil"></div></div><div class="rest"><i></i></div></div>`;
-      const feld = $('.nx-feld', ctx.el), regel = $('.regel', feld), gast = $('.gast', feld), urt = $('.urteil', feld), rest = $('.rest i', feld), tor = $('.tor', feld), set = N.setzer(ctx);
-      const FARB = Object.fromEntries(felle.map(k => [k, [`var(--nx-${FELL[k][1]})`, `color-mix(in srgb,var(--nx-${FELL[k][1]}),#000 32%)`]]));
-      const bild = g => `<svg viewBox="0 0 140 126" aria-hidden="true">${TIERE[g.art][1](FARB[g.fell])}${g.hut ? HUT(TIERE[g.art][2] - (g.art === 'vogel' ? 0 : 2)) : ''}</svg>`;
-      // Regeln: erst eine Art, dann eine Farbe, am Ende Farbe oder Hut in Kombination
+      const K = { leicht: { a: 1150, b: 850 }, mittel: { a: 950, b: 640 }, schwer: { a: 780, b: 520 } }[ctx.opts.stufe], schwer = ctx.opts.stufe === 'schwer', PRO = 12, JA = 8, RUNDEN = 3, arten = Object.keys(FORMEN), felle = Object.keys(FUELL);
+      ctx.el.innerHTML = N.hud([['p', 0, T('Punkte', 'Points')], ['k', 0, T('richtig in Folge', 'correct in a row')], ['n', `1/${PRO * RUNDEN}`, T('Körper', 'Shape')]]) + `<div class="nx-feld"><div class="regel" aria-live="polite"></div><div class="tor"><i class="wand"></i><i class="wand"></i><div class="gast"></div><div class="urteil"></div></div></div>`;
+      const feld = $('.nx-feld', ctx.el), regel = $('.regel', feld), gast = $('.gast', feld), urt = $('.urteil', feld), tor = $('.tor', feld), waende = [...feld.querySelectorAll('.wand')], G = N.glut(ctx, tor), set = N.setzer(ctx);
+      // Die Wände laufen zu: r = Anteil der Zeit, der noch bleibt
+      const spalt = r => { const e = gast.offsetWidth / 2 + 14, w = Math.max(24, Math.min(260, tor.clientWidth / 2 - e - 6)), x = e + w * Math.max(0, r); waende[0].style.transform = `translateX(${-x}px)`; waende[1].style.transform = `translateX(${x}px)`; };
+      const bild = g => { const f = CK.heatText(FUELL[g.fell][1]); return `<svg viewBox="-70 -70 140 140" aria-hidden="true"><defs><pattern id="nx-streif" width="13" height="13" patternUnits="userSpaceOnUse"><rect width="13" height="6.5" fill="${f}"/></pattern></defs><g fill="${{ rot: 'none', gruen: 'url(#nx-streif)', gelb: f }[g.fell]}" stroke="${f}" stroke-width="5">${FORMEN[g.art][1]}</g>${g.hut ? '<circle r="65" fill="none" stroke="var(--ink)" stroke-width="3"/>' : ''}</svg>`; };
+      // Regeln: erst eine Form, dann eine Füllung, am Ende der Ring (auf Schwer als Ausnahme)
       const a1 = CK.pick(arten), f1 = CK.pick(felle), a2 = CK.pick(arten), f2 = CK.pick(felle.filter(x => x !== f1));
       const REGELN = [
-        { t: T(`Alle rein, nur keine ${TIERE[a1][0]}`, `Let everyone in except ${TIERE[a1][0]}`), ok: g => g.art !== a1 },
-        { t: T(`Alle rein, nur keine ${FELL[f1][0]} Tiere`, `Let everyone in except ${FELL[f1][0]} animals`), ok: g => g.fell !== f1 },
-        schwer ? { t: T(`Mit Hut immer rein. Ohne Hut nur, wer kein Tier aus der Gruppe ${TIERE[a2][0]} ist`, `Hats always get in. Without a hat, no ${TIERE[a2][0]}`), ok: g => g.hut || g.art !== a2 } : { t: T('Alle rein, nur keine Tiere mit Hut', 'Let everyone in except animals with a hat'), ok: g => !g.hut }
+        { t: T(`Alles durch, außer ${FORMEN[a1][0]}`, `Let everything through except ${FORMEN[a1][0]}`), ok: g => g.art !== a1 },
+        { t: T(`Alles durch, außer ${FUELL[f1][0].slice(0, -1)} Körper`, `Let everything through except ${FUELL[f1][0]} shapes`), ok: g => g.fell !== f1 },
+        schwer ? { t: T(`Keine ${FORMEN[a2][0]}, außer mit Ring`, `No ${FORMEN[a2][0]}, except with a ring`), ok: g => g.hut || g.art !== a2 } : { t: T('Alles durch, außer Körper mit Ring', 'Let everything through except shapes with a ring'), ok: g => !g.hut }
       ];
-      if (schwer) REGELN[2].t = T(`Keine ${TIERE[a2][0]} rein. Außer mit Hut!`, `No ${TIERE[a2][0]} allowed. Unless they wear a hat!`);
       const alle = arten.flatMap(art => felle.flatMap(fell => [false, true].map(hut => ({ art, fell, hut }))));
       const plan = REGELN.map((r, i) => { const ja = alle.filter(r.ok), nein = alle.filter(g => !r.ok(g)), l = [...CK.shuffle(ja).slice(0, JA)]; while (l.length < JA) l.push(CK.pick(ja)); if (i === 2 && schwer) { l.splice(0, 3, ...CK.shuffle(ja.filter(g => g.art === a2))); } const n = CK.shuffle(nein).slice(0, PRO - JA); while (n.length < PRO - JA) n.push(CK.pick(nein)); return CK.shuffle([...l, ...n]); });
       let runde = 0, nr = 0, z = 'start', da = null, t0 = 0, punkte = 0, folge = 0, maxF = 0, zeiten = [], falsch = 0, verpasst = 0, stop = 0, ab = null;
       const melde = () => N.daten(feld, { zustand: z, darf: da ? (REGELN[runde].ok(da) ? 1 : 0) : '', nr: runde * PRO + nr, punkte });
-      const sag = (t, f) => { urt.textContent = t; urt.style.color = `var(${f})`; N.anim(ctx, urt, [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], 160); };
+      const sag = (t, f) => { urt.textContent = t; urt.style.color = f || ''; };
       const gut = p => { folge++; maxF = Math.max(maxF, folge); punkte += p; N.gut(folge); set('p', num(punkte)); set('k', num(folge)); };
-      const schlecht = () => { folge = 0; set('k', 0); CK.sound('error'); N.ruettel(tor, .4); };
+      const schlecht = () => { folge = 0; set('k', 0); CK.sound('error'); N.anim(ctx, gast, [{ opacity: 1 }, { opacity: .25 }], 160, { fill: 'forwards' }); };
       const zeigeRegel = () => {
-        z = 'regel'; da = null; nr = 0; gast.innerHTML = ''; urt.textContent = ''; rest.style.transform = 'scaleX(1)'; regel.textContent = REGELN[runde].t; N.anim(ctx, regel, [{ transform: 'translateY(70px) scale(1.15)', opacity: 0 }, { transform: 'translateY(70px) scale(1.15)', opacity: 1, offset: .2 }, { transform: 'translateY(70px) scale(1.15)', opacity: 1, offset: .75 }, { transform: 'none', opacity: 1 }], 1900); CK.sound('unlock'); melde(); ctx.after(naechster, 2100);
+        z = 'regel'; da = null; nr = 0; gast.innerHTML = ''; urt.textContent = ''; spalt(1); regel.textContent = REGELN[runde].t; N.anim(ctx, regel, [{ opacity: 0 }, { opacity: 1 }], 180); CK.sound('unlock'); melde(); ctx.after(naechster, 2100);
       };
       const naechster = () => {
         if (nr >= PRO) { runde++; if (runde >= RUNDEN) return ende(); return zeigeRegel(); }
-        da = plan[runde][nr]; z = 'gast'; urt.textContent = ''; gast.innerHTML = bild(da); set('n', `${runde * PRO + nr + 1}/${PRO * RUNDEN}`); N.anim(ctx, gast, [{ transform: 'translateX(-50%) translateY(46%) scale(.7)', opacity: 0 }, { transform: 'translateX(-50%) translateY(-4%) scale(1.03)', opacity: 1, offset: .7 }, { transform: 'translateX(-50%)' }], 170); N.ton(240, .05, 'triangle', .15); t0 = performance.now(); melde();
-        const f = (runde * PRO + nr) / (PRO * RUNDEN - 1), ms = K.a + (K.b - K.a) * f; ab = ctx.frame(() => { const r = 1 - (performance.now() - t0) / ms; rest.style.transform = `scaleX(${Math.max(0, r)})`; if (r <= 0) { zu(); return false; } });
+        da = plan[runde][nr]; z = 'gast'; urt.textContent = ''; gast.innerHTML = bild(da); set('n', `${runde * PRO + nr + 1}/${PRO * RUNDEN}`); for (const a of gast.getAnimations?.() || []) a.cancel(); spalt(1); N.ton(240, .05, 'triangle', .15); t0 = performance.now(); melde();
+        const f = (runde * PRO + nr) / (PRO * RUNDEN - 1), ms = K.a + (K.b - K.a) * f; ab = ctx.frame(() => { const r = 1 - (performance.now() - t0) / ms; spalt(r); if (r <= 0) { zu(); return false; } });
       };
       const weiter = ms => { z = 'pause'; nr++; melde(); ctx.after(naechster, ms); };
-      const zu = () => { if (z !== 'gast') return; if (REGELN[runde].ok(da)) { verpasst++; schlecht(); sag(T('Verschlafen', 'Too slow'), '--nx-sun'); weiter(420); } else { gut(15); stop++; sag(T('Bleibt draußen', 'Stays out'), '--c1'); N.anim(ctx, gast, [{ transform: 'translateX(-50%)', opacity: 1 }, { transform: 'translateX(60%) rotate(8deg)', opacity: 0 }], 260, { fill: 'forwards' }); weiter(300); } };
+      const zu = () => { if (z !== 'gast') return; if (REGELN[runde].ok(da)) { verpasst++; schlecht(); sag(T('Zu langsam', 'Too slow')); weiter(420); } else { gut(15); stop++; sag(T('Richtig gesperrt', 'Correctly held')); N.anim(ctx, gast, [{ opacity: 1 }, { opacity: 0 }], 200, { fill: 'forwards' }); weiter(300); } };
       const tippe = () => {
         if (z !== 'gast') return; ab && ab(); const ms = performance.now() - t0;
-        if (REGELN[runde].ok(da)) { zeiten.push(ms); const p = 10 + Math.round(klemm((650 - ms) / 35, 0, 10)); gut(p); sag('+' + p, '--nx-sun'); N.burst(gast, 8 + Math.min(10, folge)); N.anim(ctx, gast, [{ transform: 'translateX(-50%)', opacity: 1 }, { transform: 'translateX(-50%) translateY(-22%) scale(.45)', opacity: 0 }], 240, { fill: 'forwards' }); weiter(270); }
-        else { falsch++; punkte = Math.max(0, punkte - 10); set('p', num(punkte)); schlecht(); sag(T('Der durfte nicht!', 'Not that one!'), '--nx-sun'); weiter(620); }
+        if (REGELN[runde].ok(da)) { zeiten.push(ms); const p = 10 + Math.round(klemm((650 - ms) / 35, 0, 10)); gut(p); { const w = klemm((650 - ms) / 350, 0, 1); sag(`+${p}  ${num(ms)} ms`, CK.heatText(w)); G.add(tor.clientWidth / 2, tor.clientHeight / 2, .3 + .6 * w, 50 + 50 * w); } N.anim(ctx, gast, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-40%)', opacity: 0 }], 200, { fill: 'forwards', easing: 'ease-in' }); weiter(270); }
+        else { falsch++; punkte = Math.max(0, punkte - 10); set('p', num(punkte)); schlecht(); sag(T('Falsch durchgelassen', 'Wrongly let through')); weiter(620); }
       };
-      const ende = () => { z = 'ende'; da = null; melde(); const m = zeiten.length ? zeiten.reduce((a, b) => a + b, 0) / zeiten.length : 0; if (!falsch && !verpasst) CK.fx?.erupt?.(.8); /* nie die Hand gerührt: Nichtstun gibt keine Punkte */ if (!zeiten.length) punkte = 0; ctx.finish({ score: punkte, note: !falsch && !verpasst ? T('Fehlerfrei. Am Tor kommt niemand an dir vorbei.', 'Flawless. Nobody sneaks past you.') : '', facts: [[T('Reaktion im Schnitt', 'Average reaction'), m ? num(m) + ' ms' : '–'], [T('Falsch reingelassen', 'Wrongly let in'), num(falsch)], [T('Verschlafen', 'Too slow'), num(verpasst)], [T('Beste Folge', 'Best streak'), num(maxF)]] }); };
-      regel.textContent = T('Gleich kommt die erste Regel', 'The first rule is coming up'); gast.innerHTML = bild({ art: 'frosch', fell: 'gruen', hut: true }); melde();
-      N.los(ctx, feld, { icon: I_TOR, text: T('Rein lassen: irgendwo tippen oder Leertaste. Draußen lassen: nichts tun.', 'Let in: tap anywhere or press space. Keep out: do nothing.'), fn() {
+      const ende = () => { z = 'ende'; da = null; melde(); const m = zeiten.length ? zeiten.reduce((a, b) => a + b, 0) / zeiten.length : 0; /* nie die Hand gerührt: Nichtstun gibt keine Punkte */ if (!zeiten.length) punkte = 0; ctx.finish({ score: punkte, note: !falsch && !verpasst ? T('Fehlerfrei.', 'Flawless.') : '', facts: [[T('Reaktion im Schnitt', 'Average reaction'), m ? num(m) + ' ms' : '–'], [T('Falsch durchgelassen', 'Wrongly let through'), num(falsch)], [T('Zu langsam', 'Too slow'), num(verpasst)], [T('Beste Folge', 'Best streak'), num(maxF)]] }); };
+      spalt(1); melde();
+      N.los(ctx, feld, { icon: I_TOR, text: T('Durchlassen: irgendwo tippen oder Leertaste. Sperren: nichts tun.', 'Let through: tap anywhere or press space. Hold: do nothing.'), fn() {
         zeigeRegel(); ctx.on(feld, 'pointerdown', e => { if (!e.button) tippe(); }); ctx.on(document, 'keydown', e => { if ((e.key !== ' ' && e.key !== 'Enter') || !tippTaste(e)) return; e.preventDefault(); if (!e.repeat) tippe(); });
       } });
     }

@@ -3,19 +3,21 @@
 <head>
 <meta charset="utf-8">
 <title>Overheat</title>
-<meta name="claude:search" content="Overheat ist eine Sammlung kurzer Browserspiele auf Deutsch und Englisch, angesiedelt auf einer Vulkaninsel mit vier Gebieten: Tippen, Klicken, Reflexe und Denken. Enthalten sind unter anderem Tipptest mit WPM, CPS-Test, Leertasten-Test, Aim-Trainer, Reaktionstest, Gedächtnisspiele, Schulte-Tabelle und ein Idle-Clicker, viele mit drei Schwierigkeitsstufen. Dazu Rekorde, Ranglisten, Tages-Challenge, Wächter-Kämpfe, Partymodus, Level und Erfolge. Ähnlich wie Monkeytype, CPS Test oder Human Benchmark.">
+<meta name="claude:search" content="Overheat ist eine Sammlung kurzer Browserspiele auf Deutsch und Englisch in vier Bereichen: Tippen, Klicken, Reflexe und Denken. Enthalten sind unter anderem Tipptest mit WPM, CPS-Test, Leertasten-Test, Aim-Trainer, Reaktionstest, Gedächtnisspiele, Schulte-Tabelle und 2048, viele mit drei Schwierigkeitsstufen. Dazu Rekorde, Ranglisten, Tageslauf, Modi, Level und Erfolge. Ähnlich wie Monkeytype, CPS Test oder Human Benchmark.">
+<meta name="theme-color" content="#0c0d10">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Martian+Mono:wdth,wght@75..112,300..700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="core/core.css">
 </head>
 <body>
+<canvas id="feld" aria-hidden="true"></canvas>
 <header id="top"></header>
 <main id="app"></main>
 <div id="toasts" role="status" aria-live="polite"></div>
 <script src="core.js"></script>
+<script src="core/waerme.js"></script>
 <script src="core/sound.js"></script>
 <script src="core/run.js"></script>
 <script src="core/hitze.js"></script>
@@ -24,8 +26,6 @@
 <script src="core/net.js"></script>
 <script src="art/icons.js"></script>
 <script src="art/fx.js"></script>
-<script src="art/scene.js"></script>
-<script src="art/leben.js"></script>
 <script src="words.js"></script>
 <script src="games/code-snippets.js"></script>
 <script src="games/tipptest.js"></script>
@@ -49,6 +49,7 @@
 <script src="features/duell-link.js"></script>
 <script src="features/chaos.js"></script>
 <script src="pages.js"></script>
+<script src="pages/start.js"></script>
 <script src="pages/ich.js"></script>
 <script src="pages/optionen.js"></script>
 <script>CK.boot()</script>

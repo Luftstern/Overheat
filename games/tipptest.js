@@ -1,66 +1,83 @@
-/* Tipptest: zehn Modi (Zeit, Wörter, Text, Code, Fehlerfrei, Lavaflucht, Blindflug, Fehlertraining, Zeichen, eigener Text),
+/* Tipptest, zugleich Startseite: zehn Modi (Zeit, Wörter, Text, Code, Fehlerfrei, Hitzefront, Blind, Fehlertraining, Zeichen, eigener Text),
    eigene Bedienleiste, ausführliches Ergebnis und Langzeit-Statistik (CK.typing, Daten in CK.S.data.typing).
    Alle Modi werten in WPM: richtige Zeichen / 5 / Minuten. Alte Rekord-Schlüssel (zeit-30-de, satz-de, code-lua …) gelten weiter. */
 {
   const { T, h, num, esc, pick, rnd, $ } = CK, obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
   CK.css(`
-  .g-tipptest{padding:clamp(14px,2.6vw,32px)}
-  .g-tipptest .body{flex:1;display:flex;flex-direction:column;position:relative;gap:12px}
-  .tt-live{padding-top:8px;display:flex;flex-wrap:wrap;gap:4px 30px;min-height:38px;align-items:baseline;color:var(--mute);font-size:15px;position:relative;z-index:2}
-  .tt-live b{font:400 clamp(24px,3vw,31px)/1.15 var(--display);color:var(--ink);font-variant-numeric:tabular-nums;margin-right:5px}
-  .tt-live span:first-child b{color:color-mix(in srgb,var(--acc),var(--ink) 25%)}.tt-live span:empty{display:none}
-  .tt-view{margin-block:clamp(10px,4vh,38px) 8px;position:relative;z-index:2;cursor:text;transition:opacity .15s;font-family:var(--mono);font-variant-ligatures:none}
-  .tt-words{height:calc(3 * 1.7em);overflow:hidden;font-size:clamp(21px,2.9vw,38px);line-height:1.7;color:var(--mute)}
-  .tt-in{position:relative}.tt-in.weich{transition:transform .16s ease-out}
-  .tt-words .w{display:inline-block;margin-right:1ch;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;border-bottom:3px solid transparent;line-height:1.35}
+  main:has(>.p-tipp){padding-bottom:calc(6px + var(--tabbar,0px))}
+  .p-tipp{display:flex;flex-direction:column;position:relative}
+  .p-tipp>.ghead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0}
+  .p-tipp>.foot{display:none}.p-tipp>.opts{display:block;margin:clamp(14px,5vh,52px) 0 0;padding:0;background:none;transition:opacity .2s}
+  .p-tipp>.stage{flex:1;display:flex;flex-direction:column;min-height:0;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
+  .p-tipp>.stage>.root{animation:none;padding-top:0}.p-tipp .hitze{display:none}
+  .g-tipptest{padding:0;flex:1;display:flex;flex-direction:column;position:relative}
+  .g-tipptest .body{flex:1;display:flex;flex-direction:column;position:relative}
+  .tt-view{margin-top:clamp(14px,3vh,24px);position:relative;z-index:2;cursor:text;transition:opacity .12s;font-family:var(--mono);font-stretch:87%;font-variant-ligatures:none}
+  .tt-words{height:calc(3 * 1.72em);overflow:hidden;font-size:clamp(21px,2.27vw,36px);line-height:1.72;color:var(--tt-kalt);max-width:35.5em}
+  .g-tipptest,.tt-pan{--tt-kalt:color-mix(in srgb,var(--mute) 88%,var(--bg))}
+  .tt-in{position:relative}.tt-in.weich{transition:transform .14s ease-out}
+  .tt-words .w{display:inline-block;margin-right:1ch;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;border-bottom:2px solid transparent;line-height:1.35}
+  .g-tipptest .tt-words .w>span,.g-tipptest .tt-code .cl span{display:inline;margin:0}
   .tt-words .w.bad{border-color:var(--err)}
-  .tt-words .ok{color:var(--ink)}.tt-words .no,.tt-words .ex{color:var(--err);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}.tt-words .ex{opacity:.85}
-  .blind .tt-words .w.cur{color:var(--ink);border-color:var(--acc)}
-  .tt-car,.tt-pace{position:absolute;left:0;top:0;width:3px;height:1.25em;border-radius:3px;background:var(--acc);pointer-events:none}
-  .tt-car.weich{transition:transform .085s ease-out}.tt-pace{background:var(--c2);opacity:.75}.tt-pace.weich{transition:transform .12s linear}
+  .tt-words .no,.tt-words .ex{color:var(--err);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.tt-words .ex{text-decoration-line:line-through}
+  .blind .tt-words .w.cur{color:var(--ink);border-color:var(--ink)}
+  .tt-car,.tt-pace,.tt-front{position:absolute;left:0;top:0;width:3px;height:1.35em;background:var(--ink);pointer-events:none}
+  .tt-car.weich{transition:transform .07s ease-out}.tt-pace{width:2px;background:var(--mute);opacity:.7}.tt-pace.weich{transition:transform .12s linear}
+  .tt-front{width:4px;background:var(--acc)}.tt-front.weich{transition:transform .1s linear}
   .idle .tt-car{animation:ttblink 1.1s infinite}@keyframes ttblink{50%{opacity:.15}}.blind .tt-car{display:none}
   .off .tt-view{opacity:.3}
-  .tt-lost{position:absolute;inset:0;z-index:4;display:none;place-items:center;font-weight:600;font-size:18px;text-align:center;padding:20px;pointer-events:none}.off .tt-lost{display:grid}
-  .tt-hint{margin-bottom:auto;color:var(--mute);font-size:16px;text-align:center;min-height:48px;position:relative;z-index:2}.tt-hint kbd{margin-inline:2px;text-transform:none}
-  .tt-code{--hoch:11;display:grid;grid-template-columns:auto minmax(0,1fr);background:var(--deep);border-radius:18px;padding:14px 0;font-size:clamp(15px,1.45vw,18px);line-height:1.7;height:calc(min(var(--hoch),max(4,var(--zeilen))) * 1.7em + 28px);overflow:hidden;width:100%}
-  .tt-code .nrs,.tt-code .src{overflow:hidden;position:relative}.tt-code .nrs{padding:0 14px 0 16px;color:var(--mute);text-align:right;user-select:none}
-  .tt-code .nrs i{display:block;font-style:normal;opacity:.75}.tt-code .nrs i.cur{color:var(--acc);opacity:1;font-weight:600}
+  .tt-lost{position:absolute;inset:0 0 auto;height:calc(3 * 1.72 * clamp(21px,2.27vw,36px) + 24px);z-index:4;display:none;align-items:center;font-weight:600;font-size:17px;pointer-events:none}.off .tt-lost{display:flex}
+  .tt-hint{margin-top:14px;color:var(--mute);font-size:15px;min-height:24px;max-width:70ch}.tt-hint kbd{margin-inline:1px;text-transform:none}
+  .tt-unten{margin-top:auto;padding:28px 0 26px;display:flex;align-items:flex-end;justify-content:space-between;gap:26px 56px}
+  .tt-live{display:flex;align-items:flex-end;gap:clamp(24px,4.6vw,64px);color:var(--mute);font-size:15px;line-height:1.35}
+  .tt-live b{display:block;font:700 clamp(28px,3.2vw,44px)/.95 var(--display);font-stretch:115%;letter-spacing:-.03em;color:color-mix(in srgb,var(--ink) 90%,var(--mute));font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tt-live span:first-child b{font-size:clamp(64px,6.75vw,108px);line-height:.88;letter-spacing:-.045em;color:var(--ink);min-width:1.25em}
+  .tt-live span:empty{display:none}.idle .tt-live span:first-child b{color:var(--tt-kalt)}
+  .tt-skala{flex:0 1 520px;min-width:0;color:var(--mute);font-size:13px;line-height:1.35}
+  .tt-skala .bk{position:relative;height:12px}.tt-skala .bk i{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--bg);left:var(--x)}
+  .tt-skala .bk b{position:absolute;left:0;width:3px;margin-left:-1.5px;top:-7px;bottom:-7px;background:var(--ink);transition:left .2s ease-out}
+  .tt-skala p{position:relative;display:flex;justify-content:space-between;margin-top:10px;white-space:nowrap}.tt-skala p .mi{position:absolute;left:var(--x);transform:translateX(-50%)}
+  .tt-code{--hoch:11;display:grid;grid-template-columns:auto minmax(0,1fr);font-size:clamp(15px,1.4vw,20px);line-height:1.7;height:calc(min(var(--hoch),max(4,var(--zeilen))) * 1.7em);overflow:hidden;width:100%}
+  @media(max-height:900px){.tt-code{--hoch:8}}
+  .tt-code .nrs,.tt-code .src{overflow:hidden;position:relative}.tt-code .nrs{padding:0 18px 0 0;color:var(--mute);text-align:right;user-select:none}
+  .tt-code .nrs i{display:block;font-style:normal}.tt-code .nrs i.cur{color:var(--ink)}
   .tt-code .cl{display:block;white-space:pre;width:max-content;min-width:100%;height:1.7em}
-  .tt-code .src{color:var(--t,var(--ink))}.tt-code .cl span{color:color-mix(in srgb,var(--t,var(--ink)) 72%,var(--deep));border-radius:3px}
-  .tt-code .cl span.ok,.tt-code .cl span.auto.da{color:var(--t,var(--ink))}.tt-code .cl span.ok{background:color-mix(in srgb,var(--ink),transparent 90%)}
-  .tt-code .cl span.no{background:var(--err);color:var(--deep)}
-  .tt-code .cl .nl{opacity:0;padding-left:.35ch}.tt-code .cl .nl.cur{opacity:1;color:var(--acc)}.tt-code .cl .nl.no{opacity:1}
-  .tt-code.uebung .cl span.auto:not(.da){opacity:.75}
-  .hl-k{--t:var(--acc)}.hl-s{--t:var(--good)}.hl-c{--t:var(--mute);font-style:italic}.hl-n{--t:color-mix(in srgb,var(--c2) 72%,#fff)}.hl-f{--t:color-mix(in srgb,var(--acc) 45%,#fff8d8)}.hl-t{--t:color-mix(in srgb,var(--c2) 45%,#fff)}.hl-v{--t:color-mix(in srgb,var(--err) 72%,#fff)}
-  .tt-mob{display:none;gap:8px;justify-content:center}.tt-mob .btn{min-width:104px}
+  .tt-code .src,.tt-code .cl span{color:var(--tt-kalt)}.tt-code .cl .hl-k,.tt-code .cl .hl-f,.tt-code .cl .hl-t{color:color-mix(in srgb,var(--ink) 34%,var(--mute))}.tt-code .cl .hl-c{font-style:italic}
+  .tt-code .cl span.no{background:var(--err);color:var(--bg)}.tt-code .cl span.auto.da{color:var(--mute)}
+  .tt-code .cl .nl{opacity:0;padding-left:.35ch}.tt-code .cl .nl.cur{opacity:1;color:var(--ink)}.tt-code .cl .nl.no{opacity:1;color:var(--bg)}
+  .tt-mob{display:none;gap:8px;margin-top:12px}.tt-mob .btn{min-width:104px;min-height:44px}
   @media(pointer:coarse){.tt-mob{display:flex}}
-  .tt-lava{position:absolute;left:calc(-1*clamp(14px,2.6vw,32px));right:calc(-1*clamp(14px,2.6vw,32px));bottom:calc(-1*clamp(14px,2.6vw,32px));overflow:hidden;pointer-events:none;z-index:1;border-radius:0 0 30px 30px}
-  .tt-lava svg{position:absolute;left:-10%;width:120%;top:0;height:100%;transition:transform .12s linear}
-  .tt-lava .a{fill:var(--lava)}.tt-lava .b{fill:color-mix(in srgb,var(--lava) 55%,#c2210f)}
-  .eskalation .tt-hint{color:var(--ink)}.eskalation .body{min-height:350px}
-  @media(max-width:760px){.g-tipptest .body{gap:8px}.tt-view{margin-block:4px 0}.tt-words{font-size:21px}.tt-code{--hoch:8;border-radius:14px;padding:10px 0;height:calc(min(var(--hoch),max(4,var(--zeilen))) * 1.7em + 20px)}.tt-code .nrs{padding:0 9px 0 10px}}
-  body.tt-fokus.playing header,body.tt-fokus.playing .ghead,body.tt-fokus.playing .opts,body.tt-fokus.playing .foot,body.tt-fokus.playing .scene.strip{opacity:0}
-  body.tt-fokus.playing .opts:hover,body.tt-fokus.playing .ghead:hover,body.tt-fokus.playing header:hover{opacity:1}
-  .ttbar{display:grid;gap:10px;width:100%;justify-items:start}.ttbar .rest{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.ttbar .tabs>*{padding-inline:10px;font-size:16px}
-  .ttbar .tabs>[aria-pressed=true]{background:var(--zone);color:var(--zonei);box-shadow:0 3px 0 color-mix(in srgb,var(--zone),#1a0410 45%)}
-  .ttbar .wahl{display:inline-flex;align-items:center;gap:9px;min-height:54px;padding:7px 18px;border:0;border-radius:17px;background:var(--c3);color:var(--c3i);font-weight:700;font-size:17px;box-shadow:0 4px 0 color-mix(in srgb,var(--c3),#1a0410 45%)}
-  .ttbar .wahl svg{width:20px;height:20px}.ttbar .wahl:active{transform:translateY(3px)}
-  @media(max-width:900px){.ttbar .falt{display:none}.ttbar.auf .falt{display:flex}.ttbar .tabs{width:100%;display:grid;grid-template-columns:1fr 1fr}.ttbar .kopf{display:flex;flex-wrap:wrap;gap:8px;width:100%}.ttbar .optbtn{flex:1 1 200px}.ttbar .rest .opt{border-radius:17px}}
+  body.tt-fokus.playing header,body.tt-fokus.playing .p-tipp>.opts,body.tt-fokus.playing .st-zuletzt{opacity:0}
+  body.tt-fokus.playing .p-tipp>.opts:hover,body.tt-fokus.playing header:hover,body.tt-fokus.playing .p-tipp>.opts:focus-within{opacity:1}
+
+  .ttbar{display:grid;gap:2px}.ttbar .rest,.ttbar .gr{display:flex;flex-wrap:wrap;align-items:center}.ttbar .rest{gap:0 11px}.ttbar .gr{gap:0 22px}
+  .ttbar .rest>.gr+.gr::before{content:'';width:1px;height:16px;background:var(--line);margin-right:-11px}
+  .ttbar button{border:0;background:none;box-shadow:none;border-radius:0;padding:0;min-height:32px;font:500 15px/1.3 var(--ui);color:var(--mute);cursor:pointer;transition:color .1s;display:inline-flex;align-items:center;gap:7px}
+  .ttbar button:hover{color:var(--ink)}.ttbar button[aria-pressed=true]{color:var(--acc);font-weight:600}.ttbar .tt-wahl{color:var(--ink)}.ttbar .tt-wahl::after,.ttbar .optbtn::after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+  .ttbar .anz{margin-left:auto}.ttbar .rest>.gr.anz::before{content:none}
+  @media(pointer:coarse){.ttbar button{min-height:44px}}
   @media(min-width:901px){.ttbar .optbtn{display:none}}
-  .ttp h2{margin-bottom:12px}.ttp .txt{width:100%}.ttp ul{list-style:none;margin:12px 0 0;padding:4px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:min(46vh,400px);overflow:auto}
-  .ttp li button{width:100%;min-height:52px;border:0;border-radius:13px;background:var(--deep);padding:6px 13px;text-align:left;font-weight:600;line-height:1.2}.ttp li button small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
-  .ttp li button.an,.ttp li button:hover{background:var(--c3);color:var(--c3i)}.ttp li button.an small,.ttp li button:hover small{color:inherit}.ttp .acts{margin-top:14px}.ttp p{margin-top:10px}
-  .tt-erg{display:grid;gap:26px}.tt-erg h3,.tt-pan h3{margin-bottom:8px}.tt-zwei{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:22px 32px}
-  .tt-fl{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:15px}.tt-fl li{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;justify-content:space-between;background:var(--deep);border-radius:11px;padding:7px 13px}
-  .tt-fl code{font:600 16px/1.35 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}.tt-fl code u{color:var(--err);text-decoration-thickness:3px;text-underline-offset:3px}.tt-fl span{color:var(--mute)}
-  .tt-heat{display:grid;gap:4px;max-width:600px;container-type:inline-size}.tt-heat>div{display:flex;gap:4px}.tt-heat i{font:600 clamp(13px,3.4cqw,17px)/1 var(--mono);flex:0 1 calc((100% - 48px)/13);aspect-ratio:1;display:grid;place-items:center;border-radius:clamp(5px,1.6cqw,9px);background:color-mix(in srgb,var(--hz) var(--h,0%),var(--hb));color:var(--hi);border:2px solid transparent}
-  .tt-heat{--hz:#ff8050;--hb:var(--c3);--hi:var(--c3i)}.tt-heat i.leer{background:transparent;border-color:var(--line);color:var(--mute)}.tt-heat i.hot{color:#2a0808}
+  @media(max-width:900px){.ttbar .falt{display:none}.ttbar.auf .falt{display:flex}.ttbar.auf .rest:last-child{display:grid;gap:0}.ttbar .rest>.gr+.gr::before{content:none}.ttbar button{min-height:44px}.ttbar .kopf{display:flex;flex-wrap:wrap;gap:0 24px}.ttbar .kopf button{color:var(--ink);font-weight:600}.ttbar .anz{margin-left:0}.ttbar.auf .rest .gr{border-top:1px solid var(--line)}}
+  @media(max-width:760px){
+    .p-tipp>.opts{margin-top:6px}.tt-view{margin-top:8px}.tt-hint{margin-top:10px;min-height:0}
+    .tt-unten{margin-top:0;padding:20px 0 26px;flex-direction:column;align-items:stretch}.tt-skala{flex:none;order:2}.tt-live{gap:26px}.g-tipptest .body{justify-content:flex-start}
+    .tt-code{--hoch:8}.tt-code .nrs{padding-right:10px}}
+
+  .ttp h2{margin-bottom:12px}.ttp .txt{width:100%}.ttp ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 20px;max-height:min(46vh,400px);overflow:auto}
+  .ttp li button{width:100%;min-height:48px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:5px 0;text-align:left;font:500 15px/1.3 var(--ui);color:var(--ink);cursor:pointer}.ttp li button small{display:block;font-size:13px;color:var(--mute)}
+  .ttp li button.an,.ttp li button:hover{border-color:var(--acc);color:var(--acc)}.ttp .acts{margin-top:14px}.ttp p{margin-top:10px}
+
+  .tt-erg{display:grid;gap:30px;min-width:0}.tt-erg h3,.tt-pan h3{margin-bottom:8px}.tt-zwei{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:26px 48px}
+  .tt-fl{list-style:none;margin:0;padding:0;font-size:15px}.tt-fl li{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;justify-content:space-between;border-top:1px solid var(--line);padding:7px 0}
+  .tt-fl code{font:500 15px/1.35 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}.tt-fl code u{color:var(--err);text-decoration-thickness:2px;text-underline-offset:3px}.tt-fl span{color:var(--mute)}
+  .tt-heat{display:grid;gap:3px;max-width:600px;container-type:inline-size}.tt-heat>div{display:flex;gap:3px}.tt-heat i{font:500 clamp(13px,3cqw,16px)/1 var(--mono);flex:0 1 calc((100% - 36px)/13);aspect-ratio:1;display:grid;place-items:center;border-radius:2px;background:var(--hz);color:var(--hi)}
+  .tt-heat i.leer{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--mute)}
   .tt-heat .sp{flex:0 0 45%;aspect-ratio:auto;min-height:26px;margin-left:24%;font-family:var(--ui);font-size:13px}
-  .tt-leg{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:14px;color:var(--mute);margin-top:9px}.tt-leg i{width:110px;height:12px;border-radius:9px;background:linear-gradient(90deg,var(--c3),#ff8050)}
-  .tgraph svg{width:100%;height:170px;display:block;overflow:visible}.tgraph text{font:13px var(--ui);fill:var(--mute)}
-  .tgraph .err{fill:var(--err)}.tgraph p{display:flex;gap:6px 20px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:8px}.tgraph p i{display:inline-block;width:18px;height:4px;border-radius:3px;margin-right:7px;vertical-align:middle}
-  .tt-pan{display:grid;gap:22px;min-width:0}.tt-pan>.tabs{margin-bottom:-10px}.tt-pan .btn{justify-self:start}
-  .calm .tt-car,.calm .tt-pace,.calm .tt-in,.calm .tt-lava svg{transition:none}`);
+  .tt-leg{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:14px;color:var(--mute);margin-top:9px}.tt-leg i{width:110px;height:8px}
+  .tgraph svg{width:100%;height:210px;display:block;overflow:visible}.tgraph text{font:13px var(--ui);fill:var(--mute)}.tgraph h3{margin:0}
+  .tgraph p{display:flex;gap:4px 20px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:10px}.tgraph p i{display:inline-block;width:18px;height:3px;margin-right:7px;vertical-align:middle}
+  .tt-pan{display:grid;gap:26px;min-width:0}.tt-pan>.tabs{margin-bottom:-10px}.tt-pan .btn{justify-self:start}
+  .calm .tt-car,.calm .tt-pace,.calm .tt-in,.calm .tt-front,.calm .tt-skala b{transition:none}`);
 
   /* ---------- Langzeit-Statistik ---------- */
   const store = () => {
@@ -92,6 +109,8 @@
   const slow = (pairs, n, min) => [...pairs].filter(p => p[1][0] >= min).map(([c, a]) => [c, a[1] / a[0], a[0]]).sort((a, b) => b[1] - a[1]).slice(0, n);
 
   /* ---------- Heatmap ---------- */
+  // Schwarz oder Weiß, je nachdem, was auf der Hitzestufe lesbar ist
+  const drauf = v => { const [a, b, c] = CK.heatRGB(v).map(x => (x / 255) ** 2.2); return .2126 * a + .7152 * b + .0722 * c > .18 ? '#0c0d10' : '#fff'; };
   const LAY = CK.lang === 'de' ? ['^1234567890ß´', 'qwertzuiopü+', 'asdfghjklöä#', '<yxcvbnm,.-'] : ['`1234567890-=', 'qwertyuiop[]\\', 'asdfghjkl;\'', 'zxcvbnm,./'];
   const SHIFT = CK.lang === 'de' ? { '°': '^', '!': 1, '"': 2, '§': 3, $: 4, '%': 5, '&': 6, '/': 7, '(': 8, ')': 9, '=': 0, '?': 'ß', '`': '´', '{': 7, '[': 8, ']': 9, '}': 0, '\\': 'ß', '*': '+', '~': '+', '@': 'q', '€': 'e', "'": '#', '>': '<', '|': '<', ';': ',', ':': '.', _: '-' }
     : { '~': '`', '!': 1, '@': 2, '#': 3, $: 4, '%': 5, '^': 6, '&': 7, '*': 8, '(': 9, ')': 0, _: '-', '+': '=', '{': '[', '}': ']', '|': '\\', ':': ';', '"': "'", '<': ',', '>': '.', '?': '/' };
@@ -100,23 +119,28 @@
     const all = Object.values(m), mean = all.reduce((s, k) => s + k[2], 0) / Math.max(1, all.reduce((s, k) => s + k[3], 0));
     const val = k => by === 'err' ? Math.min(1, k[1] / (k[0] + k[1]) / .2) : k[3] ? Math.min(1, Math.max(0, k[2] / k[3] / mean - .7) / 1.1) : 0;
     const say = k => by === 'err' ? T(`${k[1]} von ${k[0] + k[1]} falsch`, `${k[1]} of ${k[0] + k[1]} wrong`) : k[3] ? num(k[2] / k[3]) + ' ms' : '–';
-    const key = (c, cl = '') => { const k = m[c], v = k && k[0] + k[1] ? val(k) : -1, name = c === ' ' ? T('Leertaste', 'Space') : c; return `<i class="${cl}${v < 0 ? ' leer' : v > .5 ? ' hot' : ''}" style="--h:${Math.max(0, v * 100).toFixed(0)}%" title="${esc(name)}: ${v < 0 ? T('nicht getippt', 'not typed') : say(k)}">${esc(name)}</i>`; };
+    const key = (c, cl = '') => { const k = m[c], v = k && k[0] + k[1] ? val(k) : -1, name = c === ' ' ? T('Leertaste', 'Space') : c; return `<i class="${cl}${v < 0 ? ' leer' : ''}"${v < 0 ? '' : ` style="--hz:${CK.heat(v)};--hi:${drauf(v)}"`} title="${esc(name)}: ${v < 0 ? T('nicht getippt', 'not typed') : say(k)}">${esc(name)}</i>`; };
     const rows = LAY.map(r => [...r]), known = new Set(rows.flat()), extra = Object.keys(m).filter(c => !known.has(c) && c !== ' ').slice(0, 12), top = Object.entries(m).filter(([, k]) => k[0] + k[1]).sort((a, b) => val(b[1]) - val(a[1])).slice(0, 5).filter(([, k]) => val(k) > 0);
     const el = h(`<div><div class="tt-heat" role="img" aria-label="${by === 'err' ? T('Fehler je Taste', 'Mistakes per key') : T('Tempo je Taste', 'Speed per key')}: ${esc(top.map(([c, k]) => `${c === ' ' ? T('Leertaste', 'space') : c} ${say(k)}`).join(', ') || T('keine Auffälligkeiten', 'nothing notable'))}">${rows.map((r, i) => `<div style="padding-left:${[0, 4, 6, CK.lang === 'de' ? 2 : 9][i]}%">${r.map(c => key(c)).join('')}</div>`).join('')}<div>${key(' ', 'sp')}</div>${extra.length ? `<div>${extra.map(c => key(c)).join('')}</div>` : ''}</div>
-      <p class="tt-leg"><span>${by === 'err' ? T('fehlerfrei', 'no mistakes') : T('schnell', 'fast')}</span><i></i><span>${by === 'err' ? T('20 % falsch oder mehr', '20 % wrong or more') : T('langsam', 'slow')}</span></p></div>`);
+      <p class="tt-leg"><span>${by === 'err' ? T('fehlerfrei', 'no mistakes') : T('schnell', 'fast')}</span><i style="background:${CK.heatCss()}"></i><span>${by === 'err' ? T('20 % falsch oder mehr', '20 % wrong or more') : T('langsam', 'slow')}</span></p></div>`);
     return el;
   };
   const pairList = l => `<ul class="tt-fl">${l.map(([c, ms]) => `<li><code>${esc(c)}</code><span>${num(ms)} ms</span></li>`).join('')}</ul>`;
 
   /* ---------- Tempo-Diagramm ---------- */
-  const graph = (s, x = p => p.t + 's', two = true) => {
-    const H = 170, L = 34, B = 24, max = Math.ceil(Math.max(20, ...s.map(p => Math.max(p.wpm, p.raw || 0))) / 20) * 20, y = v => 8 + (1 - v / max) * (H - B - 8);
-    const box = h(`<div class="tgraph"><p><span><i style="background:var(--acc)"></i>${two ? T('WPM im Schnitt', 'Average WPM') : T('WPM je Tag', 'WPM per day')}</span>${two ? `<span><i style="background:var(--c2)"></i>${T('Tempo je Sekunde', 'Speed per second')}</span><span><i style="background:var(--err);width:8px;height:8px;border-radius:9px"></i>${T('Fehler', 'Mistakes')}</span>` : ''}</p><svg role="img" aria-label="${T(`Verlauf des Tipptempos, zuletzt ${num(s[s.length - 1].wpm)} WPM`, `Typing speed over time, ${num(s[s.length - 1].wpm)} WPM at the end`)}"></svg></div>`), svg = $('svg', box);
+  // Wärmekurve: die Höhe ist das Tempo, und die Farbe gehört zur Höhe. ref = Rekord oder Richtwert = heißeste Stufe.
+  let gid = 0;
+  const graph = (s, x = p => p.t + ' s', two = true, ref = 0, refName = '') => {
+    const H = 210, L = 34, B = 26, id = 'ttg' + ++gid, max = Math.ceil(Math.max(20, ref * 1.04, ...s.map(p => Math.max(p.wpm, p.raw || 0))) / 20) * 20, y = v => 8 + (1 - v / max) * (H - B - 8), hot = Math.max(1, ref, ...s.slice(two ? 1 : 0).map(p => p.wpm));
+    const box = h(`<div class="tgraph"><p><span><i style="background:${CK.heatCss()}"></i>${two ? T('WPM im Schnitt', 'Average WPM') : T('WPM je Tag', 'WPM per day')}</span>${two ? `<span><i style="background:var(--mute);height:1px"></i>${T('Tempo je Sekunde', 'Speed per second')}</span><span><b style="color:var(--err)">×</b> ${T('Fehler', 'Mistakes')}</span>` : ''}</p><svg role="img" aria-label="${T(`Verlauf des Tipptempos, zuletzt ${num(s[s.length - 1].wpm)} WPM`, `Typing speed over time, ${num(s[s.length - 1].wpm)} WPM at the end`)}"></svg></div>`), svg = $('svg', box);
+    const stops = Array.from({ length: 11 }, (_, i) => `<stop offset="${i * 10}%" stop-color="${CK.heatText(i / 10)}"/>`).join('');
     const draw = w => { // Breite = echte Pixel, damit die Schrift nicht verzerrt
-      const X = i => L + i / (s.length - 1) * (w - L - 8), ln = k => s.map((p, i) => `${X(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join(' '), step = Math.max(1, Math.ceil(s.length / (w / 60)));
+      const X = i => L + i / Math.max(1, s.length - 1) * (w - L - 8), ln = k => s.map((p, i) => `${X(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join(' '), step = Math.max(1, Math.ceil(s.length / (w / 60)));
       svg.setAttribute('viewBox', `0 0 ${w} ${H}`);
-      svg.innerHTML = [0, max / 2, max].map(v => `<line x1="${L}" x2="${w - 8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 7}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('') + s.map((p, i) => i % step === 0 ? `<text x="${X(i)}" y="${H - 4}" text-anchor="${!i ? 'start' : i === s.length - 1 ? 'end' : 'middle'}">${x(p)}</text>` : '').join('')
-        + (two ? `<polyline points="${ln('raw')}" fill="none" stroke="var(--c2)" stroke-width="2" stroke-linejoin="round"/>` : '') + `<polyline points="${ln('wpm')}" fill="none" stroke="var(--acc)" stroke-width="3.5" stroke-linejoin="round"/>` + s.map((p, i) => p.err ? `<circle class="err" cx="${X(i)}" cy="${y(p.raw)}" r="${Math.min(7, 3 + p.err)}"/>` : '').join('');
+      svg.innerHTML = `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y(0)}" y2="${y(hot)}">${stops}</linearGradient></defs>` + [0, max / 2, max].map(v => `<line x1="${L}" x2="${w - 8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 9}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('') + s.map((p, i) => i % step === 0 ? `<text x="${X(i)}" y="${H - 4}" text-anchor="${!i ? 'start' : i === s.length - 1 ? 'end' : 'middle'}">${x(p)}</text>` : '').join('')
+        + `<polygon points="${X(0)},${y(0)} ${ln('wpm')} ${X(s.length - 1)},${y(0)}" fill="url(#${id})" opacity=".3"/>` + (two ? `<polyline points="${ln('raw')}" fill="none" stroke="var(--mute)" stroke-width="1" stroke-linejoin="round"/>` : '') + `<polyline points="${ln('wpm')}" fill="none" stroke="url(#${id})" stroke-width="3" stroke-linejoin="round"/>`
+        + (refName ? `<line x1="${L}" x2="${w - 8}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--ink)" stroke-dasharray="2 5"/><text x="${w - 8}" y="${y(ref) < 20 ? y(ref) + 16 : y(ref) - 6}" text-anchor="end">${esc(refName)}</text>` : '')
+        + s.map((p, i) => p.err ? `<path d="M${X(i) - 4} ${y(p.raw) - 4}l8 8m0-8l-8 8" stroke="var(--err)" stroke-width="2"/>` : '').join('');
     };
     new ResizeObserver(e => { const w = e[0].contentRect.width; if (w) draw(w); }).observe(box); return box;
   };
@@ -151,14 +175,14 @@
 
   /* ---------- Modi und Optionen ---------- */
   const MODES = [
-    ['zeit', T('Zeit', 'Time'), T('Einfach lostippen. Die Uhr läuft ab dem ersten Buchstaben.', 'Just start typing. The clock starts with your first letter.')],
+    ['zeit', T('Zeit', 'Time'), T('Tipp los. Die Uhr läuft ab dem ersten Buchstaben.', 'Start typing. The clock starts with your first letter.')],
     ['woerter', T('Wörter', 'Words'), T('Tipp alle Wörter so schnell du kannst.', 'Type all the words as fast as you can.')],
     ['zitat', 'Text', T('Ein ganzer Text mit Satzzeichen.', 'A whole text with punctuation.')],
     ['code', 'Code', T('Enter wechselt die Zeile, eingerückt wird von selbst.', 'Enter starts the next line, indentation is automatic.')],
     ['tod', T('Fehlerfrei', 'Sudden Death'), T('Ein Tippfehler und die Runde ist vorbei. Gewertet wird über die volle Zeit: Durchhalten lohnt sich.', 'One typo ends the round. Your score is measured over the full time, so surviving pays off.')],
-    ['eskalation', T('Lavaflucht', 'Lava Chase'), T('Die Lava steigt immer schneller. Es zählt das höchste Mindesttempo, das du mithältst.', 'The lava rises faster and faster. Your score is the highest minimum speed you keep up with.')],
-    ['blind', T('Blindflug', 'Blind'), T('Du siehst nicht, was du tippst. Markiert ist nur das Wort, bei dem du gerade bist.', 'You cannot see what you type. Only the word you are on is marked.')],
-    ['training', T('Fehlertraining', 'Weak Keys'), T('Wörter mit deinen schwächsten Tasten:', 'Words with your weakest keys:')],
+    ['eskalation', T('Hitzefront', 'Heat Front'), T('Eine Front läuft hinter dir durch den Text und wird immer schneller. Es zählt das höchste Mindesttempo, das du mithältst.', 'A front runs through the text behind you and keeps getting faster. Your score is the highest minimum speed you keep up with.')],
+    ['blind', T('Blind', 'Blind'), T('Du siehst nicht, was du tippst. Markiert ist nur das Wort, bei dem du gerade bist.', 'You cannot see what you type. Only the word you are on is marked.')],
+    ['training', T('Training', 'Weak Keys'), T('Wörter mit deinen schwächsten Tasten:', 'Words with your weakest keys:')],
     ['zeichen', T('Zeichen', 'Symbols'), T('Zahlen und Sonderzeichen. Leertaste zwischen den Gruppen.', 'Numbers and symbols. Press space between the groups.')],
     ['eigen', T('Eigener Text', 'Own Text'), T('Dein eigener Text.', 'Your own text.')]
   ];
@@ -241,27 +265,28 @@
   /* ---------- Bedienleiste ---------- */
   let open = false;
   const bar = () => {
-    const box = $('.play .opts'), c = CK.cur; if (!box || !c || c.play) return; const o = c.opts, icon = n => { try { return CK.art.icon(n) || ''; } catch { return ''; } };
-    const foc = box.contains(document.activeElement) && document.activeElement.dataset.o, el = h(`<div class="ttbar${open ? ' auf' : ''}"><div class="kopf"></div><div class="rest oben falt"><div class="tabs" role="group" aria-label="${T('Modus', 'Mode')}"></div></div><div class="rest falt"></div></div>`), rest = $('.rest:last-child', el), kopf = $('.kopf', el);
+    const box = $('.play .opts'), c = CK.cur; if (!box || !c || c.play) return; const o = c.opts;
+    const foc = box.contains(document.activeElement) && document.activeElement.dataset.o, el = h(`<div class="ttbar${open ? ' auf' : ''}"><div class="kopf"></div><div class="rest falt"><div class="gr modi" role="group" aria-label="${T('Modus', 'Mode')}"></div></div><div class="rest falt"></div></div>`), rest = $('.rest:last-child', el), kopf = $('.kopf', el);
     const btn = (key, label, on, fn, cls = '') => { const b = h(`<button class="${cls}" data-o="${key}"${on === null ? '' : ` aria-pressed="${on}"`}></button>`); b.textContent = label; b.onclick = fn; return b; };
-    const group = (label, ...b) => { const g = h(`<div class="opt" role="group" aria-label="${esc(label)}"></div>`); g.append(...b); return g; };
-    const vals = (id, label) => { const d = OPTS.find(x => x.id === id); return group(d.label, ...(label ? [h(`<span>${esc(d.label)}</span>`)] : []), ...d.values.map(([v, l]) => btn(id + v, l, o[id] === v, () => setOpts({ [id]: v })))); };
-    const sum = h(`<button class="optbtn" data-o="falt" aria-expanded="${open}">${icon('gear')}<span></span></button>`); sum.lastElementChild.textContent = [MODES.find(m => m[0] === o.modus)[1], ...(has(o, 'zeit') ? [o.zeit + ' s'] : []), ...(has(o, 'anzahl') ? ['' + o.anzahl] : []), ...(has(o, 'stufe') ? [LEVELS.find(l => l[0] === o.stufe)[1]] : []), ...(has(o, 'sprache') ? [o.sprache.toUpperCase()] : [])].join(' · ');
+    const group = (label, ...b) => { const g = h(`<div class="gr" role="group" aria-label="${esc(label)}"></div>`); g.append(...b); return g; };
+    const vals = id => { const d = OPTS.find(x => x.id === id); return group(d.label, ...d.values.map(([v, l]) => btn(id + v, l, o[id] === v, () => setOpts({ [id]: v })))); };
+    const sum = h(`<button class="optbtn" data-o="falt" aria-expanded="${open}"></button>`); sum.textContent = [MODES.find(m => m[0] === o.modus)[1], ...(has(o, 'zeit') ? [o.zeit + ' s'] : []), ...(has(o, 'anzahl') ? ['' + o.anzahl] : []), ...(has(o, 'stufe') ? [LEVELS.find(l => l[0] === o.stufe)[1]] : []), ...(has(o, 'sprache') ? [o.sprache.toUpperCase()] : [])].join(', ');
     sum.onclick = () => { open = !open; el.classList.toggle('auf', open); sum.setAttribute('aria-expanded', open); }; kopf.append(sum);
-    $('.tabs', el).append(...MODES.map(([id, name]) => btn('m' + id, name, o.modus === id, () => id === 'eigen' ? editOwn() : setOpts({ modus: id }))));
-    if (o.modus === 'code') { const b = btn('lang', '', null, () => chooseLang(o), 'wahl'); b.innerHTML = `${icon('search')}<span>${esc(CK.codeLangs.find(l => l.id === o.code).name)}</span>`; b.setAttribute('aria-label', T('Code-Sprache wählen, aktuell ', 'Choose code language, currently ') + CK.codeLangs.find(l => l.id === o.code).name); (matchMedia('(max-width:900px)').matches ? kopf : rest).append(b); }
-    if (has(o, 'stufe')) rest.append(vals('stufe')); if (has(o, 'zeit')) rest.append(vals('zeit', 1)); if (has(o, 'anzahl')) rest.append(vals('anzahl', 1)); if (has(o, 'sprache')) rest.append(vals('sprache'));
+    $('.modi', el).append(...MODES.map(([id, name]) => btn('m' + id, name, o.modus === id, () => id === 'eigen' ? editOwn() : setOpts({ modus: id }))));
+    if (o.modus === 'code') { const name = CK.codeLangs.find(l => l.id === o.code).name, b = btn('lang', name, null, () => chooseLang(o), 'tt-wahl'); b.setAttribute('aria-label', T('Code-Sprache wählen, aktuell ', 'Choose code language, currently ') + name); if (matchMedia('(max-width:900px)').matches) kopf.append(b); else rest.append(group(T('Code-Sprache', 'Code language'), b)); }
+    if (has(o, 'zeit')) rest.append(vals('zeit')); if (has(o, 'anzahl')) rest.append(vals('anzahl')); if (has(o, 'stufe')) rest.append(vals('stufe')); if (has(o, 'sprache')) rest.append(vals('sprache'));
     if (has(o, 'form')) rest.append(group(T('Übung', 'Exercise'), btn('formvoll', T('Ganzer Code', 'Full code'), o.form === 'voll', () => setOpts({ form: 'voll' })), btn('formueb', CK.codeDrill(o.code).name, o.form === 'uebung', () => setOpts({ form: 'uebung' })), ...(LINES[o.code] ? [btn('formz', T('Einzelne Zeilen', 'Single lines'), o.form === 'zeilen', () => setOpts({ form: 'zeilen', stufe: 'schwer' }))] : [])));
     if (has(o, 'zeichen')) rest.append(group(T('Zusätze', 'Extras'), btn('satz', T('Satzzeichen', 'Punctuation'), o.zeichen === 'an', () => setOpts({ zeichen: o.zeichen === 'an' ? 'aus' : 'an' })), btn('zahl', T('Zahlen', 'Numbers'), o.zahlen === 'an', () => setOpts({ zahlen: o.zahlen === 'an' ? 'aus' : 'an' }))));
-    $('.oben', el).append(group(T('Anzeige', 'Display'), ...[['live', T('Live-Werte', 'Live stats'), T('Tempo und Genauigkeit beim Tippen zeigen', 'Show speed and accuracy while typing')], ['pace', T('Geist', 'Ghost'), T('Zweiter Cursor im Tempo deines Rekords', 'Second cursor at the speed of your record')], ['fokus', T('Fokus', 'Focus'), T('Beim Tippen alles andere ausblenden', 'Hide everything else while typing')]].map(([k, l, tip]) => { const b = btn('v' + k, l, cfg(k), () => { store().cfg[k] = !cfg(k); setOpts({}); }); b.title = tip; return b; })));
+    const anz = group(T('Anzeige', 'Display'), ...[['live', T('Live-Werte', 'Live stats'), T('Tempo und Genauigkeit beim Tippen zeigen', 'Show speed and accuracy while typing')], ['pace', T('Geist', 'Ghost'), T('Zweiter Cursor im Tempo deines Rekords', 'Second cursor at the speed of your record')], ['fokus', T('Fokus', 'Focus'), T('Beim Tippen alles andere ausblenden', 'Hide everything else while typing')]].map(([k, l, tip]) => { const b = btn('v' + k, l, cfg(k), () => { store().cfg[k] = !cfg(k); setOpts({}); }); b.title = tip; return b; }));
+    anz.classList.add('anz'); (matchMedia('(max-width:900px)').matches ? rest : $('.rest', el)).append(anz);
     box.classList.add('auf'); box.replaceChildren(el); if (foc) { const b = [...box.querySelectorAll('[data-o]')].find(x => x.dataset.o === foc); if (b) b.focus({ preventScroll: true }); }
   };
 
   /* ---------- Ansichten: Wörter im Fließtext, Code in Zeilen ---------- */
   // R zählt die Anschläge. Beide Ansichten bieten char, back, backWord, enter, correct, label, at(n), move.
   const wordView = (ctx, R, text, more) => {
-    let words = text, wi = 0; const typed = [''], els = [], blind = R.blind, el = h(`<div class="tt-view tt-words"><div class="tt-in"><span class="tt-car"></span></div></div>`), inner = $('.tt-in', el), caret = $('.tt-car', el);
-    const paint = i => { const w = words[i], t = typed[i] || ''; if (blind) { els[i].classList.toggle('cur', i === wi); if (!els[i].firstChild) els[i].innerHTML = [...w].map(c => `<span>${esc(c)}</span>`).join(''); return; } els[i].innerHTML = [...w].map((c, k) => `<span class="${k >= t.length ? '' : same(t[k], c) ? 'ok' : 'no'}">${esc(c)}</span>`).join('') + [...t.slice(w.length)].map(c => `<span class="ex">${esc(c)}</span>`).join(''); els[i].classList.toggle('bad', i < wi && !eq(t, w)); };
+    let words = text, wi = 0; const typed = [''], glow = [], els = [], blind = R.blind, el = h(`<div class="tt-view tt-words"><div class="tt-in"><span class="tt-car"></span></div></div>`), inner = $('.tt-in', el), caret = $('.tt-car', el);
+    const paint = i => { const w = words[i], t = typed[i] || ''; if (blind) { els[i].classList.toggle('cur', i === wi); if (!els[i].firstChild) els[i].innerHTML = [...w].map(c => `<span>${esc(c)}</span>`).join(''); return; } els[i].innerHTML = [...w].map((c, k) => `<span${k >= t.length ? '' : same(t[k], c) ? ` class="ok" style="color:${(glow[i] || [])[k] || 'inherit'}"` : ' class="no"'}>${esc(c)}</span>`).join('') + [...t.slice(w.length)].map(c => `<span class="ex">${esc(c)}</span>`).join(''); els[i].classList.toggle('bad', i < wi && !eq(t, w)); };
     const eq = (t, w) => t.length === w.length && [...t].every((c, k) => same(c, w[k]));
     const add = from => { for (let i = from; i < words.length; i++) { const e = h('<span class="w"></span>'); els.push(e); inner.append(e); paint(i); } };
     const spot = (i, n) => { const e = els[i], ch = e.children[Math.min(n, e.children.length - 1)]; return [ch.offsetLeft + (n >= e.children.length ? ch.offsetWidth : 0) - 1, ch.offsetTop]; };
@@ -282,7 +307,7 @@
           if (more && words.length - wi < 40) { const n = words.length; words = words.concat(more(40)); add(n); }
         } else {
           if (t.length >= w.length + 8) return; typed[wi] = t + c;
-          if (t.length < w.length && same(w[t.length], c)) R.hit(w[t.length]); else bad(w[t.length] || ' ', c, t.length); paint(wi); if (R.over) return;
+          if (t.length < w.length && same(w[t.length], c)) R.hit(w[t.length]); else bad(w[t.length] || ' ', c, t.length); (glow[wi] = glow[wi] || [])[t.length] = CK.heatText(R.v); paint(wi); if (R.over) return;
           if (wi === words.length - 1 && eq(typed[wi], w)) return R.end();
         }
         move();
@@ -314,10 +339,10 @@
         if (e !== c) { bad(c); cells[pos].classList.add('no'); if (e !== '\n') setTimeout(() => { if (pos < cells.length && got[pos] === undefined) cells[pos].classList.remove('no'); }, 220); return; }
         cells[pos].classList.remove('no');
       }
-      got[pos] = c; if (same(e, c)) { R.hit(e); cells[pos].classList.add('ok'); } else { bad(c); cells[pos].classList.add('no'); } if (R.over) return;
+      got[pos] = c; if (same(e, c)) { R.hit(e); cells[pos].classList.add('ok'); cells[pos].style.color = CK.heatText(R.v); } else { bad(c); cells[pos].classList.add('no'); } if (R.over) return;
       pos++; skip(); if (pos >= last) return R.end(); move();
     };
-    const undo = () => { let p = pos - 1; while (p >= 0 && !need[p]) p--; if (p < 0) return false; if (cells[pos]) cells[pos].classList.remove('no'); for (let i = p; i < pos; i++) cells[i].classList.remove('ok', 'no', 'da'); got.length = p; pos = p; return true; };
+    const undo = () => { let p = pos - 1; while (p >= 0 && !need[p]) p--; if (p < 0) return false; if (cells[pos]) cells[pos].classList.remove('no'); for (let i = p; i < pos; i++) { cells[i].classList.remove('ok', 'no', 'da'); cells[i].style.color = ''; } got.length = p; pos = p; return true; };
     skip(); el.style.setProperty('--zeilen', rows.length);
     return {
       el, caret, inner, move, code: true, expect: () => txt[pos], enter: () => type('\n'), char: type,
@@ -343,10 +368,10 @@
     const mk = maker(o); return COUNT.includes(m) ? ['w', mk(o.anzahl)] : ['w', mk(80), mk];
   };
   const HARD = { de: ['z', 'ß', 'ö', 'p', 'y', 'q'], en: ['q', 'z', 'x', 'p', 'b', 'v'] };
-  const START = 15, RAMP = .8, LEAD = 45; // Lavaflucht: Mindesttempo am Anfang, WPM mehr pro Sekunde, größter Vorsprung in Zeichen
+  const START = 15, RAMP = .8, LEAD = 45; // Hitzefront: Mindesttempo am Anfang, WPM mehr pro Sekunde, größter Vorsprung in Zeichen
 
   CK.game({
-    id: 'tipptest', key: 'T', name: T('Tipptest', 'Typing Test'), group: 'type', quick: true, ownBar: true, tags: ['wpm', 'code', 'text', 'programmieren', 'coding'], desc: T('Wörter, Texte, Code und fiese Sondermodi', 'Words, texts, code and nasty special modes'), scoreLabel: T('Wörter pro Minute', 'Words per minute'),
+    id: 'tipptest', key: 'T', name: T('Tipptest', 'Typing Test'), group: 'type', quick: true, ownBar: true, tags: ['wpm', 'code', 'text', 'programmieren', 'coding'], desc: T('Wörter, Texte und Code in zehn Modi', 'Words, texts and code in ten modes'), scoreLabel: T('Wörter pro Minute', 'Words per minute'),
     how: T('Tipp den Text ab. Ein Wort sind 5 richtige Zeichen.', 'Type the text. One word is 5 correct characters.'),
     icon: '<rect x="3" y="12" width="42" height="26" rx="5"/><path d="M10 19h1M17 19h1M24 19h1M31 19h1M38 19h1M10 25h1M17 25h1M24 25h1M31 25h1M38 25h1M15 32h18"/>',
     opts: OPTS, variant, variantLabel, better: 'high', par, format: v => num(v, 1) + ' WPM',
@@ -355,18 +380,19 @@
       const o = ctx.opts, m = o.modus, timed = TIMED.includes(m), chase = m === 'eskalation', limit = timed ? o.zeit : 0;
       if (m === 'training') { const own = weak(6, /^[a-zäöüß]$/); o.ziel = [...own, ...HARD[o.sprache].filter(c => !own.includes(c))].slice(0, 6); o.eigen = own.length; }
       let t0 = 0, last = 0, prev = '', secErr = 0; const samples = [], slips = [];
+      const g = CK.byId.tipptest, rec = CK.record(g, variant(o)), ref = rec && rec.best > 0 ? rec.best : par(variant(o)); let ms = 12000 / (ref * .6); // gleitende Zeit je Anschlag, bestimmt die Glut
       const secs = () => (performance.now() - t0) / 1000;
       const R = {
-        right: 0, wrong: 0, keys: new Map(), pairs: new Map(), over: false, blind: m === 'blind',
+        right: 0, wrong: 0, keys: new Map(), pairs: new Map(), over: false, blind: m === 'blind', v: .5,
         key(c) { c = low(c); let k = R.keys.get(c); if (!k) R.keys.set(c, k = [0, 0, 0, 0]); return k; },
         hit(c) {
-          const now = performance.now(), dt = now - last, k = R.key(c), l = low(c); R.right++; k[0]++;
+          const now = performance.now(), dt = now - last, k = R.key(c), l = low(c); R.right++; k[0]++; if (R.right > 1) ms += (Math.min(1500, dt) - ms) * .22; R.v = Math.min(1, 12000 / ms / ref);
           if (prev && dt < 1500) { k[2] += dt; k[3]++; if (/\S/.test(prev + l) && prev.trim() && l.trim()) { const p = prev + l, a = R.pairs.get(p) || [0, 0]; a[0]++; a[1] += dt; R.pairs.set(p, a); } }
-          last = now; prev = l; ctx.sound('key');
+          last = now; prev = l; ctx.sound('key'); glut();
         },
         miss(exp, got, where, text, i) {
           R.wrong++; secErr++; R.key(exp)[1]++; last = performance.now(); prev = ''; slips.push({ exp, got, where, text, i }); if (!R.blind) ctx.sound('error');
-          if (m === 'tod') { if (!ctx.reduced && CK.fx && CK.fx.shake) CK.fx.shake($('.stage'), .5); end(); }
+          if (m === 'tod') end();
         },
         dud() { R.wrong++; secErr++; prev = ''; last = performance.now(); if (!R.blind) ctx.sound('error'); }, // Leertaste nach falschem Wort: zählt als falsch, aber nicht gegen eine Taste
         end: () => end()
@@ -374,34 +400,49 @@
       const [kind, ...args] = chooseText(o), view = (kind === 'c' ? codeView : wordView)(ctx, R, ...args);
       const hintOf = MODES.find(x => x[0] === m)[2] + '', drill = m === 'code' && o.form === 'uebung' ? CK.codeDrill(o.code) : null;
       const hint = drill ? drill.how : m === 'training' ? (o.eigen ? hintOf : T('Noch kenne ich deine schwachen Tasten nicht genau. Zum Start:', 'I do not know your weak keys well yet. To begin with:')) + ' ' + o.ziel.map(c => `<kbd>${esc(c)}</kbd>`).join(' ') : lines(o) && m === 'code' ? T('Einzelne Zeilen, Leertaste statt Enter.', 'Single lines, space instead of Enter.') : hintOf;
-      ctx.el.classList.add('idle', m); const body = h(`<div class="body"><div class="tt-live"><span></span><span></span><span></span></div><div class="tt-hint">${hint}</div><div class="tt-lost">${T('Tipp hierhin oder drück eine Taste, um weiterzuschreiben', 'Tap here or press a key to keep typing')}</div></div>`);
-      $('.tt-live', body).after(view.el); ctx.el.append(body); const [A, B, C] = $('.tt-live', body).children, hintEl = $('.tt-hint', body);
+      const finger = matchMedia('(pointer:coarse)').matches ? T('Tipp auf den Text, dann kommt die Tastatur. ', 'Tap the text to open the keyboard. ') : '';
+      ctx.el.classList.add('idle', m); const body = h(`<div class="body"><div class="tt-hint">${finger}${hint}</div><div class="tt-lost">${finger ? T('Tipp auf den Text, um weiterzuschreiben', 'Tap the text to keep typing') : T('Drück eine Taste, um weiterzuschreiben', 'Press a key to keep typing')}</div><div class="tt-unten"><div class="tt-live"><span></span><span></span><span></span></div></div></div>`);
+      body.prepend(view.el); ctx.el.append(body); const [A, B, C] = $('.tt-live', body).children, hintEl = $('.tt-hint', body), avg = rec && rec.n ? rec.sum / rec.n : 0;
+
+      // Seite: füllt genau das Fenster. Höhe über und unter dem Abschnitt messen, der Rahmen gehört dem Fundament.
+      const sec = ctx.el.closest('.play'); sec.classList.add('p-tipp');
+      const hoch = () => { const main = sec.parentElement; if (main) sec.style.minHeight = Math.max(0, innerHeight - (sec.getBoundingClientRect().top + scrollY) - parseFloat(getComputedStyle(main).paddingBottom || 0)) + 'px'; }; hoch(); ctx.on(window, 'resize', hoch); requestAnimationFrame(hoch);
+
+      // Skala: links Stillstand, rechts Rekord (ohne Rekord der Richtwert), dazwischen der eigene Schnitt
+      const x = v => Math.max(0, Math.min(1, v / ref)), sk = h(`<div class="tt-skala"><div class="bk" style="background:${CK.heatCss()}">${avg ? `<i style="--x:${x(avg) * 100}%"></i>` : ''}<b hidden></b></div><p><span>${T('langsam', 'slow')}</span>${avg ? `<span class="mi" style="--x:${Math.max(30, Math.min(64, x(avg) * 100))}%">${T('dein Schnitt', 'your average')} ${num(avg)}</span>` : ''}<span>${rec ? T('Rekord', 'Record') : T('Richtwert', 'Target')} ${num(ref)}</span></p></div>`), zeiger = $('b', sk), bk = $('.bk', sk); 
+      $('.tt-unten', body).append(sk);
+      const zeig = v => { zeiger.hidden = false; zeiger.style.left = x(v) * 100 + '%'; };
+      // Jeder richtige Anschlag heizt über der Skala, dort, wo dein Tempo gerade steht
+      let feld = null; const glut = () => {
+        if (!CK.fx || !CK.fx.heiss) return; if (!feld || R.right % 12 === 0) { const b = bk.getBoundingClientRect(); feld = b.top < innerHeight && b.width ? b : null; } if (!feld) return;
+        const q = R.v, rad = Math.min(95, feld.width * .17); CK.fx.heiss(feld.left + feld.width * (.12 + .8 * q) + (Math.random() - .5) * rad * 1.8, feld.top - rad * (.3 + Math.random() * 1.1), (.08 + .12 * q) * Math.min(3, Math.max(.7, ms / 80)), rad * (.45 + q * .35));
+      };
       document.body.classList.toggle('tt-fokus', cfg('fokus')); ctx.clean(() => document.body.classList.remove('tt-fokus')); bar();
 
       // Cursor, der mit dem Tempo des eigenen Rekords läuft
-      const best = ctx.best(), pace = cfg('pace') && best > 0 && ['zeit', 'woerter', 'zitat', 'code', 'zeichen', 'training'].includes(m) ? h('<span class="tt-pace" hidden></span>') : null; if (pace) view.inner.append(pace);
+      const best = rec ? rec.best : 0, pace = cfg('pace') && best > 0 && ['zeit', 'woerter', 'zitat', 'code', 'zeichen', 'training'].includes(m) ? h('<span class="tt-pace" hidden></span>') : null; if (pace) view.inner.append(pace);
       if (!ctx.reduced) for (const e of [view.caret, pace, view.inner]) if (e) requestAnimationFrame(() => e.classList.add('weich'));
       const ghost = () => { const p = view.at(best / 60 * 5 * secs()); pace.hidden = !p; if (p) pace.style.transform = `translate(${p[0]}px,${p[1]}px)`; };
 
-      // Lavaflucht
-      let lava = null, lavaAt = -LEAD * .6, held = 0, tick = 0; const track = [], need = s => START + RAMP * s;
-      if (chase) {
-        const w = h(`<div class="tt-lava"><svg viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path class="b" d="M0 16Q75 -8 150 14T300 14T450 14T600 14T750 14T900 14T1050 14T1200 14V200H0Z"/><path class="a" d="M0 34Q60 14 120 32T240 32T360 32T480 32T600 32T720 32T840 32T960 32T1080 32T1200 32V200H0Z"/></svg></div>`); body.append(w); lava = $('svg', w);
-        const fit = () => { w.style.height = Math.max(70, body.getBoundingClientRect().bottom - view.el.getBoundingClientRect().bottom + parseFloat(getComputedStyle(ctx.el).paddingBottom)) + 'px'; }; fit(); ctx.on(window, 'resize', fit); lava.style.transform = 'translateY(68%)';
-      }
+      // Hitzefront: läuft als glühende Linie durch den Text hinter dir her
+      let front = null, frontAt = -LEAD * .6, lead = 0, held = 0, tick = 0; const track = [], need = s => START + RAMP * s;
+      if (chase) { front = h('<span class="tt-front" hidden></span>'); view.inner.append(front); if (!ctx.reduced) front.classList.add('weich'); }
       const rolling = s => { const old = track.find(x => x[0] >= s - 6) || [0, 0], dt = s - old[0]; return dt > .5 ? Math.max(0, view.correct() - old[1]) / 5 / dt * 60 : 0; };
       const flow = () => {
-        if (R.over) return; const s = secs(), dt = s - tick, ok = view.correct(), v = need(s); tick = s; lavaAt = Math.max(lavaAt + v * 5 / 60 * dt, ok - LEAD); track.push([s, ok]); while (track.length > 90) track.shift();
-        const lead = ok - lavaAt; if (s >= 2 && rolling(s) >= v) held = v; lava.style.transform = `translateY(${Math.max(0, Math.min(1, lead / LEAD)) * 82}%)`;
+        if (R.over) return; const s = secs(), dt = s - tick, ok = view.correct(), v = need(s); tick = s; frontAt = Math.max(frontAt + v * 5 / 60 * dt, ok - LEAD); track.push([s, ok]); while (track.length > 90) track.shift();
+        lead = ok - frontAt; if (s >= 2 && rolling(s) >= v) held = v;
+        const p = frontAt >= 0 ? view.at(frontAt) : null; front.hidden = !p; if (p) { front.style.transform = `translate(${p[0]}px,${p[1]}px)`; const b = front.getBoundingClientRect(), k = view.el.getBoundingClientRect(); if (CK.fx && CK.fx.heiss && b.top > k.top - 9 && b.top < k.bottom) CK.fx.heiss(b.left - 14, b.top + b.height / 2, .2, 26); }
         if (lead <= 0) end();
       };
 
-      const show = (e, n, t) => { e.innerHTML = `<b>${n}</b>${t}`; };
+      const show = (e, n, t) => { e.innerHTML = `<b>${n}</b>${t}`; }, zuletzt = rec && rec.hist.length ? rec.hist[rec.hist.length - 1].s : 0;
       const live = () => {
-        const s = t0 ? secs() : 0, on = cfg('live') && !R.blind;
-        if (chase) { show(A, num(need(s)), T('WPM Mindesttempo', 'WPM minimum speed')); if (s >= 1) show(B, num(rolling(s)), T('WPM du', 'WPM you')); if (on && s >= 1) show(C, num(R.right / Math.max(1, R.right + R.wrong) * 100), '%'); return; }
-        if (timed) show(A, Math.max(0, Math.ceil(limit - s)), T('Sekunden', 'seconds')); else show(A, view.label().replace(/^\D+/, ''), view.code ? T('Zeile', 'line') : T('Wörter', 'words'));
-        if (on && s >= 1) { show(B, num(view.correct() / 5 / s * 60), 'WPM'); show(C, num(R.right / Math.max(1, R.right + R.wrong) * 100), '%'); }
+        const s = t0 ? secs() : 0, on = cfg('live') && !R.blind, acc = num(R.right / Math.max(1, R.right + R.wrong) * 100) + ' %', los = t0 && s >= 1;
+        const w = !los ? 0 : chase ? rolling(s) : view.correct() / 5 / s * 60;
+        if (!t0) show(A, num(zuletzt), zuletzt ? T('WPM, letzte Runde', 'WPM, last round') : 'WPM'); else if (on || chase) show(A, num(w), 'WPM'); else A.replaceChildren();
+        if (t0 && on) show(B, acc, T('genau', 'accurate')); else B.replaceChildren();
+        if (chase) show(C, num(need(s)), T('WPM Mindesttempo', 'WPM minimum speed')); else if (timed) show(C, Math.max(0, Math.ceil(limit - s)), T('Sekunden', 'seconds')); else show(C, view.label().replace(/^\D+/, ''), view.code ? T('Zeile', 'line') : T('Wörter', 'words'));
+        if (los && (on || chase)) zeig(w);
       };
       const end = () => {
         if (R.over) return; R.over = true; const s0 = t0 ? secs() : 0, out = timed && m === 'tod' && slips.length > 0, s = timed && !out ? limit : Math.max(.001, s0), ok = view.correct(), all = R.right + R.wrong, acc = R.right / Math.max(1, all) * 100;
@@ -412,12 +453,12 @@
         const facts = [[T('Genauigkeit', 'Accuracy'), num(acc, 1) + ' %'], [T('Roh-Tempo', 'Raw speed'), num(raw) + ' WPM'], ...(samples.length > 1 ? [[T('Gleichmäßigkeit', 'Consistency'), num(cons) + ' %']] : []), [T('Zeit', 'Time'), num(s, 1) + ' s'], [T('Richtig / falsch', 'Correct / wrong'), `${R.right} / ${R.wrong}`]];
         if (chase || m === 'tod') facts.unshift([T('Tippgeschwindigkeit', 'Typing speed'), num(speed, 1) + ' WPM']);
         const note = m === 'eigen' ? T(`Eigener Text: ${num(speed, 1)} WPM. Er zählt nicht als Rekord.`, `Own text: ${num(speed, 1)} WPM. It does not count as a record.`) : !enough ? T('Zu wenig richtig getippt. Unter 50 % Genauigkeit gibt es keine Wertung.', 'Too few correct keys. Rounds under 50 % accuracy do not count.')
-          : chase ? T(`Nach ${num(s)} Sekunden hat dich die Lava erwischt. ${num(held)} WPM Mindesttempo hast du mitgehalten.`, `The lava caught you after ${num(s)} seconds. You kept up with a minimum speed of ${num(held)} WPM.`)
-            : m === 'tod' ? (out ? T(`Nach ${num(s, 1)} von ${limit} Sekunden war Schluss. Gewertet wird immer über ${limit} Sekunden.`, `It ended after ${num(s, 1)} of ${limit} seconds. The score always covers the full ${limit} seconds.`) : T('Die ganze Zeit ohne einen einzigen Fehler!', 'The whole time without a single mistake!')) : '';
-        ctx.finish({ score: wpm, valid, facts, note, extra: report(samples, slips, R) });
+          : chase ? T(`Nach ${num(s)} Sekunden hat dich die Front eingeholt. ${num(held)} WPM Mindesttempo hast du mitgehalten.`, `The front caught you after ${num(s)} seconds. You kept up with a minimum speed of ${num(held)} WPM.`)
+            : m === 'tod' ? (out ? T(`Nach ${num(s, 1)} von ${limit} Sekunden war Schluss. Gewertet wird immer über ${limit} Sekunden.`, `It ended after ${num(s, 1)} of ${limit} seconds. The score always covers the full ${limit} seconds.`) : T('Die ganze Zeit ohne einen Fehler.', 'The whole time without a mistake.')) : '';
+        ctx.finish({ score: wpm, valid, facts, note, extra: report(samples, slips, R, ref, `${rec ? T('Rekord', 'Record') : T('Richtwert', 'Target')} ${num(ref)}`) });
       };
       const begin = () => {
-        t0 = last = performance.now(); ctx.start(); ctx.el.classList.remove('idle'); if (!chase) hintEl.textContent = ''; else hintEl.style.visibility = 'hidden'; let lastKeys = 0;
+        t0 = last = performance.now(); ctx.start(); ctx.el.classList.remove('idle'); hintEl.style.visibility = 'hidden'; let lastKeys = 0;
         ctx.every(() => { if (R.over) return; const s = secs(), all = R.right + R.wrong; samples.push({ t: samples.length + 1, wpm: view.correct() / 5 / s * 60, raw: (all - lastKeys) / 5 * 60, err: secErr }); lastKeys = all; secErr = 0; }, 1000);
         ctx.every(live, 200); if (pace) ctx.every(ghost, 120); if (chase) ctx.every(flow, 100); if (timed) ctx.after(end, limit * 1000);
       };
@@ -445,8 +486,8 @@
 
   /* ---------- Ergebnis: Diagramm, Fehlerliste, Heatmap, langsame Paare ---------- */
   const show = c => c === ' ' ? T('Leertaste', 'space') : c === '\n' ? 'Enter' : c;
-  const report = (samples, slips, R) => {
-    const el = h('<div class="tt-erg"></div>'); if (samples.length > 2) el.append(graph(samples));
+  const report = (samples, slips, R, ref, refName) => {
+    const el = h('<div class="tt-erg"></div>'); if (samples.length > 2) el.append(graph(samples, undefined, true, ref, refName));
     const seen = new Map(); for (const s of slips) { const e = seen.get(s.where); if (e) e.n++; else seen.set(s.where, { ...s, n: 1 }); }
     const list = [...seen.values()].slice(0, 8), item = s => { // Ausschnitt um die Fehlerstelle
       const i = Math.min(s.i, s.text.length), a = s.text.length > 26 ? Math.max(0, i - 10) : 0, z = s.text.length > 26 ? Math.min(s.text.length, i + 12) : s.text.length, end = i >= s.text.length || s.exp === '\n';
@@ -461,15 +502,15 @@
   };
 
   /* ---------- Für Statistikseite und andere ---------- */
-  const panel = () => {
+  const panel = ({ tasten = true } = {}) => { // tasten:false lässt die kleine Tastatur weg
     const d = store(), t = d.total, keys = Object.entries(d.keys).filter(k => k[0] !== '\n'); if (!t.rounds) return null;
     const days = Object.keys(d.days).sort().slice(-30).map(k => ({ t: k, wpm: d.days[k][1] / d.days[k][0] })), date = p => new Date(p.t + 'T12:00').toLocaleDateString(CK.locale, { day: 'numeric', month: 'numeric' }), w = weak(6), sl = slow(Object.entries(d.pairs), 5, 5), min = t.ms / 6e4;
     const el = h(`<div class="tt-pan"><h2>${T('Tippen im Detail', 'Typing in detail')}</h2><div class="facts"><div><b>${num(t.best, 1)}</b>${T('höchstes WPM', 'highest WPM')}</div><div><b>${num(min ? t.right / 5 / min : 0)}</b>${T('WPM im Schnitt', 'average WPM')}</div><div><b>${num(t.right / Math.max(1, t.right + t.wrong) * 100, 1)} %</b>${T('Genauigkeit', 'accuracy')}</div><div><b>${num(t.rounds)}</b>${T('Tipp-Runden', 'typing rounds')}</div></div></div>`);
     if (days.length > 1) el.append(graph(days, date, false));
     const box = h('<div></div>'), tabs = h(`<div class="tabs" role="group" aria-label="${T('Tastatur zeigt', 'Keyboard shows')}"><button aria-pressed="true">${T('Fehler', 'Mistakes')}</button><button aria-pressed="false">${T('Tempo', 'Speed')}</button></div>`), [a, b] = tabs.children;
-    const draw = by => { box.replaceChildren(heat(keys, by)); a.setAttribute('aria-pressed', by === 'err'); b.setAttribute('aria-pressed', by !== 'err'); }; a.onclick = () => draw('err'); b.onclick = () => draw('ms'); draw('err'); el.append(tabs, box);
+    const draw = by => { box.replaceChildren(heat(keys, by)); a.setAttribute('aria-pressed', by === 'err'); b.setAttribute('aria-pressed', by !== 'err'); }; a.onclick = () => draw('err'); b.onclick = () => draw('ms'); if (tasten) { draw('err'); el.append(tabs, box); }
     const two = h('<div class="tt-zwei"></div>'); if (w.length) two.append(h(`<div><h3>${T('Deine schwächsten Tasten', 'Your weakest keys')}</h3><p>${w.map(c => `<kbd>${esc(c)}</kbd>`).join(' ')}</p></div>`)); if (sl.length) two.append(h(`<div><h3>${T('Langsamste Paare', 'Slowest pairs')}</h3>${pairList(sl)}</div>`)); if (two.children.length) el.append(two);
-    const go = h(`<button class="btn zone" data-zone="type">${T('Fehlertraining starten', 'Train weak keys')}</button>`); go.onclick = () => { const g = CK.byId.tipptest; CK.S.opts.tipptest = { ...CK.optsOf(g), modus: 'training' }; CK.save(); CK.go('tipptest'); }; el.append(go);
+    const go = h(`<button class="btn">${T('Fehlertraining starten', 'Train weak keys')}</button>`); go.onclick = () => { const g = CK.byId.tipptest; CK.S.opts.tipptest = { ...CK.optsOf(g), modus: 'training' }; CK.save(); CK.go('tipptest'); }; el.append(go);
     return el;
   };
   CK.typing = { panel, weak, total: () => ({ ...store().total }), heat };

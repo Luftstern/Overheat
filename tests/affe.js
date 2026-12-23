@@ -19,7 +19,7 @@ const DE = '[äöüßÄÖÜ]|\\b(und|der|die|das|ist|nicht|von|Zeit|Runden?|Klic
       }
       const r = await p.evaluate(src => { const re = new RegExp(src), w = document.createTreeWalker(document.querySelector('#app'), 4), out = []; while (w.nextNode()) { const e = w.currentNode.parentElement; if (e.offsetParent && !e.closest('style,script,.words,.text,.word') && re.test(w.currentNode.data)) out.push(w.currentNode.data.trim().slice(0, 40)); } return [out.slice(0, 4), document.documentElement.scrollWidth - innerWidth]; }, L === 'en' ? DE : '\\$\\{|undefined|NaN');
       if (r[0].length) log(`${id}/${stufe} Text: ${r[0].join(' | ')}`); if (r[1] > 0) log(`${id}: ${r[1]} px zu breit`);
-      if (await p.evaluate(() => location.hash) === '#' + id) { await p.evaluate(() => CK.go('start')); await p.waitForTimeout(60); if (await p.evaluate(() => !!CK.cur || document.body.classList.contains('playing'))) log(id + ': räumt nicht auf'); }
+      if (await p.evaluate(() => location.hash) === '#' + id) { await p.evaluate(() => CK.go('spiele')); await p.waitForTimeout(60); if (await p.evaluate(() => !!CK.cur || document.body.classList.contains('playing'))) log(id + ': räumt nicht auf'); }
     } await c.close();
   };
   await Promise.all([lauf(false), lauf(true)]); console.log(`${ids.length} Spiele, davon bis zum Ergebnis: ${[...fertig].join(' ')}`); await b.close(); console.log(bad ? bad + ' Fehler' : 'Alles bestanden'); process.exit(bad ? 1 : 0);

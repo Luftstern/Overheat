@@ -1412,11 +1412,11 @@ raw`<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <title>Volcano facts</title>
+    <title>Heat facts</title>
     <link rel="stylesheet" href="style.css">
   </head>
   <body>
-    <h1>Volcano facts</h1>
+    <h1>Heat facts</h1>
   </body>
 </html>`,
 raw`<form action="/login" method="post">
@@ -1457,8 +1457,8 @@ raw`<table class="ranking">
 raw`<article id="post-42" class="card card--wide">
   <!-- The image loads only when it is visible -->
   <picture>
-    <source srcset="lava.webp" type="image/webp">
-    <img src="lava.jpg" alt="Glowing lava" loading="lazy">
+    <source srcset="heat.webp" type="image/webp">
+    <img src="heat.jpg" alt="Glowing metal" loading="lazy">
   </picture>
   <h2><a href="/posts/42?ref=home&amp;page=1">Hot stuff</a></h2>
   <p>Read <em>everything</em> about <abbr title="Mount">Mt.</abbr> Etna.</p>
@@ -1529,16 +1529,16 @@ raw`@media (max-width: 600px) {
       ],
       schwer: [
 raw`:root {
-  --lava: #ff6a3d;
+  --heat: #ff6a3d;
   --rock: hsl(290 20% 18%);
 }
 
-.volcano::before {
+.sensor::before {
   content: "";
   position: absolute;
   inset: auto 0 0;
   height: calc(40% + 2rem);
-  background: linear-gradient(to top, var(--lava), transparent 80%);
+  background: linear-gradient(to top, var(--heat), transparent 80%);
   clip-path: polygon(0 100%, 45% 0, 55% 0, 100% 100%);
 }`,
 raw`@keyframes erupt {
@@ -1612,7 +1612,7 @@ raw`SELECT title,
         ELSE 'expensive'
     END AS category
 FROM games
-WHERE title LIKE '%volcano%' OR price IS NULL;`
+WHERE title LIKE '%sensor%' OR price IS NULL;`
       ],
       schwer: [
 raw`WITH ranked AS (
@@ -1688,7 +1688,7 @@ Players.PlayerAdded:Connect(function(player)
     coins.Value = 0
     coins.Parent = stats
 end)`,
-raw`local lava = script.Parent
+raw`local heat = script.Parent
 
 local function onTouch(hit)
     local character = hit.Parent
@@ -1698,7 +1698,7 @@ local function onTouch(hit)
     end
 end
 
-lava.Touched:Connect(onTouch)`,
+heat.Touched:Connect(onTouch)`,
 raw`local TweenService = game:GetService("TweenService")
 
 local platform = script.Parent
@@ -1846,7 +1846,7 @@ raw`local function parse(text)
     return result
 end
 
-local config = parse("width = 800\nheight = 600\ntitle = Lava")
+local config = parse("width = 800\nheight = 600\ntitle = Heat")
 for key, value in pairs(config) do
     print(string.format("%-8s %s", key, tostring(value)))
 end`,
@@ -2036,7 +2036,7 @@ raw`{
       { "item": "pickaxe", "slot": 0, "enchant": null },
       { "item": "torch", "slot": 8, "amount": 64 }
     ],
-    "path": "C:\\Games\\Lava\\save_01.dat"
+    "path": "C:\\Games\\Heat\\save_01.dat"
   }
 }`
       ]
@@ -2254,11 +2254,11 @@ services:
       - ./public:/usr/share/nginx/html:ro`,
 raw`# Settings for the game
 game:
-  title: "Lava Run"
+  title: "Heat Run"
   lives: 3
   colors: [red, orange, yellow]
   window: { width: 1280, height: 720 }`,
-raw`site_name: Volcano Guide
+raw`site_name: Sensor Guide
 theme:
   name: material
   features:
@@ -2313,12 +2313,12 @@ raw`defaults: &defaults
 
 development:
   <<: *defaults
-  database: volcano_dev
+  database: sensor_dev
 
 production:
   <<: *defaults
-  database: volcano
-  url: "postgres://db.example.org:5432/volcano?ssl=true"
+  database: sensor
+  url: "postgres://db.example.org:5432/sensor?ssl=true"
   notes: |
     Run backups every night.
     Never restart during an eruption!`

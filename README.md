@@ -1,6 +1,6 @@
 # Overheat
 
-41 kurze Tipp-, Klick-, Reflex- und Denkspiele auf einer Vulkaninsel, auf Deutsch und Englisch. Kein Build, keine Abhängigkeiten: `index.html` doppelklicken. Läuft genauso als claude.ai-Artifact. Die gemeinsame Rangliste läuft über Firebase und nur unter der GitHub-Pages-Adresse (siehe `DB.md`).
+Tipptest und 40 weitere kurze Tipp-, Klick-, Reflex- und Denkspiele auf Deutsch und Englisch. Aussehen: `DESIGN.md`. Kein Build, keine Abhängigkeiten: `index.html` doppelklicken. Läuft genauso als claude.ai-Artifact. Die gemeinsame Rangliste läuft über Firebase und nur unter der GitHub-Pages-Adresse (siehe `DB.md`).
 
 ## Aufbau
 
@@ -8,16 +8,17 @@
 |---|---|
 | `core.js` | Helfer, Zufall, Ereignisse, Spielstand, Sprache, Spiel-Registrierung, Level, Themes, Aufgaben, Erfolge |
 | `core/run.js` | laufende Runde (`ctx`), Spielseite, Ergebnis, `CK.play` |
-| `core/hitze.js` | `CK.hitze`: Overheat-Leiste, nur Bild und Ton, ändert nie Punkte |
+| `core/hitze.js` | `CK.hitze`: Hitzeleiste über der Bühne, nur Bild und Ton, ändert nie Punkte |
 | `core/shell.js` | Kopfzeile, Navigation, Seitenwechsel, Tasten, Start |
+| `core/waerme.js` | Farbskala und Wärmefeld: `CK.heat`, `CK.heatText`, `CK.waerme` |
 | `core/sound.js` | Töne und Musik, alle berechnet |
 | `core/net.js` | `CK.board`: Rangliste, Profil, Sicherung |
 | `core/fire.js`, `vendor/` | Verbindung zu Firebase und die drei SDK-Dateien (13.5.1) |
-| `art/` | Szene, Icons, Effekte (`CK.art`, `CK.fx`); `leben.js`: Tageszeit, Wetter, Lava (`CK.zeit`, `CK.leben`) |
+| `art/` | Icons (`CK.art`), Wärmefeld der Seite (`CK.fx.heiss`) |
 | `words.js`, `games/` | Wortlisten und Spiele |
-| `features/` | Ränge, Quests, Serien, Truhe, Tagesausbruch, Geheimnisse, Befehlspalette; `modes.js` Lavalauf und Seite Modi, `waechter.js` Bosskampagne, `party.js` 2 bis 4 Leute an einem Gerät, `duell-link.js` Herausforderung als Adresse, `chaos.js` Regel-Karten |
-| `pages.js`, `pages/` | Startseite, Bibliothek, Gebiete, Rangliste, Profil, Statistik, Erfolge, Optionen |
-| `style.css`, `core/core.css` | Design-System und Themes; Zusätze für Spielseite und Ergebnis |
+| `features/` | Ränge, Quests, Serien, Tagesbonus, Tageslauf, Geheimnisse, Suche; `modes.js` Anstieg und Seite Modi, `waechter.js` Fünf Kerne, `party.js` 2 bis 4 Leute an einem Gerät, `duell-link.js` Herausforderung als Adresse, `chaos.js` Regel-Karten |
+| `pages.js`, `pages/` | Startseite (`start.js`: das ist der Tipptest), Bibliothek, Bereiche, Rangliste, Profil, Statistik, Erfolge, Optionen |
+| `style.css` | Tokens, Grundelemente, Themes; Spielseite und Ergebnis bringen ihre Regeln in `core/run.js` selbst mit |
 
 Reihenfolge beim Laden: core, art, words, games, features, pages, dann `CK.boot()`. Beim Laden nichts aufrufen, was erst später kommt, das geht in `CK.on('boot', …)`.
 
@@ -27,21 +28,21 @@ Der Spielstand liegt in `localStorage` unter `klickwerk-v1` (alter Name, damit R
 
 `CK.game({...})` in einer Datei unter `games/` aufrufen und die Datei in `index.html` einbinden. Startseite, Bibliothek und Statistik finden es von selbst.
 
-- `id` (nur a-z, auch Adresse `#id`), `name`, `group` (`type` | `click` | `reflex` | `mind`), `desc` (kurz), `how` (Anleitung, 1–2 Sätze), `icon` (SVG-Inhalt, viewBox 48×48, nur Linien), `isNew`, `quick` (Runde unter 40 s, taugt für den Lavalauf), `tags`
+- `id` (nur a-z, auch Adresse `#id`), `name`, `group` (`type` | `click` | `reflex` | `mind`), `desc` (kurz), `how` (Anleitung, 1–2 Sätze), `icon` (SVG-Inhalt, viewBox 48×48, nur Linien), `isNew`, `quick` (Runde unter 40 s, taugt für den Anstieg), `tags`
 - `better` (`high` | `low`), `par` (Richtwert für geübte Spieler, Zahl oder `variante => Zahl`; ohne `par` keine Rekorde), `limit: [min, max]` (Plausibilität für die Rangliste), `format(wert)`, `scoreLabel`
 - `opts`: `[{id, label, values:[[wert,text]], def, when?(opts), record?:false}]`. Jede Kombination hat einen eigenen Rekord, außer `record:false`. Die Option `stufe` (`leicht` | `mittel` | `schwer`) steht hervorgehoben vorn.
 - `mount(ctx)` baut die Runde in `ctx.el` auf. Neustart ruft `mount` neu auf, deshalb allen Zustand in `mount` halten.
 
 `ctx`: `el`, `opts`, `on(ziel, typ, fn)`, `after(fn, ms)`, `every(fn, ms)`, `frame((dt, t) => …)` (`return false` stoppt), `clean(fn)`, `start()`, `countdown(fn, 3)`, `finish({score, facts:[[label, wert]], note?, extra?:Element, valid?:false})`, `restart()`, `setOpts(patch)`, `best()`, `sound(name, wert?)`, `reduced`, `remote`, `seed`, `data` + `save()`, `typer({char, back, backWord, enter, blur})` (Texteingabe für PC und Handy).
 
-Listener und Timer nur über `ctx`, dann räumt der Kern sie weg. Aufgaben nur mit `CK.rnd/pick/shuffle/rand` würfeln, damit der Tagesausbruch für alle gleich ist; Zierrat mit `Math.random()`. `Tab` (Neustart) und `Esc` (zurück) gehören dem Kern.
+Listener und Timer nur über `ctx`, dann räumt der Kern sie weg. Aufgaben nur mit `CK.rnd/pick/shuffle/rand` würfeln, damit der Tageslauf für alle gleich ist; Zierrat mit `Math.random()`. `Tab` (Neustart) und `Esc` (zurück) gehören dem Kern.
 
 ## Erweitern
 
 - `CK.on('start' | 'finish' | 'xp' | 'level' | 'ach' | 'route' | 'boot' | 'sync' | 'overheat', fn)`; bei `level` und `ach` unterdrückt `return true` den Standard-Hinweis.
 - `CK.play(id, {opts, seed, onFinish(r) → true, onQuit, bar, noRestart})` startet eine Runde ferngesteuert. `frei: true`: zählt nicht für Rekorde und Rangliste (Party, Chaos, Herausforderung).
 - `CK.hitze.gut(stärke)` / `CK.hitze.schlecht()`: Hitze von Hand; die Töne `hit`, `combo`, `win`, `error` … lösen es von selbst aus.
-- `CK.zeit.phase`: `morgen` | `tag` | `abend` | `nacht`, auch als `data-zeit` am `<html>`. Text direkt auf der Seite ist in allen Themes hell; eigene Flächen mit `background:var(--case)` brauchen die Klasse `hell`.
+- `CK.fx.heiss(x, y, kraft, radius)` erwärmt die Seite an einer Bildschirmstelle.
 - Listen: `CK.pages`, `CK.nav`, `CK.homeBlocks`, `CK.settings`, `CK.resultExtras`, `CK.themes`, `CK.ACH`.
 
 ## Sprache
@@ -53,7 +54,7 @@ Listener und Timer nur über `ctx`, dann räumt der Kern sie weg. Aufgaben nur m
 - `node tests/kern.js`: Speichern, zwei Tabs, gehaltene Tasten, Import, beschädigte Stände, `CK.play`, alle Seiten von 320 bis 1366 px
 - `node tests/net.js`: Rangliste und Sicherung mit nachgebauter Datenbank
 - `tests/fire.js`: Rangliste und `firestore.rules` gegen den Firebase-Emulator (Aufruf in `DB.md`)
-- `node tests/insel.js`: jedes gemalte Gebiet der Startseite führt zu seiner Seite
+- `node tests/start.js`: Startseite ist der Tipptest, alte Adressen, Menü, Geheimnis im Logo
 - `node tests/affe.js [de|en]`: drückt in jedem Spiel wild herum, sucht Skriptfehler, Überlauf und deutsche Reste
 - `node tests/englisch.js`: spielt einzelne Spiele gezielt bis zum Ergebnis
 - `node tests/spiele.js [spiel …]`: Bots spielen die 16 neuen Spiele auf allen Stufen bis zum Ergebnis (alle zusammen etwa sechs Minuten; `HANDY=1`, `LANG2=en`, `STUFE=leicht`)
@@ -63,3 +64,5 @@ Listener und Timer nur über `ctx`, dann räumt der Kern sie weg. Aufgaben nur m
 - `node tests/tippen.js`: Umlaute, Akzenttasten, Handytastatur mit Wortvorschau
 - `node tests/breiten.js [seiten|spiele] [de|en]`: alle Seiten und Spiele von 320 bis 2560 px, Zoom 125 und 150 %, Handy quer
 - `node tests/altstand.js`: Spielstand der alten Version laden (Vorbereitung im Kopf der Datei)
+- `node tests/kontrast.js`: Textkontrast aller Seiten und einiger Spiele in allen zehn Paletten
+- `node tests/reste.js`: keine Wörter der alten Inselwelt in sichtbaren Texten

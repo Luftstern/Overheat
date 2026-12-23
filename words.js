@@ -83,7 +83,7 @@ Pyramidenspitze Quadratwurzel Quarzkristall Quecksilber Querflötenspielerin Qui
 Rhythmus Rückwärtsgang Satellitenschüssel Schachweltmeister Scheibenwischer Schifffahrtsmuseum Schlittschuhläufer Schneeflöckchen Schokoladenpudding Schornsteinfeger Schreibmaschine
 Schwerelosigkeit Schwimmbadbesucher Seismograf Silbenrätsel Sprachwissenschaft Stoffwechsel Straßenverkehrsordnung Streichholzschächtelchen Synchronschwimmen Szenenwechsel Tausendfüßler
 Teleskop Theaterstück Thermosflasche Treibhauseffekt Trapezkünstler Überschwemmung Umweltverschmutzung Unabhängigkeit Unterseeboot Unwahrscheinlichkeit Verantwortung Verkehrsknotenpunkt
-Verschlüsselung Verständigung Vogelspinnenterrarium Vulkanausbruch Wahrscheinlichkeitsrechnung Wechselstrom Weltraumteleskop Wettervorhersage Widerspruch Windschutzscheibe Wissenschaftlerin
+Verschlüsselung Verständigung Vogelspinnenterrarium Waschmaschine Wahrscheinlichkeitsrechnung Wechselstrom Weltraumteleskop Wettervorhersage Widerspruch Windschutzscheibe Wissenschaftlerin
 Xylophon Zahnradgetriebe Zeitverschiebung Zirkuszelt Zitronensäure Zwetschgenkuchen Zwillingsbrüder Zylinderkopf Zypresse abstrahieren asynchron authentisch beeinträchtigen berücksichtigen
 charakteristisch chronologisch desinfizieren diskutieren dreidimensional effizient experimentieren funktionsfähig gegensätzlich gewissenhaft hypothetisch improvisieren jahrhundertelang
 katastrophal komplementär kontinuierlich konzentrieren mathematisch mikroskopisch missverstehen nachvollziehbar nichtsdestotrotz philosophisch programmieren quadratisch quietschen
@@ -158,16 +158,16 @@ zoology`) }
       "Zwölf Boxkämpfer jagen Viktor quer über den großen Sylter Deich.",
       "Mein Wecker und ich sind morgens selten einer Meinung.",
       "Der letzte Keks gehört immer dem, der zuerst fragt.",
-      "Unter dem Vulkan schläft es sich warm, aber nie besonders ruhig.",
+      "Unter dem Asphalt bleibt es warm, auch wenn die Nacht längst kalt ist.",
       "Kein Wind, keine Wellen, nur ein kleines Boot und viel Zeit.",
       "Der Papagei kann drei Sprachen, sagt aber überall nur Hallo.",
       "Wer den Fehler findet, darf ihn auch reparieren.",
-      "Auf der Insel gibt es eine Ampel, und sie ist immer grün.",
-      "Ein Krebs läuft seitwärts und kommt trotzdem pünktlich an.",
+      "An der Kreuzung gibt es eine Ampel, und nachts blinkt sie nur gelb.",
+      "Der Wasserkocher braucht drei Minuten, die letzte dauert am längsten.",
       "Der Bus kam zu früh, und genau deshalb kam ich zu spät."
     ], mittel: [
-      "Die kleine Krabbe baute jeden Morgen eine Burg aus Sand. Abends holte sich das Meer alles zurück, und am nächsten Tag fing sie einfach größer wieder an.",
-      "Wenn ein Vulkan ausbricht, steigt flüssiges Gestein aus der Tiefe auf. Unter der Erde heißt es Magma, erst an der Oberfläche nennt man es Lava.",
+      "Der Prozessor lief jeden Abend auf Volllast. Der Lüfter wurde laut, die Temperatur stieg, und trotzdem ging nie auch nur ein einziges Bild verloren.",
+      "Eine Wärmebildkamera sieht kein Licht, sondern Strahlung. Je wärmer eine Fläche ist, desto mehr davon gibt sie ab, auch in völliger Dunkelheit.",
       "Mein Opa repariert alte Radios. Er sagt, jedes Gerät erzählt eine Geschichte, man muss nur lange genug am richtigen Knopf drehen.",
       "In der großen Pause tauschten wir Brote, Karten und Gerüchte. Am Ende hatte ich ein Käsebrot, zwei Drachen und keine Ahnung, was davon stimmte.",
       "Ein gutes Passwort ist lang, einmalig und langweilig zu erraten. Der Name deines Hundes ist nichts davon, auch wenn er ein sehr guter Hund ist.",
@@ -179,10 +179,10 @@ zoology`) }
       "Der Zug hielt mitten im Feld. Zehn Minuten lang sahen alle aus dem Fenster, und plötzlich unterhielten sich Leute, die sich gar nicht kannten.",
       "Beim ersten Versuch fiel der Kuchen zusammen, beim zweiten brannte er an. Den dritten haben wir gegessen, bevor jemand ein Foto machen konnte."
     ], lang: [
-      "Vor vielen Jahren gab es auf der Insel nur einen einzigen Weg, und der führte rund um den Berg. Wer jemanden besuchen wollte, musste sich entscheiden: links herum am Strand entlang oder rechts herum durch den Wald. Die einen schworen auf das Meer, die anderen auf den Schatten. Irgendwann baute ein Mädchen eine Bank genau an die Stelle, an der sich beide Wege trafen. Seitdem kommen alle ein wenig später an, aber niemand beschwert sich mehr.",
+      "Vor vielen Jahren gab es im Tal nur einen einzigen Weg, und der führte rund um den Berg. Wer jemanden besuchen wollte, musste sich entscheiden: links herum am Fluss entlang oder rechts herum durch den Wald. Die einen schworen auf das Wasser, die anderen auf den Schatten. Irgendwann baute ein Mädchen eine Bank genau an die Stelle, an der sich beide Wege trafen. Seitdem kommen alle ein wenig später an, aber niemand beschwert sich mehr.",
       "Schnell tippen lernt man nicht mit den Fingern, sondern mit dem Kopf. Am Anfang denkst du an jeden einzelnen Buchstaben und suchst ihn mit den Augen. Nach einer Weile merkst du dir kleine Gruppen, zum Beispiel die Endungen, die ständig vorkommen. Später denkst du nur noch an ganze Wörter, und die Hände erledigen den Rest. Deshalb hilft es, jeden Tag zehn Minuten zu üben und dabei sauber zu bleiben, statt einmal in der Woche zu hetzen.",
       "Das alte Kino am Hafen hatte nur sechzig Plätze und einen Projektor, der bei jedem Film mindestens einmal stehen blieb. Dann ging das Licht an, der Besitzer kam mit einer Leiter, und alle warteten geduldig. In diesen Pausen wurde geredet, geraten und gewettet, wie die Geschichte wohl ausgeht. Als später ein neues Gerät kam, lief alles ohne Störung. Viele sagten, der Ton sei jetzt besser. Aber die Pausen haben sie trotzdem vermisst.",
-      "Im August 1883 brach in Indonesien der Krakatau aus. Der Knall war so laut, dass man ihn noch auf einer Insel in fast fünftausend Kilometern Entfernung hörte. Die Asche stieg hoch in die Luft und verteilte sich um die ganze Erde. Noch Monate später färbte sie die Sonnenuntergänge in vielen Ländern tiefrot. Vom Berg selbst blieb nur ein Rest übrig. Einige Jahrzehnte danach tauchte an derselben Stelle ein neuer Vulkan aus dem Meer auf.",
+      "Im Jahr 1800 lenkte der Astronom Wilhelm Herschel Sonnenlicht durch ein Prisma und hielt Thermometer in die einzelnen Farben. Vom blauen zum roten Ende stieg die Temperatur an. Dann legte er ein Thermometer neben das Rot, dorthin, wo gar kein Licht mehr zu sehen war. Ausgerechnet dort wurde es am wärmsten. So fand er eine Strahlung, die niemand sehen kann. Heute heißt sie Infrarot, und jede Wärmebildkamera arbeitet damit.",
       "Unser erstes eigenes Spiel bestand aus einem roten Quadrat, das vor einem blauen Quadrat weglief. Es gab keine Musik, keine Punkte und nach zwei Minuten einen Absturz. Trotzdem spielten wir es den ganzen Nachmittag. Danach bauten wir eine Mauer ein, dann einen Schlüssel, dann ein zweites Level. Jede Änderung machte etwas anderes kaputt, und jede Reparatur brachte uns etwas Neues bei. Das rote Quadrat gibt es heute noch. Es heißt inzwischen Bernd und trägt einen Hut.",
       "Wer früh am Strand ist, sieht Dinge, die mittags längst verschwunden sind. Die Spuren der Vögel laufen kreuz und quer durch den feuchten Sand, dazwischen liegen Muscheln, Holzstücke und manchmal eine Flasche ohne Nachricht. Das Wasser zieht sich zurück und lässt kleine Seen übrig, in denen Garnelen warten. Man hört nur Wellen und den eigenen Atem. Dann kommt der erste Hund angerannt, springt mitten hinein, und der Tag beginnt für alle.",
       "Eine Tastatur wirkt einfach, aber in ihr steckt viel Technik. Unter jeder Taste schließt sich beim Drücken ein Kontakt. Ein kleiner Chip fragt viele Male in der Sekunde ab, welche Kontakte gerade geschlossen sind, und schickt eine Nummer an den Computer. Erst dort wird entschieden, welcher Buchstabe daraus entsteht. Darum kann dieselbe Taste in einem Land ein Z und in einem anderen ein Y sein, obwohl der Finger immer dieselbe Stelle trifft."
@@ -193,18 +193,18 @@ zoology`) }
       "My alarm clock and I rarely agree in the morning.",
       "The last cookie belongs to whoever asks first.",
       "Pack my box with five dozen jugs of warm orange juice.",
-      "It is warm under the volcano, but it is never truly quiet.",
+      "The road stays warm long after the night has turned cold.",
       "The parrot speaks three languages and says hello in all of them.",
       "No wind, no waves, just a small boat and plenty of time.",
       "Whoever finds the bug is also allowed to fix it.",
-      "The island has one traffic light, and it is always green.",
-      "A crab walks sideways and still arrives on time.",
+      "The crossing has one traffic light, and at night it only blinks.",
+      "The kettle takes three minutes, the last one the longest.",
       "The bus came too early, which is exactly why I was late.",
       "Even the ducks took a break from the rain today.",
       "Somebody left the window open, and now the cat has a plan."
     ], mittel: [
-      "Every morning the little crab built a castle out of sand. Every evening the sea took it back, and the next day she simply started a bigger one.",
-      "When a volcano erupts, molten rock rises from deep below. Under the ground it is called magma, and only at the surface do we call it lava.",
+      "The processor ran at full load every evening. The fan got loud, the temperature climbed, and still not a single frame was ever lost.",
+      "A thermal camera does not see light, it sees radiation. The warmer a surface is, the more of it the surface gives off, even in complete darkness.",
       "My grandfather repairs old radios. He says every one of them has a story to tell if you keep turning the right knob for long enough.",
       "At lunch we traded sandwiches, cards and rumors. In the end I had some cheese, two dragons and no idea which of the stories were true.",
       "A good password is long, unique and boring to guess. The name of your dog is none of those things, even if he is a very good dog.",
@@ -216,10 +216,10 @@ zoology`) }
       "The train stopped in the middle of a field. For ten minutes everyone looked out of the window, and strangers suddenly began to talk.",
       "The first cake collapsed and the second one burned. We ate the third before anyone had the chance to take a picture of it."
     ], lang: [
-      "Many years ago there was only one road on the island, and it went all the way around the mountain. If you wanted to visit someone, you had to choose: left along the beach or right through the forest. Some people swore by the sea, others by the shade. One day a girl built a bench at the exact spot where both ways met. Since then everybody arrives a little later than planned, but nobody complains about it anymore.",
+      "Many years ago there was only one road in the valley, and it went all the way around the mountain. If you wanted to visit someone, you had to choose: left along the river or right through the forest. Some people swore by the water, others by the shade. One day a girl built a bench at the exact spot where both ways met. Since then everybody arrives a little later than planned, but nobody complains about it anymore.",
       "You do not learn to type fast with your fingers. You learn it with your head. At first you think about every single letter and look for it on the keys. After a while you remember small groups, such as the endings that show up all the time. Later you only think in whole words, and your hands take care of the rest. That is why ten calm and careful minutes every day will help you more than one long rush at the end of the week.",
       "The old cinema by the harbor had sixty seats and a projector that stopped at least once in every film. Then the lights came on, the owner walked in with a ladder, and everyone waited. During those breaks people talked, guessed and placed small bets on how the story would end. When a new machine arrived, everything ran without a problem. Many said that the sound was better now. But they still missed the breaks.",
-      "In August 1883 the volcano Krakatoa erupted in Indonesia. The blast was so loud that people heard it on an island almost five thousand kilometers away. Ash rose high into the air and spread around the whole planet. For months it painted the sunsets deep red in many countries. Only a part of the old mountain was left. A few decades later a new volcano rose out of the sea in the very same place.",
+      "In the year 1800 the astronomer William Herschel sent sunlight through a prism and held thermometers in the separate colors. The temperature rose from the blue end to the red end. Then he placed a thermometer next to the red, where no light could be seen at all. That turned out to be the warmest spot. He had found a kind of radiation that nobody can see. Today we call it infrared, and every thermal camera works with it.",
       "Our first game was a red square that ran away from a blue square. There was no music and no score, and after two minutes it crashed. We still played it all afternoon. Then we added a wall, then a key, then a second level. Every change broke something else, and every repair taught us something new. The red square is still around today. By now his name is Bernard, and he wears a hat.",
       "If you go to the beach early, you see things that are gone by noon. Bird tracks run across the wet sand, and between them lie shells, bits of wood and sometimes a bottle without a message. The water pulls back and leaves small pools where tiny shrimp are waiting. All you can hear is the waves and your own breath. Then the first dog comes running, jumps right into the middle of it, and the day begins for everyone.",
       "A keyboard looks simple, but there is a lot going on inside. When you press a key, a contact closes under it. A small chip checks many times per second which contacts are closed and sends a number to the computer. Only there is it decided which letter appears. That is why the same key can be a Z in one country and a Y in another, even though your finger lands on exactly the same spot."

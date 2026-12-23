@@ -1,4 +1,4 @@
-/* Fortschritt: Serien-Schutz, Tagestruhe, Wochen-Quests, zusätzliche Erfolge, Freischaltungen, Rang-Feier.
+/* Fortschritt: Serie, Tagesbonus, Wochenziele, zusätzliche Erfolge, Freischaltungen, Aufstieg.
    Eigene Daten: CK.S.data.progress = {chest:{days,n}, week:{week,list,bonus}, quests, tasks:{day,n}, tasksDone, records, frei, title}.
    Datumsrechnung läuft über ganze Tagesnummern (dayNo), damit Zeitumstellung und Reisen keinen Tag verschlucken. */
 {
@@ -76,81 +76,81 @@
   // Neuer Erfolg über einen Zähler: der Fortschritt ist gleichzeitig die Prüfung.
   const add = (id, sign, name, text, prog, hidden) => { if (!CK.ACH.some(a => a[0] === id)) CK.ACH.push([id, sign, name, text, () => { const [a, b] = prog(); return b > 0 && a >= b; }, { prog, hidden }]); };
   const count = (n, f) => () => [f(), n];
-  add('r10', '10', T('Eingeheizt', 'Heating Up'), T('Beende 10 Runden', 'Finish 10 rounds'), count(10, () => S().rounds));
+  add('r10', '10', T('Aufwärmen', 'Warm-Up'), T('Beende 10 Runden', 'Finish 10 rounds'), count(10, () => S().rounds));
   add('r150', '150', T('Stammgast', 'Regular'), T('Beende 150 Runden', 'Finish 150 rounds'), count(150, () => S().rounds));
   add('r1000', '1k', T('Tausend Runden', 'Thousand Rounds'), T('Beende 1.000 Runden', 'Finish 1,000 rounds'), count(1000, () => S().rounds));
-  add('s14', T('14 T', '14 d'), T('Zwei Wochen', 'Fortnight'), T('Halte eine Serie von 14 Tagen', 'Keep a streak of 14 days'), count(14, () => CK.streak()));
-  add('s30', T('30 T', '30 d'), T('Monatskarte', 'Monthly Pass'), T('Halte eine Serie von 30 Tagen', 'Keep a streak of 30 days'), count(30, () => CK.streak()));
-  add('l20', 'L20', T('Lavafest', 'Lavaproof'), T('Erreiche Level 20 und den Rang Lava', 'Reach level 20 and the rank Lava'), count(20, () => CK.level().l));
-  add('l35', 'L35', T('Ganz oben', 'Summit'), T('Erreiche Level 35 und den Rang Supervulkan', 'Reach level 35 and the rank Supervolcano'), count(35, () => CK.level().l));
-  add('rek10', '10', T('Rekordjäger', 'Record Hunter'), T('Brich 10 eigene Rekorde', 'Beat 10 of your own records'), count(10, () => d2('progress', 'records')));
-  add('rek50', '50', T('Nie zufrieden', 'Never Satisfied'), T('Brich 50 eigene Rekorde', 'Beat 50 of your own records'), count(50, () => d2('progress', 'records')));
-  add('b10', '10', T('Steinsammler', 'Rock Collector'), T('Hol in 10 Spielen mindestens Bronze', 'Earn at least bronze in 10 games'), count(10, () => medals(1)));
-  add('g1', '1', T('Goldader', 'Gold Vein'), T('Hol deine erste Goldmedaille', 'Earn your first gold medal'), count(1, () => medals(3)));
-  add('g5', '5', T('Goldgräber', 'Gold Digger'), T('Hol in 5 Spielen Gold', 'Earn gold in 5 games'), count(5, () => medals(3)));
-  add('g15', '15', T('Schatzkammer', 'Treasury'), T('Hol in 15 Spielen Gold', 'Earn gold in 15 games'), count(15, () => medals(3)));
-  add('o1', '1', T('Vulkanglas', 'Volcanic Glass'), T('Hol eine Obsidianmedaille', 'Earn an obsidian medal'), count(1, () => medals(4)));
-  add('o5', '5', T('Schwarzer Spiegel', 'Black Mirror'), T('Hol in 5 Spielen Obsidian', 'Earn obsidian in 5 games'), count(5, () => medals(4)));
-  add('ballen', 'Br', T('Kein Stein fehlt', 'No Stone Unturned'), T('Hol in jedem Spiel mindestens Bronze', 'Earn at least bronze in every game'), () => [medals(1), scored().length]);
-  for (const [z, s, de, en] of [['type', 'T', 'Herr der Küste', 'Shore Master'], ['click', 'K', 'Krater erobert', 'Crater Conquered'], ['reflex', 'R', 'Dschungelkatze', 'Jungle Cat'], ['mind', 'D', 'Tempelhüter', 'Temple Keeper']])
-    add('z_' + z, s, T(de, en), T(`Hol in 3 Spielen im Gebiet ${CK.zones[z]} Gold`, `Earn gold in 3 games in ${CK.zones[z]}`), count(3, () => medals(3, z)));
+  add('s14', T('14 T', '14 d'), T('Zwei Wochen', 'Two Weeks'), T('Halte eine Serie von 14 Tagen', 'Keep a streak of 14 days'), count(14, () => CK.streak()));
+  add('s30', T('30 T', '30 d'), T('Ein Monat', 'One Month'), T('Halte eine Serie von 30 Tagen', 'Keep a streak of 30 days'), count(30, () => CK.streak()));
+  add('l20', 'L20', T('Zwanzig Stufen', 'Twenty Steps'), T(`Erreiche Level 20 und den Rang ${CK.rank(20).name}`, `Reach level 20 and the rank ${CK.rank(20).name}`), count(20, () => CK.level().l));
+  add('l35', 'L35', T('Obergrenze', 'Upper Limit'), T(`Erreiche Level 35 und den Rang ${CK.rank(35).name}`, `Reach level 35 and the rank ${CK.rank(35).name}`), count(35, () => CK.level().l));
+  add('rek10', '10', T('Zehn Rekorde', 'Ten Records'), T('Brich 10 eigene Rekorde', 'Beat 10 of your own records'), count(10, () => d2('progress', 'records')));
+  add('rek50', '50', T('Fünfzig Rekorde', 'Fifty Records'), T('Brich 50 eigene Rekorde', 'Beat 50 of your own records'), count(50, () => d2('progress', 'records')));
+  add('b10', '10', T('Breite Basis', 'Broad Base'), T('Hol in 10 Spielen mindestens Bronze', 'Earn at least bronze in 10 games'), count(10, () => medals(1)));
+  add('g1', '1', T('Erstes Gold', 'First Gold'), T('Hol in einem Spiel Gold', 'Earn gold in a game'), count(1, () => medals(3)));
+  add('g5', '5', T('Fünfmal Gold', 'Five Golds'), T('Hol in 5 Spielen Gold', 'Earn gold in 5 games'), count(5, () => medals(3)));
+  add('g15', '15', T('Fünfzehnmal Gold', 'Fifteen Golds'), T('Hol in 15 Spielen Gold', 'Earn gold in 15 games'), count(15, () => medals(3)));
+  add('o1', '1', T('Über dem Richtwert', 'Beyond Target'), T('Hol zum ersten Mal Platin', 'Earn platinum for the first time'), count(1, () => medals(4)));
+  add('o5', '5', T('Weit darüber', 'Far Beyond'), T('Hol in 5 Spielen Platin', 'Earn platinum in 5 games'), count(5, () => medals(4)));
+  add('ballen', 'Br', T('Lückenlos', 'No Gaps'), T('Hol in jedem Spiel mindestens Bronze', 'Earn at least bronze in every game'), () => [medals(1), scored().length]);
+  for (const [z, s, de, en] of [['type', 'T', 'Tippen: Gold', 'Typing: Gold'], ['click', 'K', 'Klicken: Gold', 'Clicking: Gold'], ['reflex', 'R', 'Reflexe: Gold', 'Reflex: Gold'], ['mind', 'D', 'Denken: Gold', 'Mind: Gold']])
+    add('z_' + z, s, T(de, en), T(`Hol in 3 Spielen im Bereich ${CK.zones[z]} Gold`, `Earn gold in 3 games in ${CK.zones[z]}`), count(3, () => medals(3, z)));
   const fresh = () => CK.games.filter(x => x.isNew && x.par);
   add('neu5', '5', T('Neuland', 'New Ground'), T('Spiel 5 der neuen Spiele', 'Play 5 of the new games'), count(5, () => fresh().filter(x => CK.plays(x)).length));
-  add('t7', '7', T('Truhenwart', 'Chest Keeper'), T('Öffne die Tagestruhe 7-mal', 'Open the daily chest 7 times'), count(7, () => (S().data.progress && isObj(S().data.progress.chest) ? int(S().data.progress.chest.n) : 0)));
-  add('t30', '30', T('Schlüsselmeister', 'Key Master'), T('Öffne die Tagestruhe 30-mal', 'Open the daily chest 30 times'), count(30, () => (S().data.progress && isObj(S().data.progress.chest) ? int(S().data.progress.chest.n) : 0)));
-  add('q1', '1', T('Wochenziel', 'Weekly Goal'), T('Schaff eine Wochen-Quest', 'Complete a weekly quest'), count(1, () => d2('progress', 'quests')));
-  add('q10', '10', T('Wochenheld', 'Hero of the Week'), T('Schaff 10 Wochen-Quests', 'Complete 10 weekly quests'), count(10, () => d2('progress', 'quests')));
-  add('ta20', '20', T('Pflichtbewusst', 'Dutiful'), T('Schaff 20 Tagesaufgaben', 'Complete 20 daily tasks'), count(20, () => d2('progress', 'tasksDone')));
-  add('de1', '1', T('Erster Ausbruch', 'First Blast'), T('Beende einen Tagesausbruch', 'Finish a Daily Eruption'), count(1, () => d2('daily', 'n')));
-  add('de7', '7', T('Sieben Ausbrüche', 'Seven Blasts'), T('Beende 7 Tagesausbrüche', 'Finish 7 Daily Eruptions'), count(7, () => d2('daily', 'n')));
-  add('de30', '30', T('Seismograf', 'Seismograph'), T('Beende 30 Tagesausbrüche', 'Finish 30 Daily Eruptions'), count(30, () => d2('daily', 'n')));
-  add('dep', '3k', T('Dreitausender', 'Three Thousand'), T('Hol 3.000 Punkte in einem Tagesausbruch', 'Score 3,000 points in one Daily Eruption'), count(3000, () => d2('daily', 'best')));
-  add('lr5', '5', T('Heiße Sohlen', 'Hot Soles'), T('Übersteh 5 Spiele in einem Lavalauf', 'Survive 5 games in one Lava Run'), count(5, () => d2('modes', 'runBest')));
-  add('lr10', '10', T('Lavaläufer', 'Lava Runner'), T('Übersteh 10 Spiele in einem Lavalauf', 'Survive 10 games in one Lava Run'), count(10, () => d2('modes', 'runBest')));
-  add('lr18', '18', T('Feuerfest', 'Fireproof'), T('Übersteh 18 Spiele in einem Lavalauf', 'Survive 18 games in one Lava Run'), count(18, () => d2('modes', 'runBest')));
-  add('du1', '1', T('Geist vertrieben', 'Ghost Buster'), T('Gewinn ein Geisterduell', 'Win a Ghost Duel'), count(1, () => d2('modes', 'duelWins')));
-  add('du10', '10', T('Geisterjäger', 'Ghost Hunter'), T('Gewinn 10 Geisterduelle', 'Win 10 Ghost Duels'), count(10, () => d2('modes', 'duelWins')));
-  add('dub', '!', T('Über dich hinaus', 'Beyond Yourself'), T('Schlag deinen Geist in Bestform', 'Beat your ghost at its best'), count(1, () => d2('modes', 'duelBest')));
+  add('t7', '7', T('Sieben Boni', 'Seven Bonuses'), T('Hol den Tagesbonus 7-mal', 'Collect the daily bonus 7 times'), count(7, () => (S().data.progress && isObj(S().data.progress.chest) ? int(S().data.progress.chest.n) : 0)));
+  add('t30', '30', T('Dreißig Boni', 'Thirty Bonuses'), T('Hol den Tagesbonus 30-mal', 'Collect the daily bonus 30 times'), count(30, () => (S().data.progress && isObj(S().data.progress.chest) ? int(S().data.progress.chest.n) : 0)));
+  add('q1', '1', T('Wochenziel', 'Weekly Goal'), T('Schaff ein Wochenziel', 'Complete a weekly goal'), count(1, () => d2('progress', 'quests')));
+  add('q10', '10', T('Zehn Wochenziele', 'Ten Weekly Goals'), T('Schaff 10 Wochenziele', 'Complete 10 weekly goals'), count(10, () => d2('progress', 'quests')));
+  add('ta20', '20', T('Tagesgeschäft', 'Daily Business'), T('Schaff 20 Tagesaufgaben', 'Complete 20 daily tasks'), count(20, () => d2('progress', 'tasksDone')));
+  add('de1', '1', T('Erster Tageslauf', 'First Daily Run'), T('Beende einen Tageslauf', 'Finish a Daily Run'), count(1, () => d2('daily', 'n')));
+  add('de7', '7', T('Sieben Tagesläufe', 'Seven Daily Runs'), T('Beende 7 Tagesläufe', 'Finish 7 Daily Runs'), count(7, () => d2('daily', 'n')));
+  add('de30', '30', T('Dreißig Tagesläufe', 'Thirty Daily Runs'), T('Beende 30 Tagesläufe', 'Finish 30 Daily Runs'), count(30, () => d2('daily', 'n')));
+  add('dep', '3k', T('Dreitausend', 'Three Thousand'), T('Hol 3.000 Punkte in einem Tageslauf', 'Score 3,000 points in one Daily Run'), count(3000, () => d2('daily', 'best')));
+  add('lr5', '5', T('Steigung 5', 'Gradient 5'), T('Übersteh 5 Spiele in einem Anstieg', 'Survive 5 games in one Climb'), count(5, () => d2('modes', 'runBest')));
+  add('lr10', '10', T('Steigung 10', 'Gradient 10'), T('Übersteh 10 Spiele in einem Anstieg', 'Survive 10 games in one Climb'), count(10, () => d2('modes', 'runBest')));
+  add('lr18', '18', T('Steigung 18', 'Gradient 18'), T('Übersteh 18 Spiele in einem Anstieg', 'Survive 18 games in one Climb'), count(18, () => d2('modes', 'runBest')));
+  add('du1', '1', T('Schneller als vorher', 'Faster Than Before'), T('Gewinn einmal gegen dich selbst', 'Win once against yourself'), count(1, () => d2('modes', 'duelWins')));
+  add('du10', '10', T('Zehnmal schneller', 'Ten Times Faster'), T('Gewinn 10-mal gegen dich selbst', 'Win 10 times against yourself'), count(10, () => d2('modes', 'duelWins')));
+  add('dub', '!', T('Über Bestform', 'Above Peak Form'), T('Schlag deine eigene Bestform', 'Beat your own peak form'), count(1, () => d2('modes', 'duelBest')));
   const zonesWith = min => Object.keys(CK.zones).filter(z => int(((S().data.modes || {}).trials || {})[z] && S().data.modes.trials[z].grade) >= min).length;
-  add('tr1', '1', T('Geprüft', 'Examined'), T('Beende eine Gebietsprüfung', 'Finish a Zone Trial'), count(1, () => d2('modes', 'trialsDone')));
-  add('tra', 'A', T('Glatte Eins', 'Straight A'), T('Hol Note A in einer Gebietsprüfung', 'Get grade A in a Zone Trial'), count(1, () => zonesWith(4)));
-  add('tr4', 'B', T('Inselmeister', 'Island Champion'), T('Hol in allen vier Gebieten mindestens Note B', 'Get at least grade B in all four zones'), count(4, () => zonesWith(3)));
+  add('tr1', '1', T('Geprüft', 'Examined'), T('Beende eine Prüfung', 'Finish a Trial'), count(1, () => d2('modes', 'trialsDone')));
+  add('tra', 'A', T('Note A', 'Grade A'), T('Hol Note A in einer Prüfung', 'Get grade A in a Trial'), count(1, () => zonesWith(4)));
+  add('tr4', 'B', T('Allrounder', 'All-Rounder'), T('Hol in allen vier Bereichen mindestens Note B', 'Get at least grade B in all four areas'), count(4, () => zonesWith(3)));
   add('h1', '1 h', T('Eine Stunde', 'One Hour'), T('Spiel insgesamt eine Stunde', 'Play for one hour in total'), count(60, () => Math.floor(S().ms / 6e4)));
   add('h10', '10 h', T('Zehn Stunden', 'Ten Hours'), T('Spiel insgesamt zehn Stunden', 'Play for ten hours in total'), count(600, () => Math.floor(S().ms / 6e4)));
-  add('ta10k', '10k', T('Tastenregen', 'Key Shower'), T('Drück 10.000 Tasten in Spielen', 'Press 10,000 keys in games'), count(10000, () => S().keys));
-  add('kl100k', '100k', T('Hunderttausend', 'Hundred Thousand'), T('100.000 Klicks insgesamt', '100,000 clicks in total'), count(100000, () => S().clicks));
+  add('ta10k', '10k', T('Zehntausend Tasten', 'Ten Thousand Keys'), T('Drück 10.000 Tasten in Spielen', 'Press 10,000 keys in games'), count(10000, () => S().keys));
+  add('kl100k', '100k', T('Hunderttausend Klicks', 'Hundred Thousand Clicks'), T('100.000 Klicks insgesamt', '100,000 clicks in total'), count(100000, () => S().clicks));
   // Spielbezogene Erfolge neuer Spiele: nur, wenn das Spiel wirklich da ist (games.js kann sich ändern).
   // Fortschritt in Prozent vom Richtwert.
   for (const [gid, de, en] of [
-    ['turm', 'Himmelsstürmer', 'Sky Scraper'], ['geysir', 'Druckablass', 'Pressure Valve'], ['golem', 'Golemknacker', 'Golem Cracker'], ['brecher', 'Steinschlag', 'Rockfall'],
-    ['lavasprung', 'Trockene Füße', 'Dry Feet'], ['takt', 'Taktgefühl', 'Sense of Rhythm'], ['asche', 'Regenschirm', 'Umbrella'], ['torwache', 'Kein Durchkommen', 'None Shall Pass'],
-    ['magma', 'Schmelzmeister', 'Melt Master'], ['lichter', 'Fackelträger', 'Torchbearer'], ['rohre', 'Klempner im Vulkan', 'Volcano Plumber'], ['minen', 'Leiser Schritt', 'Light Footed'],
-    ['rechnen', 'Kopfsache', 'All in the Head'], ['farbton', 'Feines Auge', 'Fine Eye'], ['anagramm', 'Buchstabensalat', 'Letter Salad'], ['blitzwort', 'Wimpernschlag', 'Blink of an Eye']
+    ['turm', 'Lotrecht', 'Plumb'], ['geysir', 'Ventil', 'Relief Valve'], ['golem', 'Sauber zerlegt', 'Clean Teardown'], ['brecher', 'Einfallswinkel', 'Angle of Incidence'],
+    ['lavasprung', 'Sicherer Stand', 'Firm Footing'], ['takt', 'Im Takt', 'On the Beat'], ['asche', 'Unberührt', 'Untouched'], ['torwache', 'Dicht', 'Sealed'],
+    ['magma', 'Verschmolzen', 'Fused'], ['lichter', 'Alles an', 'All Lit'], ['rohre', 'Druck auf der Leitung', 'Line Pressure'], ['minen', 'Freigelegt', 'Cleared'],
+    ['rechnen', 'Im Kopf', 'Mental Arithmetic'], ['farbton', 'Feines Auge', 'Fine Eye'], ['anagramm', 'Neu geordnet', 'Rearranged'], ['blitzwort', 'Kurzbelichtung', 'Short Exposure']
   ]) if (g(gid) && g(gid).par) add('sp_' + gid, g(gid).name[0], T(de, en), T(`Erreich in ${g(gid).name} den Richtwert`, `Reach the target in ${g(gid).name}`), () => [Math.floor(CK.bestRatio(g(gid)) * 100 + 1e-9), 100]);
 
   const achList = () => CK.ACH.map(a => {
     const [id, ic, name, txt, , x = {}] = a, on = !!S().ach[id], mask = x.hidden && !on; let have = on ? 1 : 0, goal = 1;
     if (x.prog) try { const [p, q] = x.prog(); goal = q; have = on ? q : Math.max(0, Math.min(q, Number(p) || 0)); } catch { }
-    return { id, ic: mask ? '?' : ic, name: mask ? T('Geheimnis', 'Secret') : name, txt: mask ? T('Verborgen. Finde es selbst heraus.', 'Hidden. Find out for yourself.') : txt, on, at: S().ach[id] || 0, have: mask ? 0 : have, goal: mask ? 1 : goal, hidden: !!x.hidden };
+    return { id, ic: mask ? '?' : ic, name: mask ? T('Geheimnis', 'Secret') : name, txt: mask ? T('Verborgen. Kein Hinweis.', 'Hidden. No hint.') : txt, on, at: S().ach[id] || 0, have: mask ? 0 : have, goal: mask ? 1 : goal, hidden: !!x.hidden };
   });
 
   /* ---------- Freischaltungen ---------- */
   const has = n => { n = n || {}; return (!n.level || CK.level().l >= n.level) && (!n.ach || !!S().ach[n.ach]) && (!n.secret || !!(S().data.secrets || {})[n.secret]); };
   const needText = n => { if (!n || has(n)) return null; if (n.level) return T(`Ab Level ${n.level}`, `From level ${n.level}`); if (n.secret) return T('Geheim', 'Secret'); const a = CK.ACH.find(x => x[0] === n.ach); return a ? (a[5] && a[5].hidden ? T('Geheim', 'Secret') : T(`Erfolg „${a[2]}“`, `Achievement “${a[2]}”`)) : T('Noch gesperrt', 'Still locked'); };
   const NEED = { tiki: { level: 4 }, tukan: { level: 7 }, affe: { ach: 'z_reflex' }, kroete: { ach: 'lr5' }, krake: { ach: 'de7' }, kugelfisch: { ach: 't7' }, lava: { ach: 'g5' }, vulkan: { level: 20 } };
-  const AVA = { krabbe: T('Krabbe', 'Crab'), tiki: 'Tiki', papagei: T('Papagei', 'Parrot'), lava: 'Lava', kroete: T('Kröte', 'Toad'), krake: T('Krake', 'Octopus'), kokos: T('Kokosnuss', 'Coconut'), tukan: T('Tukan', 'Toucan'), gecko: 'Gecko', vulkan: T('Vulkan', 'Volcano'), affe: T('Affe', 'Monkey'), kugelfisch: T('Kugelfisch', 'Pufferfish') };
+  const AVA = Object.fromEntries(CK.AVATARS.map(a => [a.id, a.name]));
   const TITLES = [
-    ['kueste', T('Küstenkind', 'Shore Kid'), { ach: 'w40' }], ['krater', T('Kraterkratzer', 'Crater Clacker'), { ach: 'c7' }], ['liane', T('Lianenläufer', 'Vine Runner'), { ach: 'z_reflex' }], ['tempel', T('Tempelwache', 'Temple Guard'), { ach: 'z_mind' }],
-    ['dauer', T('Dauergast', 'Permanent Guest'), { ach: 's7' }], ['gold', T('Goldnase', 'Gold Nose'), { ach: 'g5' }], ['glas', T('Obsidianherz', 'Obsidian Heart'), { ach: 'o1' }], ['laeufer', T('Lavaläufer', 'Lava Runner'), { ach: 'lr10' }],
-    ['geist', T('Geisterschreck', 'Ghost Scarer'), { ach: 'du10' }], ['woche', T('Wochenheld', 'Hero of the Week'), { ach: 'q10' }], ['seismo', 'Seismo', { ach: 'de30' }], ['zehn', T('Funkenschlag', 'Sparkler'), { level: 10 }], ['ur', T('Inselurgestein', 'Island Bedrock'), { level: 30 }],
-    ['nacht', T('Nachteule', 'Night Owl'), { secret: 'mitternacht' }], ['clack', 'Clack!', { secret: 'overheat' }], ['konami', T('Schummelkrabbe', 'Cheat Crab'), { secret: 'konami' }], ['1883', T('Zeuge von 1883', 'Witness of 1883'), { secret: 'krakatau' }]
+    ['kueste', T('Zehn Finger', 'Ten Fingers'), { ach: 'w40' }], ['krater', T('Schneller Finger', 'Quick Finger'), { ach: 'c7' }], ['liane', T('Reflexbogen', 'Reflex Arc'), { ach: 'z_reflex' }], ['tempel', T('Kühler Kopf', 'Cool Head'), { ach: 'z_mind' }],
+    ['dauer', T('Dauerläufer', 'Long Runner'), { ach: 's7' }], ['gold', T('Fünfmal Gold', 'Five Golds'), { ach: 'g5' }], ['glas', T('Über Soll', 'Above Target'), { ach: 'o1' }], ['laeufer', T('Steigung 10', 'Gradient 10'), { ach: 'lr10' }],
+    ['geist', T('Gegen sich', 'Against Self'), { ach: 'du10' }], ['woche', T('Wochenplan', 'Weekly Plan'), { ach: 'q10' }], ['seismo', T('Dreißig Tage', 'Thirty Days'), { ach: 'de30' }], ['zehn', T('Zweistellig', 'Double Digits'), { level: 10 }], ['ur', T('Altbestand', 'Old Stock'), { level: 30 }],
+    ['nacht', T('Nachtschicht', 'Night Shift'), { secret: 'mitternacht' }], ['clack', 'Overheat', { secret: 'overheat' }], ['konami', T('Alte Schule', 'Old School'), { secret: 'konami' }], ['1883', T('Kernschmelze', 'Meltdown'), { secret: 'krakatau' }]
   ].map(([id, name, need]) => ({ id, name, need }));
   CK.titles = TITLES;
   const title = () => { const t = TITLES.find(x => x.id === data().title); return t && has(t.need) ? t.name : CK.rank().name; };
   // Themes aus den Farbsätzen, die der Kern nicht schon kennt
-  for (const t of [{ id: 'dschungel', name: T('Dschungelregen', 'Jungle Rain'), need: { ach: 'r150' } }, { id: 'gletscher', name: T('Gletscher', 'Glacier'), need: { ach: 'lr5' } }, { id: 'krakatau', name: 'Krakatau 1883', need: { secret: 'krakatau' } }]) if (!CK.themes.some(x => x.id === t.id)) CK.themes.push(t);
+  for (const t of [{ id: 'krakatau', name: T('Kernschmelze', 'Meltdown'), need: { secret: 'krakatau' } }]) if (!CK.themes.some(x => x.id === t.id)) CK.themes.push(t);
 
-  const allUnlocks = () => [...CK.themes.map(t => ({ key: 'theme:' + t.id, need: t.need, text: T(`Theme ${t.name}`, `Theme ${t.name}`), go: 'optionen' })), ...Object.keys(NEED).map(id => ({ key: 'avatar:' + id, need: NEED[id], text: T(`Avatar ${AVA[id]}`, `Avatar ${AVA[id]}`), go: 'profil' })), ...TITLES.map(t => ({ key: 'title:' + t.id, need: t.need, text: T(`Titel „${t.name}“`, `Title “${t.name}”`), go: 'profil' }))].filter(u => u.need && Object.keys(u.need).length);
+  const allUnlocks = () => [...CK.themes.map(t => ({ key: 'theme:' + t.id, need: t.need, text: T(`Palette ${t.name}`, `Palette ${t.name}`), go: 'optionen' })), ...Object.keys(NEED).map(id => ({ key: 'avatar:' + id, need: NEED[id], text: T(`Muster ${AVA[id]}`, `Pattern ${AVA[id]}`), go: 'profil' })), ...TITLES.map(t => ({ key: 'title:' + t.id, need: t.need, text: T(`Titel „${t.name}“`, `Title “${t.name}”`), go: 'profil' }))].filter(u => u.need && Object.keys(u.need).length);
   // Liefert, was seit dem letzten Aufruf neu frei ist, jedes Stück genau einmal.
   const newUnlocks = () => { const p = data(), first = !isObj(p.frei); if (first) p.frei = {}; const neu = allUnlocks().filter(u => !p.frei[u.key] && has(u.need)); for (const u of neu) p.frei[u.key] = 1; return first && CK.S.rounds > 1 ? [] : neu; };
 
@@ -158,17 +158,17 @@
   /* ---------- Feiern: Level, Rang, Erfolge ---------- */
   let queue = null;
   const calmNow = () => { const c = CK.cur; return !document.querySelector('.modal') && !document.body.classList.contains('playing') && (!c || (c.state === 'result' && !c.play)) && !CK.runActive; };
-  const badge = i => { let s = ''; try { s = CK.art && CK.art.emblem ? CK.art.emblem(i) : ''; } catch { } return `<div class="f-emblem">${s || icon('flame')}</div>`; };
+  // Rangskala: acht Felder, erreichte in ihrer Temperatur
+  const skala = (i, words) => `<ol class="f-ladder${words ? '' : ' kurz'}">${CK.RANKS.map(([l, n], k) => `<li class="${k < i ? 'done' : k === i ? 'now' : ''}"${k === i ? ' aria-current="true"' : ''}${k > i ? '' : ` style="--t:${CK.heat((k + 1) / 8)}"`}><i></i>${words ? `<b>${esc(n)}</b><small>Level ${l}</small>` : ''}</li>`).join('')}</ol>`;
   const celebrate = q => {
     const a = CK.rank(q.from), b = CK.rank(q.to), first = q.from === 1, news = newUnlocks(); CK.save();
     fx('erupt', b.i > a.i ? 1 : first ? .8 : .45); CK.sound('erupt', b.i > a.i ? 1 : .5);
-    if (b.i === a.i && !first) return CK.toast(T(`Eruption! Du bist jetzt Level ${q.to}.`, `Eruption! You are now level ${q.to}.`) + (news.length ? ' ' + T('Neu: ', 'New: ') + names(news) : ''));
-    const next = b.next ? T(`Den nächsten Rang, ${CK.rank(b.next).name}, gibt es ab Level ${b.next}.`, `The next rank, ${CK.rank(b.next).name}, starts at level ${b.next}.`) : T('Höher geht es auf dieser Insel nicht.', 'There is nothing higher on this island.');
-    const el = h(`<div class="f-rank">${badge(b.i)}<h2>${b.i > a.i ? T(`Neuer Rang: ${esc(b.name)}`, `New rank: ${esc(b.name)}`) : T('Deine erste Eruption', 'Your first eruption')}</h2>
-      <p>${b.i > a.i ? T(`Du hast Level ${q.to} erreicht.`, `You have reached level ${q.to}.`) : T(`Jede Runde heizt den Vulkan auf. Ist der Balken voll, bricht er aus und du steigst ein Level auf. Jetzt bist du Level ${q.to}.`, `Every round heats up the volcano. When the bar is full, it erupts and you gain a level. You are now level ${q.to}.`)} ${next}</p>
-      ${news.length ? `<h3>${T('Neu freigeschaltet', 'Newly unlocked')}</h3><ul class="f-news">${news.slice(0, 6).map(u => `<li>${icon('star')}<span>${esc(u.text)}</span></li>`).join('')}${news.length > 6 ? `<li><span>${T(`und ${news.length - 6} weitere`, `and ${news.length - 6} more`)}</span></li>` : ''}</ul>` : ''}<div class="acts"><button class="btn go">${T('Weiterspielen', 'Keep playing')}</button></div></div>`);
+    if (b.i === a.i && !first) return CK.toast(`Level ${q.to}.` + (news.length ? ' ' + T('Neu: ', 'New: ') + names(news) : ''));
+    const next = b.next ? T(`${CK.rank(b.next).name} beginnt bei Level ${b.next}.`, `${CK.rank(b.next).name} starts at level ${b.next}.`) : T('Das ist der höchste Rang.', 'This is the highest rank.');
+    const el = h(`<div class="f-rank"><p class="mute">Level ${q.to}</p><h2${b.i > a.i && b.i > 2 ? ` style="color:${CK.heat((b.i + 1) / 8)}"` : ''}>${b.i > a.i ? esc(b.name) : T('Erster Aufstieg', 'First level up')}</h2>${skala(b.i)}
+      <p>${b.i > a.i ? '' : T(`Jede Runde bringt ${HEAT}. Ist der Balken voll, steigst du ein Level auf.`, `Every round gives you ${HEAT}. When the bar is full, you gain a level.`) + ' '}${next}</p>
+      ${news.length ? `<h3>${T('Neu freigeschaltet', 'Newly unlocked')}</h3><ul class="f-news">${news.slice(0, 6).map(u => `<li>${esc(u.text)}</li>`).join('')}${news.length > 6 ? `<li>${T(`und ${news.length - 6} weitere`, `and ${news.length - 6} more`)}</li>` : ''}</ul>` : ''}<div class="acts"><button class="btn go">${T('Weiter', 'Continue')}</button></div></div>`);
     const m = CK.modal(el, { label: T('Aufstieg', 'Rank up'), wait: 700, cls: 'f-up' }); el.querySelector('.btn').onclick = () => m.close();
-    if (b.i > a.i) fx('confetti');
   };
   let timer = 0;
   const flush = (ms = 2400) => /* erst das Ergebnis lesen lassen */ { clearTimeout(timer); if (!queue) return; timer = setTimeout(() => { if (!queue || !calmNow()) return; const q = queue; queue = null; celebrate(q); }, ms); };
@@ -184,14 +184,14 @@
   const QXP = 100, QBONUS = 150;
   const KINDS = {
     rounds: { goals: [25, 35, 45], text: q => T(`Beende ${q.goal} Runden`, `Finish ${q.goal} rounds`) },
-    zone: { goals: [10, 12, 15], text: q => T(`Spiel ${q.goal} Runden im Gebiet ${CK.zones[q.zone]}`, `Play ${q.goal} rounds in ${CK.zones[q.zone]}`) },
+    zone: { goals: [10, 12, 15], text: q => T(`Spiel ${q.goal} Runden im Bereich ${CK.zones[q.zone]}`, `Play ${q.goal} rounds in ${CK.zones[q.zone]}`) },
     games: { goals: [8, 10, 12], text: q => T(`Spiel ${q.goal} verschiedene Spiele`, `Play ${q.goal} different games`) },
     silver: { goals: [4, 5, 6], text: q => T(`Schaff in ${q.goal} verschiedenen Spielen 80 % vom Richtwert`, `Reach 80 % of the target in ${q.goal} different games`) },
     records: { goals: [3, 4, 5], text: q => T(`Brich ${q.goal} eigene Rekorde`, `Beat ${q.goal} of your own records`) },
     days: { goals: [3, 4, 5], text: q => T(`Spiel an ${q.goal} verschiedenen Tagen`, `Play on ${q.goal} different days`) },
     tasks: { goals: [4, 6, 8], text: q => T(`Schaff ${q.goal} Tagesaufgaben`, `Complete ${q.goal} daily tasks`) },
-    daily: { goals: [2, 3], text: q => T(`Beende ${q.goal} Tagesausbrüche`, `Finish ${q.goal} Daily Eruptions`), href: 'daily' },
-    run: { goals: [4, 5, 6], text: q => T(`Übersteh ${q.goal} Spiele in einem Lavalauf`, `Survive ${q.goal} games in one Lava Run`), href: 'modi' }
+    daily: { goals: [2, 3], text: q => T(`Beende ${q.goal} Tagesläufe`, `Finish ${q.goal} Daily Runs`), href: 'daily' },
+    run: { goals: [4, 5, 6], text: q => T(`Übersteh ${q.goal} Spiele in einem Anstieg`, `Survive ${q.goal} games in one Climb`), href: 'modi' }
   };
   const valid = q => isObj(q) && KINDS[q.kind] && q.goal > 0 && Number.isFinite(q.n) && (q.kind !== 'zone' || CK.zones[q.zone]);
   const week = () => {
@@ -206,8 +206,8 @@
   // Erst als bezahlt merken, dann auszahlen: so gibt es auch bei verschachtelten Ereignissen nichts doppelt.
   const settle = () => {
     const w = week(), p = data(); let xp = 0;
-    for (const q of w.list) if (!q.paid && q.n >= q.goal) { q.paid = 1; p.quests++; xp += QXP; CK.toast(T(`Wochen-Quest geschafft: ${KINDS[q.kind].text(q)} (+${QXP} ${HEAT})`, `Weekly quest done: ${KINDS[q.kind].text(q)} (+${QXP} ${HEAT})`)); }
-    if (!w.bonus && w.list.every(q => q.paid)) { w.bonus = 1; xp += QBONUS; CK.toast(T(`Alle Quests der Woche geschafft (+${QBONUS} ${HEAT})`, `All quests of the week done (+${QBONUS} ${HEAT})`)); }
+    for (const q of w.list) if (!q.paid && q.n >= q.goal) { q.paid = 1; p.quests++; xp += QXP; CK.toast(T(`Wochenziel geschafft: ${KINDS[q.kind].text(q)} (+${QXP} ${HEAT})`, `Weekly goal done: ${KINDS[q.kind].text(q)} (+${QXP} ${HEAT})`)); }
+    if (!w.bonus && w.list.every(q => q.paid)) { w.bonus = 1; xp += QBONUS; CK.toast(T(`Alle Wochenziele geschafft (+${QBONUS} ${HEAT})`, `All weekly goals done (+${QBONUS} ${HEAT})`)); }
     if (xp) { CK.addXp(xp); CK.checkAch(); }
   };
   const bump = (kind, n = 1, key, max) => { for (const q of week().list) { if (q.kind !== kind) continue; if (key !== undefined) { if (q.seen[key]) continue; q.seen[key] = 1; q.n++; } else q.n = max ? Math.max(q.n, n) : q.n + n; } };
@@ -222,12 +222,12 @@
   });
   const weekLeft = () => { const n = 7 - weekday(dayNo()); return n === 1 ? T('Endet heute um Mitternacht', 'Ends tonight at midnight') : T(`Noch ${n} Tage`, `${n} days left`); };
   const quests = () => {
-    const w = week(), el = h(`<div class="panel f-quests" data-span="8"><div class="f-top"><h2>${T('Quests der Woche', 'Quests of the week')}</h2><span class="chip">${icon('clock')}${weekLeft()}</span></div><ul></ul><p class="mute">${w.bonus ? T('Alles geschafft. Am Montag kommen neue.', 'All done. New ones arrive on Monday.') : T(`Jede Quest bringt ${QXP} ${HEAT}, alle drei zusammen noch einmal ${QBONUS}.`, `Each quest gives ${QXP} ${HEAT}, all three together another ${QBONUS}.`)}</p></div>`);
+    const w = week(), el = h(`<div class="f-quests" data-span="8"><div class="f-top"><h2>${T('Wochenziele', 'Weekly goals')}</h2><span class="mute">${weekLeft()}</span></div><ul></ul><p class="mute">${w.bonus ? T('Alles geschafft. Am Montag kommen neue.', 'All done. New ones arrive on Monday.') : T(`Jedes Ziel bringt ${QXP} ${HEAT}, alle drei zusammen noch einmal ${QBONUS}.`, `Each goal gives ${QXP} ${HEAT}, all three together another ${QBONUS}.`)}</p></div>`);
     el.querySelector('ul').append(...w.list.map(q => { const k = KINDS[q.kind], n = Math.min(q.n, q.goal), t = esc(k.text(q)); return h(`<li class="${q.paid ? 'done' : ''}"><div><b>${k.href ? `<a href="#${k.href}">${t}</a>` : t}</b><span>${q.paid ? T('Geschafft', 'Done') : `${num(n)} ${T('von', 'of')} ${num(q.goal)}`}</span></div><div class="bar"><i style="width:${n / q.goal * 100}%"></i></div></li>`); }));
     return el;
   };
 
-  /* ---------- Tagestruhe: fester, sichtbarer Inhalt, kein Zufall, nichts verfällt ---------- */
+  /* ---------- Tagesbonus (Kennung chest): fester, sichtbarer Inhalt, kein Zufall, nichts verfällt ---------- */
   const CHEST = [20, 25, 30, 35, 40, 50, 100];
   const chestState = () => { const p = data(), d = CK.day(); return { n: p.chest.n, step: p.chest.n % 7, open: !!p.chest.days[d], ready: !p.chest.days[d] && !!CK.S.days[d], xp: CHEST[p.chest.n % 7] }; };
   const openChest = () => {
@@ -235,15 +235,15 @@
     for (const k in c.days) if (dayNo(k) < today - 60) delete c.days[k];
     CK.addXp(s.xp); CK.checkAch(); CK.save(); CK.header(); return s.xp;
   };
-  const chestArt = o => `<svg class="f-truhe" viewBox="0 0 96 80" aria-hidden="true"><path d="M8 40h80v30l-5 6H13l-5-6z" fill="var(--rock2,#6b2a52)"/><path d="M8 40h80v9H8z" fill="var(--rock,#3b1236)"/><g${o ? ' transform="rotate(-24 10 40) translate(0 -7)"' : ''}><path d="M8 40V28C8 14 20 6 34 6h28c14 0 26 8 26 22v12z" fill="var(--c3)"/><path d="M8 34h80v6H8z" fill="var(--rock,#3b1236)"/><path d="M24 8v26M72 8v26" stroke="var(--rock,#3b1236)" stroke-width="7"/></g>${o ? '<path d="M18 40q8-15 15-5 6-17 15-3 9-14 15 4 8-9 15 4z" fill="var(--lava,#ff7a1f)"/>' : ''}<path d="M39 38h18v15l-9 6-9-6z" fill="var(--sun,#ffe08a)"/><path d="M48 44v6" stroke="var(--rock,#3b1236)" stroke-width="4" stroke-linecap="round"/></svg>`;
   const chest = () => {
-    const el = h('<div class="panel f-chest" data-span="4"></div>');
+    const el = h('<div class="f-chest" data-span="4"></div>');
     const draw = () => {
       const s = chestState(), step = s.open ? (s.n - 1) % 7 : s.step;
-      el.innerHTML = `<h2>${T('Tagestruhe', 'Daily chest')}</h2><div class="f-crow"><button class="f-truhek" aria-label="${T('Truhe öffnen', 'Open the chest')}">${chestArt(s.open)}</button><p>${s.open ? T(`Heute geöffnet: +${CHEST[step]} ${HEAT}. Morgen liegen ${CHEST[s.n % 7]} drin.`, `Opened today: +${CHEST[step]} ${HEAT}. Tomorrow holds ${CHEST[s.n % 7]}.`) : s.ready ? T(`Heute liegen ${s.xp} ${HEAT} drin.`, `Today it holds ${s.xp} ${HEAT}.`) : T(`Spiel heute eine Runde, dann gehört dir der Inhalt: ${s.xp} ${HEAT}.`, `Play one round today and the contents are yours: ${s.xp} ${HEAT}.`)}</p></div>
-      <ol class="f-steps" aria-label="${T('Inhalt der nächsten Truhen', 'Contents of the next chests')}">${CHEST.map((x, i) => `<li class="${i < step || (s.open && i === step) ? 'done' : i === step ? 'now' : ''}"><b>${x}</b></li>`).join('')}</ol>
-      ${s.ready ? `<button class="btn go">${T('Öffnen', 'Open')}</button>` : ''}<p class="mute">${T('Verpasst du einen Tag, wartet dieselbe Truhe auf dich.', 'If you miss a day, the same chest waits for you.')}</p>`;
-      const b = el.querySelector('.btn'), tr = el.querySelector('.f-truhek'); tr.onclick = () => b ? b.click() : CK.toast(s.open ? T('Die Truhe ist für heute leer. Morgen gibt es die nächste.', 'The chest is empty for today. The next one comes tomorrow.') : T('Die Truhe klemmt noch. Spiel eine Runde, dann geht sie auf.', 'The chest is still stuck. Play one round and it opens.')); if (b) b.onclick = () => { const r = el.querySelector('.f-truhe').getBoundingClientRect(), xp = openChest(); if (!xp) return; CK.sound('unlock'); fx('burst', r.left + r.width / 2, r.top + r.height / 2, { n: 26 }); draw(); const k = el.querySelector('.f-truhe'); if (k) k.classList.add('auf'); el.tabIndex = -1; el.focus({ preventScroll: true }); };
+      el.innerHTML = `<h2>${T('Tagesbonus', 'Daily bonus')}</h2>
+      <ol class="f-steps" aria-label="${T('Hitze der sieben Stufen', 'Heat of the seven steps')}">${CHEST.map((x, i) => { const on = i < step || s.open && i === step; return `<li class="${on ? 'done' : i === step ? 'now' : ''}" style="--p:${x}%${on ? `;--t:${CK.heat(.3 + x / 100 * .7)}` : ''}"><i></i><b>${x}</b></li>`; }).join('')}</ol>
+      <p>${s.open ? T(`Heute abgeholt: +${CHEST[step]} ${HEAT}. Morgen sind es ${CHEST[s.n % 7]}.`, `Collected today: +${CHEST[step]} ${HEAT}. Tomorrow it is ${CHEST[s.n % 7]}.`) : s.ready ? T(`${s.xp} ${HEAT} liegen bereit.`, `${s.xp} ${HEAT} is ready.`) : T(`Nach einer Runde heute bekommst du ${s.xp} ${HEAT}.`, `Play one round today to get ${s.xp} ${HEAT}.`)}</p>
+      ${s.ready ? `<button class="btn go">${T('Abholen', 'Collect')}</button>` : ''}<p class="mute">${T('Ein verpasster Tag setzt nichts zurück.', 'Missing a day does not reset anything.')}</p>`;
+      const b = el.querySelector('.btn'); if (b) b.onclick = () => { const r = b.getBoundingClientRect(), xp = openChest(); if (!xp) return; CK.sound('unlock'); fx('burst', r.left + r.width / 2, r.top + r.height / 2, { n: 26 }); draw(); el.tabIndex = -1; el.focus({ preventScroll: true }); };
     };
     draw(); return el;
   };
@@ -252,27 +252,27 @@
   const streakCard = () => {
     const s = streakInfo(), mo = monday(s.today), days = CK.S.days, saved = new Set(s.saved), hit = s.saved.find(d => monday(d) === mo);
     const state = d => days[dayStr(d)] ? 'an' : saved.has(d) ? 'schutz' : d === s.today ? 'jetzt' : d > s.today ? 'kommt' : 'aus';
-    const word = { an: T('gespielt', 'played'), schutz: T('verziehen', 'forgiven'), jetzt: T('heute', 'today'), kommt: T('kommt noch', 'to come'), aus: T('nicht gespielt', 'not played') };
-    return h(`<div class="panel f-streak" data-span="4"><h2>${s.n === 1 ? T('1 Tag in Folge', '1 day in a row') : T(`${num(s.n)} Tage in Folge`, `${num(s.n)} days in a row`)}</h2>
-      <ol class="f-week">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = mo + i, z = state(d); return `<li class="${z}"><span aria-hidden="true">${z === 'an' ? icon('flame') : z === 'schutz' ? icon('lock') : ''}</span><small>${dateText(d, { weekday: 'short' }).replace('.', '')}</small><span class="sr">${word[z]}</span></li>`; }).join('')}</ol>
+    const word = { an: T('gespielt', 'played'), schutz: T('freier Tag', 'free day'), jetzt: T('heute', 'today'), kommt: T('kommt noch', 'to come'), aus: T('nicht gespielt', 'not played') };
+    return h(`<div class="f-streak" data-span="4"><h2>${s.n === 1 ? T('1 Tag in Folge', '1 day in a row') : T(`${num(s.n)} Tage in Folge`, `${num(s.n)} days in a row`)}</h2>
+      <ol class="f-week">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = mo + i, z = state(d); return `<li class="${z}"><span aria-hidden="true"${z === 'an' ? ` style="--t:${CK.heat(Math.min(1, .35 + Math.max(0, s.n - (s.today - d)) * .06))}"` : ''}></span><small>${dateText(d, { weekday: 'short' }).replace('.', '')}</small><span class="sr">${word[z]}</span></li>`; }).join('')}</ol>
       <p>${s.playedToday ? T('Heute hast du schon gespielt.', 'You have already played today.') : s.n ? T('Spiel heute eine Runde, dann geht deine Serie weiter.', 'Play a round today to continue your streak.') : T('Eine Runde pro Tag reicht für eine Serie.', 'One round a day is enough for a streak.')}</p>
-      <p class="mute">${hit !== undefined ? T(`Serien-Schutz: ${dateText(hit, { weekday: 'long' })} hast du verpasst, das ist verziehen. Bis Sonntag zählt jetzt jeder Tag.`, `Streak shield: you missed ${dateText(hit, { weekday: 'long' })}, and that is forgiven. Every day counts now until Sunday.`) : T('Serien-Schutz: Einen verpassten Tag pro Woche verzeiht dir die Insel. Für diese Woche hast du ihn noch.', 'Streak shield: the island forgives one missed day per week. You still have it for this week.')}</p></div>`);
+      <p class="mute">${hit !== undefined ? T(`${dateText(hit, { weekday: 'long' })} hast du ausgelassen. Der eine freie Tag dieser Woche ist damit verbraucht.`, `You skipped ${dateText(hit, { weekday: 'long' })}. That uses up this week’s one free day.`) : T('Ein ausgelassener Tag pro Woche unterbricht die Serie nicht. Diese Woche hast du ihn noch.', 'One skipped day per week does not break the streak. You still have it this week.')}</p></div>`);
   };
 
   /* ---------- Titel und Rangleiter ---------- */
   const titles = () => {
     const el = h(`<div class="f-titles" role="group" aria-label="${T('Titel wählen', 'Choose a title')}"></div>`);
-    const draw = f => { const cur = data().title, on = TITLES.find(t => t.id === cur && has(t.need)); el.replaceChildren(...[{ id: '', name: T(`Rang (${CK.rank().name})`, `Rank (${CK.rank().name})`), need: {} }, ...TITLES].map(t => { const no = needText(t.need), b = h(`<button class="chip" aria-pressed="${on ? on.id === t.id : !t.id}"${no ? ' disabled' : ''}>${no ? icon('lock') : ''}<span>${no && t.need.secret ? '???' : esc(t.name)}</span>${no ? `<small>${esc(no)}</small>` : ''}</button>`); b.onclick = () => { data().title = t.id; CK.save(); draw(t.id); CK.emit('title', { title: title() }); }; if (f === t.id) setTimeout(() => b.isConnected && b.focus({ preventScroll: true }), 0); return b; })); };
+    const draw = f => { const cur = data().title, on = TITLES.find(t => t.id === cur && has(t.need)); el.replaceChildren(...[{ id: '', name: T(`Rang (${CK.rank().name})`, `Rank (${CK.rank().name})`), need: {} }, ...TITLES.filter(t => !t.need.secret || has(t.need))].map(t => { const no = needText(t.need), b = h(`<button aria-pressed="${on ? on.id === t.id : !t.id}"${no ? ' disabled' : ''}><span>${esc(t.name)}</span>${no ? `<small>${esc(no)}</small>` : ''}</button>`); b.onclick = () => { data().title = t.id; CK.save(); draw(t.id); CK.emit('title', { title: title() }); }; if (f === t.id) setTimeout(() => b.isConnected && b.focus({ preventScroll: true }), 0); return b; })); };
     draw(); return el;
   };
-  const ladder = () => { const me = CK.rank(); return h(`<ol class="f-ladder">${CK.RANKS.map(([l, n], i) => `<li class="${i < me.i ? 'done' : i === me.i ? 'now' : ''}"${i === me.i ? ' aria-current="true"' : ''}>${badge(i)}<b>${esc(n)}</b><small>Level ${l}</small></li>`).join('')}</ol>`); };
+  const ladder = () => h(skala(CK.rank().i, true));
 
   // Neue Medaille direkt im Ergebnis
   CK.resultExtras.push(r => {
     if (!r.valid || !r.g.par) return null; const now = medalOf(CK.bestRatio(r.g)); if (!now) return null;
     const before = medalOf(Math.max(0, ...Object.entries(S().games[r.g.id] || {}).map(([v, x]) => v !== r.variant ? CK.ratio(r.g, x.best, v) : r.first ? 0 : CK.ratio(r.g, r.old, v))));
     if (now <= before) return null; const name = CK.MEDALS ? CK.MEDALS[now] : '', nx = CK.nextMedal && CK.nextMedal(r.g);
-    return h(`<div class="f-medal">${CK.medalSvg ? CK.medalSvg(now) : ''}<div><b>${T(`${esc(name)} geholt`, `${esc(name)} earned`)}</b>${nx ? `<span>${T(`${esc(CK.MEDALS[nx.i])} gibt es ab ${esc(nx.text)}`, `${esc(CK.MEDALS[nx.i])} starts at ${esc(nx.text)}`)}</span>` : ''}</div></div>`);
+    return h(`<div class="f-medal">${CK.medalSvg ? CK.medalSvg(now) : ''}<div><b>${T(`${esc(name)} erreicht`, `${esc(name)} reached`)}</b>${nx ? `<span>${T(`${esc(CK.MEDALS[nx.i])} gibt es ab ${esc(nx.text)}`, `${esc(CK.MEDALS[nx.i])} starts at ${esc(nx.text)}`)}</span>` : ''}</div></div>`);
   });
 
   CK.homeBlocks.push({ order: 20, el: streakCard }, { order: 22, el: chest }, { order: 30, el: quests });
@@ -281,17 +281,15 @@
   CK.progress = { ach: achList, add, medal: x => CK.medal ? CK.medal(typeof x === 'string' ? g(x) : x) : 0, has, needText, avatarNeed: id => needText(NEED[id]), avatarName: id => AVA[id] || id, avatarNeeds: NEED, title, titles, ladder, quests, chest, chestState, openChest, streakCard, streakInfo, week, bump: (k, n, key, max) => { bump(k, n, key, max); settle(); }, dayNo, dayStr, weekday, monday, weekKey, dateText, store, flush };
 
   CK.css(`
-.f-top{display:flex;align-items:start;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
-.f-quests ul{list-style:none;margin:18px 0 16px;padding:0;display:grid;gap:16px}.f-quests li>div:first-child{display:flex;justify-content:space-between;gap:14px;margin-bottom:6px;line-height:1.3}.f-quests li>div:first-child>b{min-width:0;flex:1}.f-quests li span{flex:none;white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums}.f-quests li.done .bar>i{background:var(--good)}.f-quests li.done span{color:var(--good);font-weight:700}.f-quests li a{display:inline-block;text-underline-offset:3px}
+.f-top{display:flex;align-items:baseline;justify-content:space-between;gap:4px 20px;flex-wrap:wrap}.f-quests h2,.f-chest h2,.f-streak h2{margin:0}
+.f-quests ul{list-style:none;margin:12px 0;padding:0}.f-quests li{padding:12px 0;border-top:1px solid var(--line)}.f-quests li>div:first-child{display:flex;justify-content:space-between;gap:16px;margin-bottom:8px;line-height:1.35}.f-quests li b{min-width:0;flex:1;font-weight:500}.f-quests li span{flex:none;color:var(--mute);font-variant-numeric:tabular-nums}.f-quests li a{color:inherit;text-underline-offset:4px}.f-quests li.done b{color:var(--mute)}
 .f-chest,.f-streak{display:flex;flex-direction:column;align-items:start;gap:14px}.f-chest:focus{outline:none}
-.f-truhek{border:0;padding:0;background:none;flex:none;line-height:0;transition:transform .15s var(--ease)}.f-truhek:hover{transform:translateY(-3px) rotate(-2deg)}.f-crow{display:flex;align-items:center;gap:18px}.f-truhe{width:104px;flex:none;overflow:visible}.f-truhe.auf{animation:f-plopp .5s var(--ease)}@keyframes f-plopp{from{transform:scale(.8) rotate(-4deg)}}
-.f-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;width:100%}.f-steps li{background:var(--deep);border-radius:10px;min-height:38px;display:grid;place-items:center;font-size:15px;font-variant-numeric:tabular-nums}.f-steps .done{background:var(--c3);color:var(--c3i)}.f-steps .now{background:var(--acc);color:var(--acci)}
-.f-chest .mute,.f-streak .mute{font-size:15px;line-height:1.4}
-.f-week{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;width:100%;text-align:center}.f-week li>span:first-child{display:grid;place-items:center;height:44px;border-radius:14px 12px 15px 11px;background:var(--deep)}.f-week svg{width:24px;height:24px}.f-week small{font-size:14px;color:var(--mute)}.f-week .an>span:first-child{background:var(--acc);color:var(--acci)}.f-week .schutz>span:first-child{background:var(--c2);color:var(--c2i)}.f-week .jetzt>span:first-child{box-shadow:inset 0 0 0 3px var(--ink)}.f-week .kommt{opacity:.9}
-.f-rank{text-align:center;display:grid;gap:14px;justify-items:center}.f-rank p{max-width:44ch}.f-emblem{width:132px;height:132px;display:grid;place-items:center}.f-emblem svg{width:100%;height:100%}.f-up .f-emblem{animation:f-stoss .8s var(--ease)}@keyframes f-stoss{from{transform:translateY(60px) scale(.3);opacity:0}}
-.f-news{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:left}.f-news li{display:flex;gap:10px;align-items:center;font-weight:600}.f-news svg{width:24px;height:24px;color:var(--acc);flex:none}
-.f-ladder{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;text-align:center}.f-ladder li{display:grid;justify-items:center;align-content:start;line-height:1.25;opacity:.55}.f-ladder .f-emblem{width:min(100%,84px);height:auto;aspect-ratio:1}.f-ladder .done,.f-ladder .now{opacity:1}.f-ladder .now b{background:var(--acc);color:var(--acci);border-radius:9px;padding:2px 9px}.f-ladder small{font-size:14px;color:var(--mute)}
-.f-titles{display:flex;flex-wrap:wrap;gap:8px}.f-titles .chip:disabled{cursor:default;color:var(--mute)}.f-titles .chip:disabled:hover{background:var(--deep)}.f-titles small{font-size:14px}
-.f-medal{display:flex;align-items:center;gap:14px}.f-medal svg{width:52px;height:56px;flex:none;animation:f-plopp .5s .3s var(--ease) backwards}.f-medal b{display:block;font-size:19px}.f-medal span{color:var(--mute);font-size:15px}
-@media(max-width:760px){.f-ladder{grid-template-columns:repeat(4,minmax(0,1fr))}}`);
+.f-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;width:100%}.f-steps li{display:grid;grid-template-rows:64px auto;align-items:end;gap:6px;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}.f-steps i{display:block;height:var(--p);background:var(--t,var(--line))}.f-steps b{font-weight:500}.f-steps .now i{background:none;box-shadow:inset 0 0 0 1px var(--ink)}.f-steps .now b{color:var(--ink);font-weight:700}
+.f-week{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;width:100%}.f-week li>span:first-child{display:block;height:28px;background:var(--t,var(--line))}.f-week small{display:block;margin-top:6px;font-size:14px;color:var(--mute)}.f-week .schutz>span:first-child{background:repeating-linear-gradient(135deg,var(--mute) 0 1px,transparent 1px 6px)}.f-week .jetzt>span:first-child{background:none;box-shadow:inset 0 0 0 1px var(--ink)}.f-week .jetzt small{color:var(--ink)}.f-week .kommt>span:first-child{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.f-rank{display:grid;gap:14px}.f-rank h2{font-size:clamp(38px,8vw,64px);font-stretch:115%;line-height:1;letter-spacing:-.035em;margin:0;overflow-wrap:anywhere}.f-rank p{max-width:48ch;margin:0}.f-rank h3{margin:8px 0 0}
+.f-news{list-style:none;margin:0;padding:0}.f-news li{padding:8px 0;border-top:1px solid var(--line)}
+.f-ladder{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px 2px;line-height:1.3}.f-ladder i{display:block;height:12px;background:var(--t,var(--line))}.f-ladder b{display:block;margin-top:10px;font-weight:500;color:var(--mute);overflow-wrap:anywhere;hyphens:auto;padding-right:6px}.f-ladder small{font-size:14px;color:var(--mute)}.f-ladder .done b{color:var(--ink)}.f-ladder .now b{color:var(--ink);font-weight:700}.f-ladder.kurz .now i{height:20px;margin-top:-8px}
+.f-titles{display:flex;flex-wrap:wrap;gap:0 24px}.f-titles button{border:0;background:none;padding:8px 0;min-height:44px;font:inherit;color:var(--mute);text-align:left;cursor:pointer}.f-titles button:hover:enabled{color:var(--ink)}.f-titles [aria-pressed=true]{color:var(--acc);font-weight:600}.f-titles button:disabled{cursor:default}.f-titles small{font-size:14px;margin-left:8px}
+.f-medal{display:flex;align-items:center;gap:14px}.f-medal svg{width:32px;height:36px;flex:none}.f-medal b{display:block;font-size:18px}.f-medal span{color:var(--mute);font-size:15px}
+@media(max-width:760px){.f-ladder:not(.kurz){grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:360px){.f-ladder b{font-size:14px;padding-right:2px}}`);
 }
