@@ -136,7 +136,7 @@
     if (CK.byId[param]) requestAnimationFrame(() => { const x = el.querySelector('.f-db'); if (x) x.scrollIntoView({ block: 'center' }); });
     return el;
   };
-  CK.nav.push({ id: 'modi', name: T('Modi', 'Modes'), icon: 'swords', order: 45 });
+  CK.nav.push({ id: 'modi', name: T('Modi', 'Modes'), icon: 'swords', order: 15 });
   CK.homeBlocks.push({ order: 40, el: () => { const d = data(), e = h(`<div class="panel night f-hm" data-span="12"><div><h2>${T('Lavalauf', 'Lava Run')}</h2><p>${d.runBest ? T(`Kurze Spiele am Stück, die Lava steigt mit. Dein Rekord: ${num(d.runBest)} ${d.runBest === 1 ? 'Spiel' : 'Spiele'}.`, `Short games in a row while the lava rises. Your record: ${num(d.runBest)} ${d.runBest === 1 ? 'game' : 'games'}.`) : T('Kurze Spiele am Stück, die Lava steigt mit. Wie weit kommst du?', 'Short games in a row while the lava rises. How far can you get?')}</p></div><div class="acts"><button class="btn go">${T('Loslaufen', 'Start running')}</button><a class="btn" href="#modi">${T('Duelle und Prüfungen', 'Duels and trials')}</a></div></div>`); e.querySelector('button').onclick = run; return e; } });
   CK.modes = { run, duel, trial, trialGames, goalAt, riseOf, ghostVal, gradeOf, mineOf };
 
