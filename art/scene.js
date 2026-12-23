@@ -143,7 +143,7 @@
     const { w, h, sun, hor, v } = L, id = 'a'; rs(5);
     const l0 = defs + sky(w, h, sun) + stars(w, hor - 60, 46) + cloud(620, 96, 250, 's2', 's3') + cloud(1230, 168, 330, 's1', 's2') + cloud(1420, 82, 260, 's1', 's2') + cloud(210, 392, 330, 's4', 's5') + cloud(-70, 350, 210, 's3', 's4') + cloud(560, 372, 190, 's3', 's4');
     const l1 = P('r6', poly([...jag([-60, hor + 2], [40, hor - 58], 4, 5), ...jag([62, hor - 60], [178, hor + 2], 5, 5)])) + P('r7', poly([...jag([20, hor - 44], [40, hor - 58], 2, 1), ...jag([62, hor - 60], [84, hor + 2], 3, 4)])) + sea(w, hor, h, sun) + birds(486, 338, .8);
-    const l2 = plume(v.cx + 6, v.top - 22, 1) + volcano(v, id);
+    const l2 = plume(v.cx + 6, v.top - 22, 1) + `<a href="#click-crater" class="zone" data-z="click" tabindex="-1" aria-hidden="true">${volcano(v, id)}</a>`;
     // Mittelgrund: Vorberge, Tempelhügel, Dschungel, Strand, Lagune
     rs(21); let m = canopy([[330, 606], [430, 574], [560, 556], [760, 560], [960, 600]], 30, ['g0', 'g1', 'g2'], 650) + canopy([[1020, 588], [1120, 540], [1230, 470], [1380, 418], [1500, 372], [1640, 350]], 40, ['g0', 'g1', 'g2'], 700);
     const hill = poly([...jag([286, 640], [352, 520], 5, 6), ...jag([372, 506], [600, 502], 6, 3), ...jag([622, 516], [716, 640], 5, 7)]);
@@ -171,7 +171,7 @@
     const { w, h, sun, hor, v } = L; rs(5);
     const l0 = defs + sky(w, h, sun) + stars(w, hor - 60, 30) + cloud(560, 250, 250, 's1', 's2') + cloud(-50, 318, 210, 's3', 's4') + cloud(90, 440, 220, 's5', 'sun') + cloud(470, 60, 230, 's1', 's2');
     const l1 = P('r6', poly([...jag([-60, hor + 2], [10, hor - 46], 4, 4), ...jag([26, hor - 48], [110, hor + 2], 5, 4)])) + sea(w, hor, h, sun) + birds(250, 300, .7);
-    const l2 = plume(v.cx + 4, v.top - 16, .74) + volcano(v, 'b');
+    const l2 = plume(v.cx + 4, v.top - 16, .74) + `<a href="#click-crater" class="zone" data-z="click" tabindex="-1" aria-hidden="true">${volcano(v, 'b')}</a>`;
     rs(22); let m = canopy([[70, 700], [150, 660], [260, 660], [380, 706]], 30, ['g0', 'g1', 'g2'], 790) + canopy([[470, 716], [560, 650], [660, 580], [790, 520]], 36, ['g0', 'g1', 'g2'], 830);
     m += P('r3', poly([...jag([30, 780], [74, 664], 5, 5), ...jag([88, 652], [292, 650], 6, 3), ...jag([306, 662], [370, 780], 5, 6)])) + P('r1', poly([[236, 651], [292, 650], [306, 662], ...jag([320, 690], [370, 780], 4, 4), [246, 780], [266, 712]])) + P('r4', poly([[74, 664], [88, 652], [140, 651], [108, 712], [92, 780], [30, 780]]));
     m += `<a href="#mind-temple" class="zone" data-z="mind" tabindex="-1" aria-hidden="true">${temple(188, 656, .62)}</a>` + canopy([[56, 690], [110, 684], [160, 694]], 15, ['g1', 'g2', 'g3'], 730) + canopy([[286, 694], [350, 716], [400, 736]], 18, ['g1', 'g2', 'g3'], 770) + palm(330, 710, 92, 26, .56);

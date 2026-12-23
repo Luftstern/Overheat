@@ -50,6 +50,7 @@ Listener und Timer nur über `ctx`, dann räumt der Kern sie weg. Aufgaben nur m
 - `node tests/kern.js`: Speichern, zwei Tabs, gehaltene Tasten, Import, beschädigte Stände, `CK.play`, alle Seiten von 320 bis 1366 px
 - `node tests/net.js`: Rangliste und Sicherung mit nachgebauter Datenbank
 - `tests/fire.js`: Rangliste und `firestore.rules` gegen den Firebase-Emulator (Aufruf in `DB.md`)
+- `node tests/insel.js`: jedes gemalte Gebiet der Startseite führt zu seiner Seite
 - `node tests/affe.js [de|en]`: drückt in jedem Spiel wild herum, sucht Skriptfehler, Überlauf und deutsche Reste
 - `node tests/englisch.js`: spielt einzelne Spiele gezielt bis zum Ergebnis
 - `node tests/spiele.js [spiel …]`: Bots spielen die 16 neuen Spiele auf allen Stufen bis zum Ergebnis (alle zusammen etwa sechs Minuten; `HANDY=1`, `LANG2=en`, `STUFE=leicht`)
