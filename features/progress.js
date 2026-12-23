@@ -4,8 +4,6 @@
 {
   const CK = window.CK, { T, h, esc, num, HEAT } = CK;
   const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
-  const icon = n => { try { return (CK.art && CK.art.icon && CK.art.icon(n)) || ''; } catch { return ''; } };
-  const fx = (f, ...a) => { try { if (CK.fx && CK.fx[f]) CK.fx[f](...a); } catch (e) { console.error(e); } };
   const int = v => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
   const store = name => { const d = CK.S.data; if (!isObj(d[name])) d[name] = {}; return d[name]; };
   const data = () => {
@@ -92,8 +90,10 @@
   add('o1', '1', T('Über dem Richtwert', 'Beyond Target'), T('Hol zum ersten Mal Platin', 'Earn platinum for the first time'), count(1, () => medals(4)));
   add('o5', '5', T('Weit darüber', 'Far Beyond'), T('Hol in 5 Spielen Platin', 'Earn platinum in 5 games'), count(5, () => medals(4)));
   add('ballen', 'Br', T('Lückenlos', 'No Gaps'), T('Hol in jedem Spiel mindestens Bronze', 'Earn at least bronze in every game'), () => [medals(1), scored().length]);
+  // Fähigkeiten eines Spiels (g.group). Eigene Namen, damit sie niemand mit den fünf Spielgruppen der Leiste verwechselt.
+  const ARTEN = { type: T('Tippspiele', 'typing games'), click: T('Klickspiele', 'clicking games'), reflex: T('Reflexspiele', 'reflex games'), mind: T('Denkspiele', 'thinking games') };
   for (const [z, s, de, en] of [['type', 'T', 'Tippen: Gold', 'Typing: Gold'], ['click', 'K', 'Klicken: Gold', 'Clicking: Gold'], ['reflex', 'R', 'Reflexe: Gold', 'Reflex: Gold'], ['mind', 'D', 'Denken: Gold', 'Mind: Gold']])
-    add('z_' + z, s, T(de, en), T(`Hol in 3 Spielen im Bereich ${CK.zones[z]} Gold`, `Earn gold in 3 games in ${CK.zones[z]}`), count(3, () => medals(3, z)));
+    add('z_' + z, s, T(de, en), T(`Hol in 3 ${ARTEN[z]}n Gold`, `Earn gold in 3 ${ARTEN[z]}`), count(3, () => medals(3, z)));
   const fresh = () => CK.games.filter(x => x.isNew && x.par);
   add('neu5', '5', T('Neuland', 'New Ground'), T('Spiel 5 der neuen Spiele', 'Play 5 of the new games'), count(5, () => fresh().filter(x => CK.plays(x)).length));
   add('t7', '7', T('Sieben Boni', 'Seven Bonuses'), T('Hol den Tagesbonus 7-mal', 'Collect the daily bonus 7 times'), count(7, () => (S().data.progress && isObj(S().data.progress.chest) ? int(S().data.progress.chest.n) : 0)));
@@ -114,7 +114,7 @@
   const zonesWith = min => Object.keys(CK.zones).filter(z => int(((S().data.modes || {}).trials || {})[z] && S().data.modes.trials[z].grade) >= min).length;
   add('tr1', '1', T('Geprüft', 'Examined'), T('Beende eine Prüfung', 'Finish a Trial'), count(1, () => d2('modes', 'trialsDone')));
   add('tra', 'A', T('Note A', 'Grade A'), T('Hol Note A in einer Prüfung', 'Get grade A in a Trial'), count(1, () => zonesWith(4)));
-  add('tr4', 'B', T('Allrounder', 'All-Rounder'), T('Hol in allen vier Bereichen mindestens Note B', 'Get at least grade B in all four areas'), count(4, () => zonesWith(3)));
+  add('tr4', 'B', T('Allrounder', 'All-Rounder'), T('Hol in allen vier Prüfungen mindestens Note B', 'Get at least grade B in all four Trials'), count(4, () => zonesWith(3)));
   add('h1', '1 h', T('Eine Stunde', 'One Hour'), T('Spiel insgesamt eine Stunde', 'Play for one hour in total'), count(60, () => Math.floor(S().ms / 6e4)));
   add('h10', '10 h', T('Zehn Stunden', 'Ten Hours'), T('Spiel insgesamt zehn Stunden', 'Play for ten hours in total'), count(600, () => Math.floor(S().ms / 6e4)));
   add('ta10k', '10k', T('Zehntausend Tasten', 'Ten Thousand Keys'), T('Drück 10.000 Tasten in Spielen', 'Press 10,000 keys in games'), count(10000, () => S().keys));
@@ -150,7 +150,7 @@
   // Themes aus den Farbsätzen, die der Kern nicht schon kennt
   for (const t of [{ id: 'krakatau', name: T('Kernschmelze', 'Meltdown'), need: { secret: 'krakatau' } }]) if (!CK.themes.some(x => x.id === t.id)) CK.themes.push(t);
 
-  const allUnlocks = () => [...CK.themes.map(t => ({ key: 'theme:' + t.id, need: t.need, text: T(`Glut ${t.name}`, `Glow ${t.name}`), go: 'optionen' })), ...Object.keys(NEED).map(id => ({ key: 'avatar:' + id, need: NEED[id], text: T(`Taste ${AVA[id]}`, `Keycap ${AVA[id]}`), go: 'profil' })), ...TITLES.map(t => ({ key: 'title:' + t.id, need: t.need, text: T(`Titel „${t.name}“`, `Title “${t.name}”`), go: 'profil' }))].filter(u => u.need && Object.keys(u.need).length);
+  const allUnlocks = () => [...CK.themes.map(t => ({ key: 'theme:' + t.id, need: t.need, text: T(`Farben ${t.name}`, `${t.name} colours`), go: 'optionen' })), ...Object.keys(NEED).map(id => ({ key: 'avatar:' + id, need: NEED[id], text: T(`Zeichen ${AVA[id]}`, `${AVA[id]} icon`), go: 'profil' })), ...TITLES.map(t => ({ key: 'title:' + t.id, need: t.need, text: T(`Titel „${t.name}“`, `Title “${t.name}”`), go: 'profil' }))].filter(u => u.need && Object.keys(u.need).length);
   // Liefert, was seit dem letzten Aufruf neu frei ist, jedes Stück genau einmal.
   const newUnlocks = () => { const p = data(), first = !isObj(p.frei); if (first) p.frei = {}; const neu = allUnlocks().filter(u => !p.frei[u.key] && has(u.need)); for (const u of neu) p.frei[u.key] = 1; return first && CK.S.rounds > 1 ? [] : neu; };
 
@@ -158,14 +158,14 @@
   /* ---------- Feiern: Level, Rang, Erfolge ---------- */
   let queue = null;
   const calmNow = () => { const c = CK.cur; return !document.querySelector('.modal') && !document.body.classList.contains('playing') && (!c || (c.state === 'result' && !c.play)) && !CK.runActive; };
-  // Rangskala: acht Felder, erreichte in ihrer Temperatur
-  const skala = (i, words) => `<ol class="f-ladder${words ? '' : ' kurz'}">${CK.RANKS.map(([l, n], k) => `<li class="${k < i ? 'done' : k === i ? 'now' : ''}"${k === i ? ' aria-current="true"' : ''}${k > i ? '' : ` style="--t:${CK.heat((k + 1) / 8)}"`}><i></i>${words ? `<b>${esc(n)}</b><small>Level ${l}</small>` : ''}</li>`).join('')}</ol>`;
+  // Rangskala: acht Abschnitte, erreichte in der Akzentfarbe
+  const skala = (i, words) => `<ol class="f-ladder${words ? '' : ' kurz'}">${CK.RANKS.map(([l, n], k) => `<li class="${k < i ? 'done' : k === i ? 'now' : ''}"${k === i ? ' aria-current="true"' : ''}><i></i>${words ? `<b>${esc(n)}</b><small>Level ${l}</small>` : ''}</li>`).join('')}</ol>`;
   const celebrate = q => {
     const a = CK.rank(q.from), b = CK.rank(q.to), first = q.from === 1, news = newUnlocks(); CK.save();
-    fx('erupt', b.i > a.i ? 1 : first ? .8 : .45); CK.sound('erupt', b.i > a.i ? 1 : .5);
+    CK.sound('erupt', b.i > a.i ? 1 : .5);
     if (b.i === a.i && !first) return CK.toast(`Level ${q.to}.` + (news.length ? ' ' + T('Neu: ', 'New: ') + names(news) : ''));
     const next = b.next ? T(`${CK.rank(b.next).name} beginnt bei Level ${b.next}.`, `${CK.rank(b.next).name} starts at level ${b.next}.`) : T('Das ist der höchste Rang.', 'This is the highest rank.');
-    const el = h(`<div class="f-rank"><p class="mute">Level ${q.to}</p><h2${b.i > a.i && b.i > 2 ? ` style="color:${CK.heat((b.i + 1) / 8)}"` : ''}>${b.i > a.i ? esc(b.name) : T('Erster Aufstieg', 'First level up')}</h2>${skala(b.i)}
+    const el = h(`<div class="f-rank"><p class="mute">Level ${q.to}</p><h2>${b.i > a.i ? esc(b.name) : T('Erster Aufstieg', 'First level up')}</h2>${skala(b.i)}
       <p>${b.i > a.i ? '' : T(`Jede Runde bringt ${HEAT}. Ist der Balken voll, steigst du ein Level auf.`, `Every round gives you ${HEAT}. When the bar is full, you gain a level.`) + ' '}${next}</p>
       ${news.length ? `<h3>${T('Neu freigeschaltet', 'Newly unlocked')}</h3><ul class="f-news">${news.slice(0, 6).map(u => `<li>${esc(u.text)}</li>`).join('')}${news.length > 6 ? `<li>${T(`und ${news.length - 6} weitere`, `and ${news.length - 6} more`)}</li>` : ''}</ul>` : ''}<div class="acts"><button class="btn go">${T('Weiter', 'Continue')}</button></div></div>`);
     const m = CK.modal(el, { label: T('Aufstieg', 'Rank up'), wait: 700, cls: 'f-up' }); el.querySelector('.btn').onclick = () => m.close();
@@ -184,7 +184,7 @@
   const QXP = 100, QBONUS = 150;
   const KINDS = {
     rounds: { goals: [25, 35, 45], text: q => T(`Beende ${q.goal} Runden`, `Finish ${q.goal} rounds`) },
-    zone: { goals: [10, 12, 15], text: q => T(`Spiel ${q.goal} Runden im Bereich ${CK.zones[q.zone]}`, `Play ${q.goal} rounds in ${CK.zones[q.zone]}`) },
+    zone: { goals: [10, 12, 15], text: q => T(`Beende ${q.goal} Runden in ${ARTEN[q.zone]}n`, `Finish ${q.goal} rounds of ${ARTEN[q.zone]}`) },
     games: { goals: [8, 10, 12], text: q => T(`Spiel ${q.goal} verschiedene Spiele`, `Play ${q.goal} different games`) },
     silver: { goals: [4, 5, 6], text: q => T(`Schaff in ${q.goal} verschiedenen Spielen 80 % vom Richtwert`, `Reach 80 % of the target in ${q.goal} different games`) },
     records: { goals: [3, 4, 5], text: q => T(`Brich ${q.goal} eigene Rekorde`, `Beat ${q.goal} of your own records`) },
@@ -223,7 +223,7 @@
   const weekLeft = () => { const n = 7 - weekday(dayNo()); return n === 1 ? T('Endet heute um Mitternacht', 'Ends tonight at midnight') : T(`Noch ${n} Tage`, `${n} days left`); };
   const quests = () => {
     const w = week(), el = h(`<div class="f-quests" data-span="8"><div class="f-top"><h2>${T('Wochenziele', 'Weekly goals')}</h2><span class="mute">${weekLeft()}</span></div><ul></ul><p class="mute">${w.bonus ? T('Alles geschafft. Am Montag kommen neue.', 'All done. New ones arrive on Monday.') : T(`Jedes Ziel bringt ${QXP} ${HEAT}, alle drei zusammen noch einmal ${QBONUS}.`, `Each goal gives ${QXP} ${HEAT}, all three together another ${QBONUS}.`)}</p></div>`);
-    el.querySelector('ul').append(...w.list.map(q => { const k = KINDS[q.kind], n = Math.min(q.n, q.goal), t = esc(k.text(q)); return h(`<li class="${q.paid ? 'done' : ''}"><div><b>${k.href ? `<a href="#${k.href}">${t}</a>` : t}</b><span>${q.paid ? T('Geschafft', 'Done') : `${num(n)} ${T('von', 'of')} ${num(q.goal)}`}</span></div><div class="bar"><i style="width:${n / q.goal * 100}%"></i></div></li>`); }));
+    el.querySelector('ul').append(...w.list.map(q => { const k = KINDS[q.kind], n = Math.min(q.n, q.goal), t = esc(k.text(q)); return h(`<li class="${q.paid ? 'done' : ''}"><div><b>${k.href ? `<a href="#${k.href}">${t}</a>` : t}</b><span>${q.paid ? T('Geschafft', 'Done') : `${num(n)} ${T('von', 'of')} ${num(q.goal)}`}</span></div><div class="bar"><i style="width:${n / q.goal * 100}%"></i></div>${q.kind === 'zone' ? `<details><summary>${T('Welche Spiele zählen?', 'Which games count?')}</summary><p>${CK.games.filter(x => x.group === q.zone && x.par).map(x => `<a href="#${x.id}">${esc(x.name)}</a>`).join(', ')}</p></details>` : ''}</li>`); }));
     return el;
   };
 
@@ -240,10 +240,10 @@
     const draw = () => {
       const s = chestState(), step = s.open ? (s.n - 1) % 7 : s.step;
       el.innerHTML = `<h2>${T('Tagesbonus', 'Daily bonus')}</h2>
-      <ol class="f-steps" aria-label="${T('Hitze der sieben Stufen', 'Heat of the seven steps')}">${CHEST.map((x, i) => { const on = i < step || s.open && i === step; return `<li class="${on ? 'done' : i === step ? 'now' : ''}" style="--p:${x}%${on ? `;--t:${CK.heat(.3 + x / 100 * .7)}` : ''}"><i></i><b>${x}</b></li>`; }).join('')}</ol>
-      <p>${s.open ? T(`Heute abgeholt: +${CHEST[step]} ${HEAT}. Morgen sind es ${CHEST[s.n % 7]}.`, `Collected today: +${CHEST[step]} ${HEAT}. Tomorrow it is ${CHEST[s.n % 7]}.`) : s.ready ? T(`${s.xp} ${HEAT} liegen bereit.`, `${s.xp} ${HEAT} is ready.`) : T(`Nach einer Runde heute bekommst du ${s.xp} ${HEAT}.`, `Play one round today to get ${s.xp} ${HEAT}.`)}</p>
+      <ol class="f-steps" aria-label="${T(`${HEAT} der sieben Stufen`, `${HEAT} of the seven steps`)}">${CHEST.map((x, i) => { const on = i < step || s.open && i === step; return `<li${on ? ' class="done"' : i === step ? ' class="now"' : ''}>${x}</li>`; }).join('')}</ol>
+      <p>${s.open ? T(`Heute abgeholt: +${CHEST[step]} ${HEAT}. Morgen sind es ${CHEST[s.n % 7]}.`, `Collected today: +${CHEST[step]} ${HEAT}. Tomorrow it is ${CHEST[s.n % 7]}.`) : s.ready ? T(`${s.xp} ${HEAT} liegen bereit.`, `${s.xp} ${HEAT} are ready.`) : T(`Nach einer Runde heute bekommst du ${s.xp} ${HEAT}.`, `Play one round today to get ${s.xp} ${HEAT}.`)}</p>
       ${s.ready ? `<button class="btn go">${T('Abholen', 'Collect')}</button>` : ''}<p class="mute">${T('Ein verpasster Tag setzt nichts zurück.', 'Missing a day does not reset anything.')}</p>`;
-      const b = el.querySelector('.btn'); if (b) b.onclick = () => { const r = b.getBoundingClientRect(), xp = openChest(); if (!xp) return; CK.sound('unlock'); fx('burst', r.left + r.width / 2, r.top + r.height / 2, { n: 26 }); draw(); el.tabIndex = -1; el.focus({ preventScroll: true }); };
+      const b = el.querySelector('.btn'); if (b) b.onclick = () => { if (!openChest()) return; CK.sound('unlock'); draw(); el.tabIndex = -1; el.focus({ preventScroll: true }); };
     };
     draw(); return el;
   };
@@ -254,7 +254,7 @@
     const state = d => days[dayStr(d)] ? 'an' : saved.has(d) ? 'schutz' : d === s.today ? 'jetzt' : d > s.today ? 'kommt' : 'aus';
     const word = { an: T('gespielt', 'played'), schutz: T('freier Tag', 'free day'), jetzt: T('heute', 'today'), kommt: T('kommt noch', 'to come'), aus: T('nicht gespielt', 'not played') };
     return h(`<div class="f-streak" data-span="4"><h2>${s.n === 1 ? T('1 Tag in Folge', '1 day in a row') : T(`${num(s.n)} Tage in Folge`, `${num(s.n)} days in a row`)}</h2>
-      <ol class="f-week">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = mo + i, z = state(d); return `<li class="${z}"><span aria-hidden="true"${z === 'an' ? ` style="--t:${CK.heat(Math.min(1, .35 + Math.max(0, s.n - (s.today - d)) * .06))}"` : ''}></span><small>${dateText(d, { weekday: 'short' }).replace('.', '')}</small><span class="sr">${word[z]}</span></li>`; }).join('')}</ol>
+      <ol class="f-week">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = mo + i, z = state(d); return `<li class="${z}"><span aria-hidden="true"></span><small>${dateText(d, { weekday: 'short' }).replace('.', '')}</small><span class="sr">${word[z]}</span></li>`; }).join('')}</ol>
       <p>${s.playedToday ? T('Heute hast du schon gespielt.', 'You have already played today.') : s.n ? T('Spiel heute eine Runde, dann geht deine Serie weiter.', 'Play a round today to continue your streak.') : T('Eine Runde pro Tag reicht für eine Serie.', 'One round a day is enough for a streak.')}</p>
       <p class="mute">${hit !== undefined ? T(`${dateText(hit, { weekday: 'long' })} hast du ausgelassen. Der eine freie Tag dieser Woche ist damit verbraucht.`, `You skipped ${dateText(hit, { weekday: 'long' })}. That uses up this week’s one free day.`) : T('Ein ausgelassener Tag pro Woche unterbricht die Serie nicht. Diese Woche hast du ihn noch.', 'One skipped day per week does not break the streak. You still have it this week.')}</p></div>`);
   };
@@ -281,17 +281,17 @@
   CK.progress = { ach: achList, add, medal: x => CK.medal ? CK.medal(typeof x === 'string' ? g(x) : x) : 0, has, needText, avatarNeed: id => needText(NEED[id]), avatarName: id => AVA[id] || id, avatarNeeds: NEED, title, titles, ladder, quests, chest, chestState, openChest, streakCard, streakInfo, week, bump: (k, n, key, max) => { bump(k, n, key, max); settle(); }, dayNo, dayStr, weekday, monday, weekKey, dateText, store, flush };
 
   CK.css(`
-.f-top{display:flex;align-items:baseline;justify-content:space-between;gap:4px 20px;flex-wrap:wrap}.f-quests h2,.f-chest h2,.f-streak h2{margin:0}
-.f-quests ul{list-style:none;margin:14px 0;padding:0;display:grid;gap:18px}.f-quests li>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:9px;line-height:1.3}.f-quests li b{min-width:0;flex:1;font-weight:600;font-size:17px}.f-quests li span{flex:none;color:var(--mute);font-variant-numeric:tabular-nums}.f-quests li a{color:inherit;text-underline-offset:4px}.f-quests li.done b{color:var(--mute)}.f-quests .bar{height:12px;border-radius:6px;background:#050505;box-shadow:inset 0 1px 2px #000,0 1px 0 #ffffff14}.f-quests .bar i{border-radius:6px}
-.f-chest,.f-streak{display:flex;flex-direction:column;align-items:start;gap:16px}.f-chest:focus{outline:none}
-.f-steps,.f-week,.f-ladder{--k:#232124;--kalt:linear-gradient(170deg,#353236,#1e1c1f);list-style:none;margin:0;padding:0;display:grid;gap:7px;width:100%}.f-steps,.f-week{grid-template-columns:repeat(7,minmax(0,1fr))}
-.f-steps i,.f-week li>span:first-child,.f-ladder i{display:block;border-radius:8px;background:linear-gradient(170deg,#ffffff24,#0000 60%),var(--t,#242226);box-shadow:inset 0 1px 0 #ffffff3d,0 6px 0 color-mix(in srgb,var(--t,#242226),#000 48%),0 12px 14px #0008}
-.f-steps li{display:grid;grid-template-rows:84px auto;align-items:end;gap:14px;text-align:center;font-variant-numeric:tabular-nums}.f-steps i{height:max(26px,var(--p))}.f-steps b{font:800 20px/1 var(--display);color:var(--mute)}.f-steps .done i,.f-week .an>span:first-child{box-shadow:inset 0 1px 0 #fff6,0 6px 0 color-mix(in srgb,var(--t),#fff 22%),0 6px 20px color-mix(in srgb,var(--t),transparent 58%)}.f-steps .now i{outline:2px solid var(--ink);outline-offset:3px}.f-steps .now b{color:var(--weiss)}
-.f-week li>span:first-child{height:46px}.f-week small{display:block;margin-top:15px;font-size:14px;color:var(--mute);text-align:center}.f-week .schutz>span:first-child{background:repeating-linear-gradient(135deg,#6b6569 0 2px,#242226 2px 8px)}.f-week .jetzt>span:first-child{outline:2px solid var(--ink);outline-offset:3px}.f-week .jetzt small{color:var(--weiss);font-weight:600}.f-week .kommt>span:first-child{opacity:.45}
-.f-rank{display:grid;gap:16px}.f-rank h2{font-size:clamp(64px,14vw,128px);line-height:.84;margin:0;overflow-wrap:anywhere}.f-rank p{max-width:48ch;margin:0}.f-rank h3{margin:8px 0 0}
-.f-news{list-style:none;margin:0;padding:0}.f-news li{padding:8px 0;border-top:1px solid var(--line)}
-.f-ladder{grid-template-columns:repeat(8,minmax(0,1fr));gap:18px 8px;line-height:1.3}.f-ladder i{height:52px}.f-ladder:not(.kurz) .now i{height:64px;margin-top:-12px}.f-ladder .now i{box-shadow:inset 0 1px 0 #fff6,0 6px 0 var(--h4),0 8px 34px color-mix(in srgb,var(--h3),transparent 35%)}.f-ladder b{display:block;margin-top:17px;font:800 clamp(20px,1.8vw,26px)/1 var(--display);color:var(--mute);overflow-wrap:break-word;hyphens:auto}.f-ladder small{display:block;margin-top:4px;font-size:14px;color:var(--mute)}.f-ladder .done b{color:var(--ink)}.f-ladder .now b{color:var(--weiss)}.f-ladder.kurz{gap:6px;margin:6px 0 10px}.f-ladder.kurz i{height:30px}
-.f-titles{display:flex;flex-wrap:wrap;gap:16px 10px;padding-bottom:8px}.f-titles button{border:0;border-radius:9px;padding:9px 16px;min-height:46px;font:600 16px/1.2 var(--ui);color:var(--ink);text-align:left;cursor:pointer;background:linear-gradient(170deg,#353236,#1e1c1f);box-shadow:inset 0 1px 0 #ffffff2e,0 6px 0 #131214;transition:transform .05s,box-shadow .05s}.f-titles button:hover:enabled{color:var(--weiss);background:linear-gradient(170deg,#403c41,#252327)}.f-titles [aria-pressed=true]{transform:translateY(4px);background:var(--h3)!important;color:var(--acci)!important;box-shadow:inset 0 1px 0 #fff6,0 2px 0 var(--h4),0 2px 22px color-mix(in srgb,var(--h3),transparent 50%)}.f-titles button:disabled{cursor:default;color:var(--mute);background:#161517}.f-titles small{font-size:14px;font-weight:400;margin-left:8px}
-.f-medal{display:flex;align-items:center;gap:14px}.f-medal svg{width:32px;height:36px;flex:none}.f-medal b{display:block;font:800 24px/1.1 var(--display)}.f-medal span{color:var(--mute);font-size:15px}
-@media(max-width:760px){.f-ladder:not(.kurz){grid-template-columns:repeat(4,minmax(0,1fr))}.f-ladder b{font-size:18px}.f-steps,.f-week{gap:5px}}@media(max-width:360px){.f-ladder b{font-size:16px}}`);
+.f-quests h2,.f-chest h2,.f-streak h2{margin:0}
+.f-quests ul{list-style:none;margin:8px 0 12px;padding:0}.f-quests li{padding:12px 0 14px;border-top:1px solid var(--line)}.f-quests li>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:9px;line-height:1.35}.f-quests li b{flex:1;font-weight:400}.f-quests li span{flex:none;color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums}.f-quests li.done b{color:var(--mute)}.f-quests a{text-decoration-color:var(--mute);text-underline-offset:4px}
+.f-quests details{font-size:15px;color:var(--mute);margin-bottom:-8px}.f-quests summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}.f-quests summary:hover,.f-quests details a:hover{color:var(--ink)}.f-quests details p{margin-bottom:10px;line-height:1.8}
+.f-chest,.f-streak{display:flex;flex-direction:column;align-items:start;gap:14px}.f-chest:focus{outline:none}
+.f-steps,.f-week,.f-ladder{list-style:none;margin:0;padding:0;display:grid;gap:4px;width:100%}.f-steps,.f-week{grid-template-columns:repeat(7,minmax(0,1fr))}
+.f-steps li,.f-week li>span:first-child{display:grid;place-items:center;height:36px;border-radius:var(--r1);background:var(--deep);color:var(--mute);font-variant-numeric:tabular-nums}.f-steps .done,.f-week .an>span:first-child{background:var(--acc);color:var(--acci)}.f-steps .now,.f-week .jetzt>span:first-child{outline:1px solid var(--ink);outline-offset:-1px;color:var(--ink)}
+.f-week small{display:block;margin-top:6px;font-size:14px;color:var(--mute);text-align:center}.f-week .jetzt small{color:var(--ink)}.f-week .schutz>span:first-child{background:var(--mute)}.f-week .kommt>span:first-child{background:none;outline:1px solid var(--line);outline-offset:-1px}
+.f-rank{display:grid;gap:14px}.f-rank :is(h2,h3,p){margin:0}.f-rank h2{font-size:28px;line-height:1.2;overflow-wrap:anywhere}.f-rank .mute+h2{margin-top:-10px}.f-rank h3{margin-top:6px}.f-rank .acts{margin-top:6px}
+.f-news{list-style:none;margin:-6px 0 0;padding:0}.f-news li{padding:8px 0;border-bottom:1px solid var(--line)}
+.f-ladder{grid-template-columns:repeat(8,minmax(0,1fr));gap:16px 4px;line-height:1.3}.f-ladder i{display:block;height:6px;border-radius:2px;background:var(--line)}.f-ladder :is(.done,.now) i{background:var(--acc)}.f-ladder b{display:block;margin-top:9px;font-weight:400;font-size:15px;color:var(--mute);overflow-wrap:break-word;hyphens:auto}.f-ladder small{display:block;font-size:14px;color:var(--mute)}.f-ladder .done b{color:var(--ink)}.f-ladder .now b{color:var(--acc);font-weight:500}
+.f-titles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,46%),1fr));gap:4px 16px;margin-inline:-12px}.f-titles button{border:0;border-radius:var(--r2);padding:8px 12px;min-height:44px;background:none;color:var(--ink);text-align:left;line-height:1.3}.f-titles button:hover:enabled{background:var(--deep)}.f-titles [aria-pressed=true]{background:var(--deep);color:var(--acc)}.f-titles button:disabled{cursor:default;color:var(--mute)}.f-titles small{display:block;font-size:14px}
+.f-medal{display:flex;align-items:center;gap:12px}.f-medal svg{width:24px;height:28px;flex:none}.f-medal b{display:block}.f-medal span{color:var(--mute);font-size:15px}
+@media(max-width:760px){.f-ladder:not(.kurz){grid-template-columns:repeat(4,minmax(0,1fr))}}`);
 }

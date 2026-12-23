@@ -33,7 +33,7 @@ Schreiben (Rangliste und Sicherung) dürfen der Besitzer, eingeladene Bearbeiter
 **Auf dem Gerät** (`localStorage`): Profil in `CK.S.data.board`, Tageswerte in `CK.S.data.boardDaily`. Eigener Schlüssel `overheat-net` für Abgleich-Zustand (Konto-Kennung, `epoch`, Schalter, offene Löschungen); er liegt nicht im Spielstand, weil er zum Gerät gehört.
 
 ## Verhalten
-- **Zusammenführen**: je Rekord der bessere Wert, Zähler und Tage der größere, Erfolge vereinigt, Verlauf vereinigt (60). Fabrik ganz vom weiteren Stand. Eigene Regeln über `CK.board.mergers.<name>`.
+- **Zusammenführen**: je Rekord der bessere Wert, Zähler und Tage der größere, Erfolge vereinigt, Verlauf vereinigt (60). Fabrik ganz vom weiteren Stand. Laufender Kampf, Chaoslauf und Runde auch, nie gemischt. Stammt die Sicherung von diesem Gerät, wird nicht zusammengeführt, sondern überschrieben. Eigene Regeln über `CK.board.mergers.<name>`.
 - **Löschen** leert Sicherung und Eintrag, auch nachträglich, wenn man offline war. Ein anderes Gerät mit altem Stand löscht nichts von selbst und holt nichts zurück, es fragt in den Optionen. Dasselbe, wenn sich im selben Browser ein anderes Konto anmeldet.
 - **Schreiben** nur bei Änderungen (wer nur schaut, legt nichts an): Rekord nach 4 s gebündelt, Sicherung höchstens einmal pro Minute, immer ein Vorgang gleichzeitig. Fehler: 15 s, 30 s … bis 10 min.
 - **Lesen**: eine Abfrage (100 Spieler nach `total`) für alle Listen, 45 s zwischengespeichert. Ab 100 Spielern je Liste eine gezielte Abfrage.

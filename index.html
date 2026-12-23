@@ -3,57 +3,57 @@
 <head>
 <meta charset="utf-8">
 <title>Overheat</title>
-<meta name="claude:search" content="Overheat ist eine Sammlung kurzer Browserspiele auf Deutsch und Englisch in vier Bereichen: Tippen, Klicken, Reflexe und Denken. Enthalten sind unter anderem Tipptest mit WPM, CPS-Test, Leertasten-Test, Aim-Trainer, Reaktionstest, Gedächtnisspiele, Schulte-Tabelle und 2048, viele mit drei Schwierigkeitsstufen. Dazu Rekorde, Ranglisten, Tageslauf, Modi, Level und Erfolge. Ähnlich wie Monkeytype, CPS Test oder Human Benchmark.">
-<meta name="theme-color" content="#0c0b0c">
+<meta name="claude:search" content="Overheat ist eine Sammlung kurzer Browserspiele auf Deutsch und Englisch in fünf Gruppen: Tests, Tippen, Arcade, Gedächtnis und Rätsel. Enthalten sind unter anderem Tipptest mit WPM, CPS-Test, Leertasten-Test, Aim-Trainer, Reaktionstest, Gedächtnisspiele, Schulte-Tabelle und 2048, viele mit drei Schwierigkeitsstufen. Dazu Rekorde, Ranglisten, Tageslauf, Modi, Level und Erfolge. Ähnlich wie Monkeytype, CPS Test oder Human Benchmark.">
+<meta name="theme-color" content="#26282c">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,500..900&family=Instrument+Sans:wght@400..700&family=Martian+Mono:wdth,wght@75..112,300..700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=41">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css?v=50">
 </head>
 <body>
-<canvas id="feld" aria-hidden="true"></canvas>
+<a class="skip" href="#app" onclick="event.preventDefault();document.getElementById('app').focus()">Zum Inhalt</a>
+<aside id="leiste"></aside>
 <header id="top"></header>
-<main id="app"></main>
+<main id="app" tabindex="-1"></main>
 <div id="toasts" role="status" aria-live="polite"></div>
-<script src="core.js?v=41"></script>
-<script src="core/waerme.js?v=41"></script>
-<script src="core/stoff.js?v=41"></script>
-<script src="core/sound.js?v=41"></script>
-<script src="core/run.js?v=41"></script>
-<script src="core/hitze.js?v=41"></script>
-<script src="core/shell.js?v=41"></script>
-<script src="core/fire.js?v=41"></script>
-<script src="core/net.js?v=41"></script>
-<script src="art/icons.js?v=41"></script>
-<script src="art/fx.js?v=41"></script>
-<script src="words.js?v=41"></script>
-<script src="games/code-snippets.js?v=41"></script>
-<script src="games/tipptest.js?v=41"></script>
-<script src="games/arcade.js?v=41"></script>
-<script src="games/klick.js?v=41"></script>
-<script src="games/reflex.js?v=41"></script>
-<script src="games/denken.js?v=41"></script>
-<script src="games/fabrik.js?v=41"></script>
-<script src="games/neu-1.js?v=41"></script>
-<script src="games/neu-2.js?v=41"></script>
-<script src="games/neu-3.js?v=41"></script>
-<script src="games/neu-4.js?v=41"></script>
-<script src="games/neu-5.js?v=41"></script>
-<script src="games/neu-6.js?v=41"></script>
-<script src="features/progress.js?v=41"></script>
-<script src="features/daily.js?v=41"></script>
-<script src="features/modes.js?v=41"></script>
-<script src="features/secrets.js?v=41"></script>
-<script src="features/waechter.js?v=41"></script>
-<script src="features/party.js?v=41"></script>
-<script src="features/duell-link.js?v=41"></script>
-<script src="features/chaos.js?v=41"></script>
-<script src="art/buehne3d.js?v=41"></script>
-<script src="pages.js?v=41"></script>
-<script src="pages/start.js?v=41"></script>
-<script src="pages/ich.js?v=41"></script>
-<script src="pages/optionen.js?v=41"></script>
+<script src="core.js?v=50"></script>
+<script src="core/waerme.js?v=50"></script>
+<script src="core/stoff.js?v=50"></script>
+<script src="core/sound.js?v=50"></script>
+<script src="core/run.js?v=50"></script>
+<script src="core/hitze.js?v=50"></script>
+<script src="core/shell.js?v=50"></script>
+<script src="core/fire.js?v=50"></script>
+<script src="core/net.js?v=50"></script>
+<script src="art/icons.js?v=50"></script>
+<script src="art/fx.js?v=50"></script>
+<script src="words.js?v=50"></script>
+<script src="games/code-snippets.js?v=50"></script>
+<script src="games/tipptest.js?v=50"></script>
+<script src="games/arcade.js?v=50"></script>
+<script src="games/klick.js?v=50"></script>
+<script src="games/reflex.js?v=50"></script>
+<script src="games/denken.js?v=50"></script>
+<script src="games/fabrik.js?v=50"></script>
+<script src="games/neu-1.js?v=50"></script>
+<script src="games/neu-2.js?v=50"></script>
+<script src="games/neu-3.js?v=50"></script>
+<script src="games/neu-4.js?v=50"></script>
+<script src="games/neu-5.js?v=50"></script>
+<script src="games/neu-6.js?v=50"></script>
+<script src="features/progress.js?v=50"></script>
+<script src="features/daily.js?v=50"></script>
+<script src="features/modes.js?v=50"></script>
+<script src="features/secrets.js?v=50"></script>
+<script src="features/waechter.js?v=50"></script>
+<script src="features/party.js?v=50"></script>
+<script src="features/duell-link.js?v=50"></script>
+<script src="features/chaos.js?v=50"></script>
+<script src="pages.js?v=50"></script>
+<script src="pages/start.js?v=50"></script>
+<script src="pages/ich.js?v=50"></script>
+<script src="pages/optionen.js?v=50"></script>
 <script>CK.boot()</script>
 </body>
 </html>

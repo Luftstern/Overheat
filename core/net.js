@@ -19,9 +19,10 @@
   const put = p => { const o = { ...st(), ...p }; for (const k in o) if (o[k] === undefined) delete o[k]; mem = o; try { localStorage.setItem(NET, JSON.stringify(o)); } catch { } };
 
   let db = null, uid = null, online = false, readOnly = false, cloud = null, stopped = false, error = null, saving = false, backupAt = 0;
-  let mine = null, sent = '', saved = '', checked = false, firstSync = true;
+  let mine = null, sent = '', saved = '', checked = false, firstSync = true, leseFehler = false; // leseFehler: verbunden, aber die Rangliste ließ sich zuletzt nicht lesen
 
-  const status = () => ({ online, joined: prof().on && (!cloud || !!uid), google: !!cloud && cloud.google, cloud: !!cloud, readOnly, saving, error, backup: { on: st().backup !== false, at: backupAt || null, paused: st().paused || null } });
+  const da = () => online && !leseFehler;
+  const status = () => ({ online: da(), joined: prof().on && (!cloud || !!uid), google: !!cloud && cloud.google, cloud: !!cloud, readOnly, saving, error, backup: { on: st().backup !== false, at: backupAt || null, paused: st().paused || null } });
   let subs = [], lastStatus = '', queued = false;
   const onChange = fn => { subs.push(fn); return () => { subs = subs.filter(f => f !== fn); }; };
   const notify = force => {
@@ -36,10 +37,11 @@
   const cleanAvatar = s => typeof s === 'string' && /^[a-z0-9-]{1,24}$/.test(s) ? s : '';
   const prof = () => { const p = CK.S.data.board, n = isObj(p) ? cleanName(p.name) : ''; return { name: okName(n) ? n : '', avatar: isObj(p) ? cleanAvatar(p.avatar) : '', on: isObj(p) && p.on === true && okName(n), at: isObj(p) ? num0(p.at) : 0 }; };
   const setProf = p => { const o = { ...prof(), ...p, at: Date.now() }; CK.S.data.board = o; CK.save(); notify(true); };
-  const WORDS = [['Glut', 'Kalt', 'Heiß', 'Weiß', 'Rot', 'Kern', 'Infra', 'Thermo'], ['punkt', 'kern', 'linie', 'takt', 'impuls', 'feld', 'welle', 'pegel']], WORDS_EN = [['Ember', 'Cold', 'Hot', 'White', 'Red', 'Core', 'Infra', 'Thermo'], ['Point', 'Kernel', 'Line', 'Pulse', 'Signal', 'Field', 'Wave', 'Level']];
+  const WORDS = [['Flink', 'Ruhig', 'Hell', 'Weiß', 'Rot', 'Blau', 'Leise', 'Doppel'], ['punkt', 'kern', 'linie', 'takt', 'impuls', 'feld', 'welle', 'pegel']], WORDS_EN = [['Quick', 'Calm', 'Bright', 'White', 'Red', 'Blue', 'Quiet', 'Double'], ['Point', 'Kernel', 'Line', 'Pulse', 'Signal', 'Field', 'Wave', 'Level']];
   const any = a => a[Math.floor(Math.random() * a.length)]; // nicht CK.pick: der Zufall einer Runde mit Startwert bleibt unberührt
   const suggest = () => { const w = CK.EN ? WORDS_EN : WORDS; return any(w[0]) + any(w[1]) + (10 + Math.floor(Math.random() * 90)); };
   const NAME_ERR = () => T('Der Name braucht 2 bis 20 Zeichen: Buchstaben, Ziffern, Leerzeichen und _ - . !', 'The name needs 2 to 20 characters: letters, digits, spaces and _ - . !');
+  const dabei = () => T(`Du bist dabei als ${prof().name}`, `You are in as ${prof().name}`);
   const profile = {
     get: () => { const p = prof(); return { name: p.name, avatar: p.avatar, joined: p.on }; },
     set({ name, avatar } = {}) {
@@ -47,7 +49,7 @@
       if (avatar !== undefined) p.avatar = cleanAvatar(avatar);
       setProf(p); if (prof().on) plan(1500); return { ok: true, name: prof().name };
     },
-    join(name) { if (name !== undefined) { const r = profile.set({ name }); if (!r.ok) return r; } if (!prof().name) return { ok: false, name: '', error: NAME_ERR() }; setProf({ on: true }); put({ leave: undefined }); if (cloud && !uid) cloud.anon().then(entered, () => { error = 'unavailable'; setProf({ on: false }); CK.toast(T('Die Verbindung hat nicht geklappt. Versuch es gleich noch einmal.', 'Could not connect. Try again in a moment.')); }); plan(300); return { ok: true, name: prof().name }; },
+    join(name) { if (name !== undefined) { const r = profile.set({ name }); if (!r.ok) return r; } if (!prof().name) return { ok: false, name: '', error: NAME_ERR() }; setProf({ on: true }); put({ leave: undefined }); if (cloud && !uid) cloud.anon().then(id => { entered(id); CK.toast(dabei()); }, () => { error = 'unavailable'; setProf({ on: false }); CK.toast(T('Die Verbindung hat nicht geklappt. Versuch es gleich noch einmal.', 'Could not connect. Try again in a moment.')); }); plan(300); return { ok: true, name: prof().name }; },
     leave() { const id = uid || st().uid; setProf({ on: false }); if (id) put({ leave: id }); mine = null; sent = ''; checked = false; cache.clear(); plan(100); return { ok: true }; },
     suggest
   };
@@ -113,8 +115,8 @@
   const query = async (key, order, dir) => {
     const c = cache.get(key) || {}; if (c.docs && Date.now() - c.at < TTL) return c; if (c.p) return c.p;
     c.p = (async () => {
-      try { const s = await limited(db.collection('board').orderBy(order, dir).limit(BASE).get(), 10000); c.docs = s.docs.map(d => parse(d.id, d.data())).filter(Boolean); c.full = s.docs.length < BASE; c.at = Date.now(); }
-      catch (e) { fail(e); }
+      try { const s = await limited(db.collection('board').orderBy(order, dir).limit(BASE).get(), 10000); c.docs = s.docs.map(d => parse(d.id, d.data())).filter(Boolean); c.full = s.docs.length < BASE; c.at = Date.now(); if (leseFehler) { leseFehler = false; notify(); } }
+      catch (e) { fail(e); if (!c.docs && !leseFehler) { leseFehler = true; notify(); } }
       c.p = null; return c;
     })();
     cache.set(key, c); return c.p;
@@ -166,7 +168,11 @@
     }
     return a;
   };
+  // Ein laufender Kampf oder Lauf kommt immer ganz von einem Gerät: vom Stand mit dem höheren Zähler, bei Gleichstand vom weiteren.
+  const ganz = (feld, zaehler, weit, amStart) => (a, b) => { const o = deep(a, b), x = a[feld], y = b[feld], n = num0(a[zaehler]) - num0(b[zaehler]); o[feld] = (n ? n > 0 ? x : y : x && y ? weit(y) > weit(x) ? y : x : amStart ? null : x || y) || null; return o; };
   const mergers = {
+    waechter: ganz('kampf', 'kaempfe', k => num0(k.runde) + (k.ende ? 1e6 : 0), true), chaos: ganz('c', 'gespielt', c => (c.punkte || []).length), party: ganz('p', 'gespielt', p => num0(p.rund)),
+    progress: (a, b) => { const o = deep(a, b), l = isObj(o.week) && Array.isArray(o.week.list) ? o.week.list : []; for (const q of l) if (isObj(q) && isObj(q.seen)) q.n = Math.max(num0(q.n), Object.keys(q.seen).length); return o; }, // „verschiedene Spiele“ zählt die vereinigte Menge
     board: (a, b) => num0(b.at) > num0(a.at) ? b : a,
     boardDaily: (a, b) => { const o = {}; for (const d of new Set([...own(a), ...own(b)])) { const x = betterDaily(a[d], b[d]); if (x) o[d] = x; } return o; },
     rennen: (a, b) => { const o = { ...b, ...a }; for (const k of own(b)) if (isObj(a[k]) && isObj(b[k]) && num0(b[k].w) > num0(a[k].w)) o[k] = b[k]; return o; }, // Geist: Tempo und Aufnahme gehören zusammen
@@ -214,9 +220,8 @@
     if (st().reset) return void (again = true); // während des Lesens gelöscht: erst die Löschung erledigen
     if (!fresh(CK.S)) { if (z.uid && z.uid !== uid) return pause('account'); if (z.epoch !== undefined && d && num0(d.epoch) > z.epoch) return pause('reset'); }
     if (!d && fresh(CK.S)) { put({ uid, epoch }); saved = canon(local()); return; } // wer nur schaut, belegt keinen Platz
-    const m = cloud ? merge(local(), cloud) : local(); put({ uid, epoch });
-    if (cloud && z.last === mark(d.save) && !fresh(CK.S)) m.data.fav = clone(CK.S.data.fav || {}); // Sicherung stammt von hier: entfernte Favoriten nicht zurückholen
-    if (cloud) apply(m);
+    const vonHier = cloud && z.last === mark(d.save) && !fresh(CK.S), m = cloud && !vonHier ? merge(local(), cloud) : local(); put({ uid, epoch }); // letzte Sicherung stammt von hier: dieses Gerät ist weiter, nichts Entferntes oder Beendetes zurückholen
+    if (cloud && !vonHier) apply(m);
     const neu = pack(m, epoch); if (!d || d.save !== neu.save || num0(d.epoch) !== epoch) await writeDoc(savePath(), neu); put({ last: mark(neu.save) });
     saved = canon(local()); backupAt = Date.now();
   };
@@ -272,16 +277,19 @@
     if (z.uid && (!uid || uid === z.uid) && !z.paused) { const e = Math.max(Date.now(), num0(z.epoch) + 1); put({ reset: e, epoch: e }); }
     else if (z.paused) put({ paused: undefined }); notify(true); plan(100);
   };
-  CK.importSave = text => { const p = CK.S.data.board; const ok = importSave(text); if (ok) { if (p) CK.S.data.board = p; else delete CK.S.data.board; CK.save(); notify(true); plan(3000); } return ok; }; // Name und Teilnahme nie aus einem fremden Code
+  CK.importSave = text => { const p = CK.S.data.board; const ok = importSave(text); if (ok) { if (p) CK.S.data.board = p; else delete CK.S.data.board; CK.save(); put({ last: undefined }); notify(true); plan(3000); } return ok; }; // Name und Teilnahme nie aus einem fremden Code
 
   const submit = ({ gameId, variant, score } = {}) => { if (!inList(gameId) || !plausible(CK.byId[gameId], variant, score)) return false; take(extra, { id: gameId, v: variant, s: score, t: secs(Date.now()) }); if (prof().on) plan(4000); return true; };
   if (CK.on) CK.on('finish', r => { if (r && r.valid !== false) plan(prof().on && canon(build()) !== sent ? 4000 : 45000); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && db && !busy && !error && (canon(local()) !== saved || prof().on && canon(build()) !== sent)) work(!!backupAt && Date.now() - backupAt > 5000); });
-  addEventListener('online', () => { if (error) { tries = 0; plan(1000); } });
+  addEventListener('online', () => {
+    if (leseFehler) { leseFehler = false; notify(true); }
+    if (cloud && !uid && error) cloud.start().then(id => { error = null; if (id) entered(id); else notify(true); }, () => { });
+    if (error) { tries = 0; plan(1000); } });
   setInterval(() => { if (!document.hidden && !error) plan(1000); }, 300000); // Fabrik und andere Spiele ohne Rundenende
 
   /* ---------- Verbinden ---------- */
-  const entered = id => { uid = id; readOnly = false; error = null; tries = 0; mine = null; checked = false; sent = saved = ''; firstSync = true; backupAt = 0; cache.clear(); notify(true); plan(100); };
+  const entered = id => { if (st().paused === 'account' && st().uid === id) put({ paused: undefined }); uid = id; readOnly = false; error = null; tries = 0; mine = null; checked = false; sent = saved = ''; firstSync = true; backupAt = 0; cache.clear(); notify(true); plan(100); };
   const google = async () => {
     try { const alt = uid; const id = await cloud.login(() => alt ? writeDoc(`board/${alt}`, null) : null); if (alt && id !== alt) put({ uid: undefined, epoch: undefined }); entered(id); return { ok: true }; }
     catch (e) { const c = String(e && e.code); return { ok: false, error: /popup-closed|cancelled/.test(c) ? '' : /popup-blocked/.test(c) ? T('Der Browser hat das Google-Fenster blockiert. Erlaub es und versuch es noch einmal.', 'Your browser blocked the Google window. Allow it and try again.') : T('Die Anmeldung hat nicht geklappt. Versuch es gleich noch einmal.', 'Signing in did not work. Try again in a moment.') }; }
@@ -306,7 +314,7 @@
       const p = prof(), s = status(), pa = s.backup.paused;
       el.innerHTML = `<h2>${T('Globale Rangliste', 'Global leaderboard')}</h2>
         ${s.online ? '' : `<p>${T('Gerade ohne Verbindung. Hier zählen nur deine eigenen Werte. Die Rangliste gibt es auf <a href="https://luftstern.github.io/Overheat/" target="_blank" rel="noopener">luftstern.github.io/Overheat</a>.', 'No connection right now, so only your own scores count here. The leaderboard is at <a href="https://luftstern.github.io/Overheat/" target="_blank" rel="noopener">luftstern.github.io/Overheat</a>.')}</p>`}
-        <p class="mute">${T('Andere sehen deinen Spitznamen, deine Taste, deine Bestwerte mit Datum und deinen Tageslauf. Nimm nicht deinen echten Namen. An deinem Eintrag hängt eine Kennung, damit nur du ihn ändern kannst.', 'Others see your nickname, your keycap, your best scores with dates and your Daily Run. Do not use your real name. An ID is attached to your entry so that only you can change it.')}${cloud ? ' ' + T('Gespeichert wird bei Firebase von Google.', 'Data is stored with Firebase by Google.') : ''}</p>
+        <p class="mute">${T('Andere sehen deinen Spitznamen, dein Zeichen, deine Bestwerte mit Datum und deinen Tageslauf. Nimm nicht deinen echten Namen. An deinem Eintrag hängt eine Kennung, damit nur du ihn ändern kannst.', 'Others see your nickname, your icon, your best scores with dates and your Daily Run. Do not use your real name. An ID is attached to your entry so that only you can change it.')}${cloud ? ' ' + T('Gespeichert wird bei Firebase von Google.', 'Data is stored with Firebase by Google.') : ''}</p>
         <label class="field">${T('Spitzname', 'Nickname')}<input type="text" maxlength="20" autocomplete="off" spellcheck="false"></label><p data-err role="alert"></p>
         <div class="acts">${s.joined ? `<button class="btn" data-a="name">${T('Name speichern', 'Save name')}</button><button class="btn" data-a="leave">${T('Aus der Rangliste löschen', 'Remove me from the leaderboard')}</button>` : `<button class="btn go" data-a="join">${T('Mitmachen', 'Join')}</button><button class="btn" data-a="idea">${T('Vorschlag', 'Suggest one')}</button>`}</div>
         ${cloud && !cloud.canGoogle ? `<p class="mute">${T('Deine Teilnahme gilt für diesen Browser. Lösch deinen Eintrag, bevor du die Browserdaten löschst, sonst kannst du ihn nicht mehr ändern.', 'You take part from this browser. Remove your entry before you clear your browser data, otherwise you can no longer change it.')}</p><div hidden>` : '<div>'}<h2>${T('Sicherung', 'Backup')}</h2>
@@ -323,7 +331,7 @@
       if (a === 'google' || a === 'logout') { b.disabled = true; (a === 'google' ? google() : logout()).then(x => { k = key(); paint(); if (x && x.error) $('[data-err2]', el).textContent = x.error; }); return; }
       if (a === 'idea') return void (inp.value = suggest()); if (a === 'join') r = profile.join(inp.value); if (a === 'name') r = profile.set({ name: inp.value });
       if (a === 'leave') { profile.leave(); CK.toast(T('Dein Eintrag wird gelöscht', 'Your entry is being removed')); } if (a === 'keep' || a === 'cloud') { b.disabled = true; resolve(a).then(paint); return; }
-      if (r && !r.ok) return void ($('[data-err]', el).textContent = r.error); if (r) CK.toast(a === 'join' ? T(`Du bist dabei als ${r.name}`, `You are in as ${r.name}`) : T('Name gespeichert', 'Name saved')); k = key(); paint();
+      if (r && !r.ok) return void ($('[data-err]', el).textContent = r.error); if (r && a === 'name') CK.toast(T('Name gespeichert', 'Name saved')); else if (r && (!cloud || uid)) CK.toast(dabei()); // sonst erst, wenn die Verbindung steht k = key(); paint();
     });
     el.addEventListener('change', e => { if (e.target.type === 'checkbox') setBackup(e.target.checked); });
     let da = false; const off = onChange(() => { if (el.isConnected) da = true; else if (da) return off(); if (key() !== k && document.activeElement !== $('input[type=text]', el)) { k = key(); paint(); } else stand(); });
@@ -331,6 +339,6 @@
   };
   const setBackup = on => { put({ backup: on ? undefined : false }); notify(true); if (on) { firstSync = true; plan(200); } };
 
-  CK.board = { ready, get online() { return online; }, get status() { return status(); }, onChange, submit, top, overall, myTotal: () => sum(myRecs()), daily, profile, sync, setBackup, resolve, panel, mergers, merge, plausible: (id, v, s) => plausible(CK.byId[id], v, s) };
+  CK.board = { ready, get online() { return da(); }, get status() { return status(); }, onChange, submit, top, overall, myTotal: () => sum(myRecs()), daily, profile, sync, setBackup, resolve, panel, mergers, merge, plausible: (id, v, s) => plausible(CK.byId[id], v, s) };
   (CK.settings = CK.settings || []).push({ order: 50, el: panel });
 }

@@ -1,3 +1,0 @@
-// Nur die Teile von three.js, die die Startseite braucht (art/buehne3d.js). Bauen: node tools/kunst/start-bild.js buendel
-export { WebGLRenderer, Scene, Fog, PerspectiveCamera, DirectionalLight, Mesh, Points, BufferGeometry, Float32BufferAttribute, PlaneGeometry, MeshStandardMaterial, MeshBasicMaterial, MeshDepthMaterial, ShaderMaterial, CanvasTexture, PMREMGenerator, Color, Vector2, Vector3, Vector4, Raycaster, PCFSoftShadowMap, PCFShadowMap, ACESFilmicToneMapping, SRGBColorSpace, RGBADepthPacking, AdditiveBlending, BackSide } from 'three';
-export { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';

@@ -1,29 +1,29 @@
-# Overheat – Design „Nacht“
+# Overheat – Design „Übersicht“
 
-Vorbild: `design/nacht.png`. Nachts am Schreibtisch läuft eine schwarze mechanische Tastatur heiß. Alles sind matte schwarze Körper, die im Spiel anfangen zu glühen. **Bilder, Körper, Licht, große Schrift.** Keine Seite besteht nur aus grauem Text.
+Vorbild: `/mnt/project-files/overheat/design5/index.html`, Entwurf 1. Ein ruhiges Werkzeug wie Monkeytype: links immer die ganze Spieleliste, rechts das Spiel. Man sieht sofort, wo alles ist, und kann sofort loslegen. **Flach, ordentlich, wenig Farbe.**
 
 ## Farbe
-- Grund `--bg` fast schwarz, Schrift `--ink`, `--mute`, stärkster Kontrast `--weiss`, Linien `--line`. Farbe kommt immer von etwas Glühendem, nie als Deko-Fläche.
-- Jeder Bereich hat seine Flamme: Tippen Glut, Klicken Gas, Reflexe Lithium, Denken Kupfer. `html[data-zone]` setzt sie für die Seite, `.fl-type .fl-click .fl-reflex .fl-mind` für einzelne Teile.
-- Tokens `--h0` (kalt) bis `--h5` (heiß), `--acc` für Text, `--skala` für Balken. In JS `CK.flamme(zone)`, `CK.heat(v)`, `CK.heatText(v)`. Nie feste Glutfarben: Themes (`html[data-set]`, zehn Stück, alle dunkel) tauschen sie. Werte stehen in `style.css` und `core/waerme.js`, bitte gleich halten.
-- Schrift auf glühenden Flächen ist dunkel (`--acci`, `#140806`). Textkontrast mindestens 4,5, bei großen Zahlen 3.
-- Fehler sind kalt (`--err`) und immer auch an Form oder Strich zu erkennen. Farbton und Farbfalle dürfen echte Farben zeigen.
+- Flächen aus der Palette: `--bg` Seite, `--case` Leiste, `--deep` Fläche und Knopf, `--feld` Spielfeld, `--line` Linie, `--ink` Schrift, `--mute` leise Schrift.
+- Genau eine Akzentfarbe `--acc` (Schrift darauf `--acci`). Sie zeigt, was gewählt ist, was gerade zählt oder was man drücken soll. Alle Spiele und Seiten nehmen dieselbe. Fehler `--err`.
+- Nur wo ein Spiel verschiedene Farben zum Spielen braucht (Kette, Fallkörper, 2048, Leitungen, Farbfalle, Chart mit mehreren Reihen): `--b1` bis `--b5`.
+- Canvas nimmt `CK.farbe('acc')` usw. oder `CK.stoff.*`, in jedem Bild neu gelesen, nie feste Hexwerte. Zehn Paletten (`core/waerme.js`), alle dunkel.
+
+## Form
+- Flach. Keine Verläufe, kein Leuchten, keine Schatten, kein Glanz, keine 3D-Tasten, keine Texturen, keine Partikel, kein Bildschirmwackeln.
+- **Keine Bilder**: keine Cover, keine Szenen, keine gerenderten Dinge. Hintergrund eines Spielfelds ist eine Farbe.
+- Ecken 4 bis 8 px. Keine Karten und Kästchen um Texte: Ordnung machen Abstand, eine Linie (`1px solid var(--line)`), Listen und Tabellen (`.table`). Eine Fläche `--deep` oder `--feld` nur für Dinge, die man anfasst, und für Spielfelder.
+- Spielfiguren und Körper sind einfache, klare geometrische Formen in einer Farbe, gut unterscheidbar vom Grund (Kontrast mindestens 3).
 
 ## Schrift
-- `--display` Big Shoulders 800/900: Überschriften in Versalien, sehr groß und eng, und große Zahlen. `--ui` Instrument Sans: Text. `--mono` Martian Mono: getippter Text und Code. Nichts unter 13 px.
-
-## Körper
-- `.taste` ist der Grundkörper: `.an` glüht, `.hell` weiße Kappe, `.down` gedrückt, Höhe `--t`. `.btn` ist dieselbe Taste in flach, `.btn.go` glüht und kommt einmal je Ansicht vor, `.btn.ghost` ist reiner Text. `.opt` ist eine Schale mit Tasten.
-- Bilder: `.kachel` (Cover mit Name), `.cover` 3:4, `.modbild` 16:9, Profilbild `.av`. Gebaut werden sie mit `CK.kachel`, `CK.cover`, `CK.modusBild`, `CK.avatar`. Neue Bilder entstehen in `tools/kunst`.
-- Canvas: `CK.stoff.block/quader/kugel/schein/boden`. Licht kommt von links oben, Heißes wirft Schein auf seine Umgebung. Kein `shadowBlur`, kein CSS-`filter` in laufenden Spielen.
-- Hinter der Seite liegen kühles Streulicht und unten der Schein des Bereichs (`#glut`). Er wird im Spiel mit der Hitzeleiste stärker.
+- Rubik 400 und 500 (700 nur Logo), getippter Text und Code Roboto Mono 400. Normale Groß- und Kleinschreibung, keine Versalien, kein Sperren.
+- `h1` 28 px, `h2` 20 px, Text 15 bis 16 px, nichts unter 13 px. Große Zahl nur, wo sie das Ergebnis ist (höchstens etwa 120 px).
+- Text links ausgerichtet; mittig nur im Spielfeld.
 
 ## Verboten
-Regenbogen-RGB, Neonröhren-Schrift, Verlauf in Schrift, Glas-Karten, Pillen, gleichförmige Kästchen mit Zahl und Label, Technik-Deko, Emojis, Gesichter, Figuren, Icons in runden Farbfeldern, gesperrte Mini-Überschriften.
+Alles, was nach Vorlage aussieht: Kachelwände, Kästchen mit Zahl und Label, riesige Überschriften, Slogans, Einleitungssätze ohne Inhalt, Icons in farbigen Feldern, Pillen, Emojis, Hitze- und Glut-Deko.
 
 ## Bewegung und Ton
-- Taste runter in 50 ms, Treffer glühen auf und kühlen in 300 bis 600 ms ab, sonst kurz und direkt. Danach steht alles still. `prefers-reduced-motion` und `CK.S.cfg.calm` beachten.
-- Töne sind eine mechanische Tastatur: Anschlag, Gehäuse, tiefer Boden, jede Taste etwas anders. Rekord und Overheat sind ein tiefes Glühen.
+Kurz und direkt (50 bis 160 ms), nur als Rückmeldung oder weil das Spiel sich bewegt. `prefers-reduced-motion` und `CK.S.cfg.calm` beachten.
 
 ## Sprache
-Knapp, du-Form, sachlich. Keine Ausrufe, Emojis, Slogans, erfundenen Zahlen. Immer `CK.T('Deutsch', 'English')`.
+Knapp, du-Form, sachlich. Keine Ausrufe, Emojis, erfundenen Zahlen. Wörter wie Glut, Flamme, glühen, schmelzen nur als Eigenname eines Spiels oder Modus. Immer `CK.T('Deutsch', 'English')`.

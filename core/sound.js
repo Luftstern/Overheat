@@ -39,7 +39,6 @@
     end: () => { klack(.8, .8, 'Enter'); tone(147, .3, 'sine', .4, 73); noise(.05, 'lowpass', 700, .2, 200); },
     win: () => { tone(110, .4, 'sine', .36, 82); tone(330, .22, 'sine', .2, 0, .02); tone(495, .3, 'sine', .15, 0, .09); },
     erupt: (p = 1) => { const t = .3 + p * .6; tone(82, t, 'sine', .55, 28); noise(t * .8, 'lowpass', 520 + p * 500, .28 + p * .25, 60); },
-    overheat: () => { klack(.9, .7, 'Space'); tone(55, 1.3, 'sine', .5, 41, .02); tone(82.5, 1.2, 'triangle', .16, 61, .02); tone(110.6, 1, 'triangle', .07, 82, .05); noise(1, 'lowpass', 160, .34, 2200, .02, .7); },
     stempel: (n = 1) => { tone(130 + n * 12, .14, 'sine', .45, 52); noise(.02, 'lowpass', 1400, .3); },
     // Zählwerk, wert 0..1: steigt mit dem Anteil
     zaehl: (p = 0) => { noise(.006, 'bandpass', 1500 + p * 1800, .24, 0, 0, 2); tone(180 + p * 160, .018, 'sine', .14); },
@@ -106,7 +105,7 @@
 
   CK.settings.push({
     order: 5, el() {
-      const { T, h } = CK, e = h(`<div class="musikwahl"><h2>${T('Musik', 'Music')}</h2><label class="field"><span>${T('Musik im Spiel', 'Music while playing')}<small><b style="font-weight:inherit"></b> · ${T('Ein ruhiger Puls, der mit deiner Hitze dichter wird.', 'A steady pulse that thickens as you heat up.')}</small></span><input type="range" id="musik" min="0" max="100" value="${CK.musik.lautstaerke}"></label><button class="btn small" type="button" style="margin-top:14px">${T('Kurz anhören', 'Preview')}</button></div>`);
+      const { T, h } = CK, e = h(`<div class="musikwahl"><h2>${T('Musik', 'Music')}</h2><label class="field"><span>${T('Musik im Spiel', 'Music while playing')}<small><b style="font-weight:inherit"></b> · ${T('Ein ruhiger Puls, der dichter wird, je besser es läuft.', 'A steady pulse that gets denser the better you do.')}</small></span><input type="range" id="musik" min="0" max="100" value="${CK.musik.lautstaerke}"></label><button class="btn small" type="button" style="margin-top:14px">${T('Kurz anhören', 'Preview')}</button></div>`);
       const i = e.querySelector('input'), b = e.querySelector('b'), knopf = e.querySelector('button'), zeig = () => { b.textContent = +i.value ? i.value + ' %' : T('aus', 'off'); }; zeig(); let t = 0;
       i.oninput = zeig; i.onchange = () => { CK.S.cfg.musik = +i.value; CK.save(); };
       knopf.onclick = () => { clearTimeout(t); if (!CK.S.cfg.vol) return CK.toast(T('Der Ton ist gerade ganz aus.', 'Sound is switched off right now.')); if (!+i.value) return CK.toast(T('Die Musik steht auf aus.', 'Music is set to off.')); CK.musik.start(['type', 'click', 'reflex', 'mind'][Math.floor(Math.random() * 4)]); t = setTimeout(() => { if (!CK.cur) CK.musik.stop(); }, 7000); };
