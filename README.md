@@ -10,12 +10,12 @@ Tipptest und 40 weitere kurze Tipp-, Klick-, Reflex- und Denkspiele auf Deutsch 
 | `core/run.js` | laufende Runde (`ctx`), Spielseite, Ergebnis, `CK.play` |
 | `core/hitze.js` | `CK.hitze`: unsichtbarer Wert, der nur steuert, wie dicht die Musik spielt; ändert nie Punkte |
 | `core/shell.js` | Spieleliste links, Kopfzeile, Seitenwechsel, Tasten, Start; `CK.gruppen()` nennt die fünf Spielgruppen mit ihren Spielen |
-| `core/waerme.js` | die zehn Paletten, einzige Stelle mit Farben; `CK.farbe(name)` für Canvas-Spiele |
+| `core/waerme.js` | die zwölf Paletten, einzige Stelle mit Farben; `CK.farbe(name)` für Canvas-Spiele |
 | `core/stoff.js` | `CK.stoff`: flache Grundformen für Canvas-Spiele |
 | `core/sound.js` | Töne und Musik, alle berechnet |
 | `core/net.js` | `CK.board`: Rangliste, Profil, Sicherung |
 | `core/fire.js`, `vendor/` | Verbindung zu Firebase und die drei SDK-Dateien (13.5.1) |
-| `art/` | Icons und das Hochzählen von Zahlen (`CK.fx.count`) |
+| `art/` | Icons und Rückmeldungen für alle Spiele (`CK.fx`: Zahlen hochzählen, auffedern, Fehlerruck, Ringe und Zahlen auf Canvas) |
 | `words.js`, `games/` | Wortlisten und Spiele |
 | `features/` | Ränge, Quests, Serien, Tagesbonus, Tageslauf, Geheimnisse, Suche; `modes.js` Anstieg und Seite Modi, `waechter.js` Fünf Kerne, `party.js` 2 bis 4 Leute an einem Gerät, `duell-link.js` Herausforderung als Adresse, `chaos.js` Regel-Karten |
 | `pages.js`, `pages/` | Startseite mit Tipptest (`start.js`), Seite Spiele, Rangliste, Profil, Statistik, Erfolge, Optionen |
@@ -23,7 +23,7 @@ Tipptest und 40 weitere kurze Tipp-, Klick-, Reflex- und Denkspiele auf Deutsch 
 
 Reihenfolge beim Laden: core, art, words, games, features, pages, dann `CK.boot()`. Beim Laden nichts aufrufen, was erst später kommt, das geht in `CK.on('boot', …)`.
 
-Der Spielstand liegt in `localStorage` unter `klickwerk-v1` (alter Name, damit Rekorde von früher bleiben). Neue Daten kommen nach `CK.S.data.<name>`.
+Der Spielstand liegt in `localStorage` unter `klickwerk-v1` (alter Name, damit Rekorde von früher bleiben). Neue Daten kommen nach `CK.S.data.<name>`. Manche Spiele legen dort Zwischenzeiten oder Bestweiten ab (`alphabet`, `schulte`, `kletterwand.hoch`, `leuchtturm.ueb`, `weit`), die Leiste ihre eingeklappten Gruppen (`leiste.zu`).
 
 ## Neues Spiel anlegen
 
@@ -64,5 +64,6 @@ Listener und Timer nur über `ctx`, dann räumt der Kern sie weg. Aufgaben nur m
 - `node tests/tippen.js`: Umlaute, Akzenttasten, Handytastatur mit Wortvorschau
 - `node tests/breiten.js [seiten|spiele] [de|en]`: alle Seiten und Spiele von 320 bis 2560 px, Zoom 125 und 150 %, Handy quer
 - `node tests/altstand.js`: Spielstand der alten Version laden (Vorbereitung im Kopf der Datei)
-- `node tests/kontrast.js [palette,palette]`: Textkontrast aller Seiten und einiger Spiele in allen zehn Paletten
+- `node tests/kontrast.js [palette,palette]`: Textkontrast aller Seiten und einiger Spiele in allen zwölf Paletten
 - `node tests/reste.js`: keine Wörter der alten Inselwelt in sichtbaren Texten
+- `node tests/ueben.js`: Übungsrunde im Tipptest ändert keine Rekorde

@@ -41,6 +41,9 @@
   };
   const small = v => v < 100 && v % 1 > .001 ? num(v, 1) : big(v); // für Erträge
 
+  const dauer = s => { const [v, e] = s < 60 ? [s, 's'] : s < 3600 ? [s / 60, 'min'] : s < 86400 ? [s / 3600, T('Std.', 'h')] : [s / 86400, T('Tage', 'days')]; return v > 999 ? T('sehr lange', 'very long') : `${num(Math.max(1, Math.ceil(v)))} ${Math.ceil(v) === 1 && e === 'Tage' ? 'Tag' : Math.ceil(v) === 1 && e === 'days' ? 'day' : e}`; };
+  const STUFEN = [10, 25, 50]; // Stückzahlen, die ein Upgrade freigeben (min in UPS)
+
   const WORDS = CK.words[CK.lang].filter(w => w.length > 2 && w.length < 12);
 
   // Unvollständige oder kaputte Spielstände reparieren
@@ -88,6 +91,11 @@
   .g-fabrik .fkopf{padding:8px 0;font-size:14px;color:var(--mute)}
   .g-fabrik .ware{min-height:52px;padding:5px 0;color:var(--ink);user-select:none;-webkit-user-select:none}
   .g-fabrik .ware strong{font-weight:500}.g-fabrik .ware small{display:block;font-size:14px;line-height:1.35;color:var(--mute)}
+  .g-fabrik .w::before{content:' · '}@media(max-width:760px){.g-fabrik .w{display:block}.g-fabrik .w::before{content:none}}
+  /* Laufende Maschine: Striche wandern über die Linie, bis 1 Taste pro Sekunde ist jeder Strich eine Taste */
+  .g-fabrik .ware{position:relative}.g-fabrik .ware.lauf::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--mute) 10px,transparent 0) 0 0/40px 3px repeat-x;animation:fabriklauf var(--t,2s) linear infinite}
+  @keyframes fabriklauf{to{background-position-x:40px}}
+  .g-fabrik .fziel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding-bottom:12px;font-variant-numeric:tabular-nums}.g-fabrik .fziel b{font-weight:500}.g-fabrik .fziel>span:last-of-type{color:var(--mute);white-space:nowrap}.g-fabrik .fziel .weg{grid-column:1/-1}
   .g-fabrik .preis{justify-self:end;display:flex;justify-content:space-between;gap:10px;min-width:112px;padding:8px 12px;border-radius:var(--r2);background:var(--deep);color:var(--acc);font-weight:500;line-height:1.3}
   .g-fabrik .preis>:last-child{margin-left:auto}.g-fabrik .preis i{font-style:normal;font-weight:400}
   .g-fabrik .ware:not(:disabled):hover .preis{background:var(--line)}.g-fabrik .ware:not(:disabled):active .preis{opacity:.8}
@@ -98,7 +106,7 @@
   .g-fabrik .weg{width:100%;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
   .g-fabrik .weg i{display:block;height:100%;width:0;background:var(--acc)}
   .g-fabrik [hidden]{display:none!important}
-  @media(max-width:1080px) and (min-width:761px){.g-fabrik .halle{grid-template-columns:210px minmax(0,1fr);gap:28px}.g-fabrik .wortfeld .wort{font-size:24px}.g-fabrik [data-seite=mach] :is(.fkopf,.ware){grid-template-columns:minmax(0,1fr) 42px 64px 124px;gap:0 8px}.g-fabrik .teil{display:none}}
+  @media(max-width:1290px) and (min-width:761px){.g-fabrik .halle{grid-template-columns:210px minmax(0,1fr);gap:28px}.g-fabrik .wortfeld .wort{font-size:24px}.g-fabrik [data-seite=mach] :is(.fkopf,.ware){grid-template-columns:minmax(0,1fr) 42px 64px 124px;gap:0 8px}.g-fabrik .teil{display:none}}
   @media(max-width:760px){
   .g-fabrik .halle{grid-template-columns:minmax(0,1fr);gap:0}.g-fabrik .werk{gap:10px;padding:8px 0}.g-fabrik .platz{height:150px}.g-fabrik .boost{height:auto}.g-fabrik .boost:not(.an){display:none}
   .g-fabrik .haben{display:inline;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}.g-fabrik .oben>.haben{order:3;margin-right:auto}.g-fabrik .menge{order:4}
@@ -119,6 +127,7 @@
         <div class="wortfeld"><div class="wort"></div><p data-hin></p></div>
         <div class="fserie"></div><div class="boost"></div>
       </div><div class="laden">
+        <div class="fziel"><span data-zt></span><span data-zz></span><div class="weg"><i data-zb></i></div></div>
         <div class="oben"><div class="tabs" role="group" aria-label="${T('Laden', 'Shop')}"><button data-tab="mach">${T('Maschinen', 'Machines')}<em hidden></em></button><button data-tab="ups">Upgrades<em hidden></em></button><button data-tab="neu">${T('Neustart', 'Restart')}<em hidden></em></button></div><span class="haben"><span data-k></span> ${T('Tasten', 'keys')}</span>
           <div class="menge">${T('Menge', 'Amount')}<div class="tabs" role="group" aria-label="${T('Kaufmenge', 'Buy amount')}"><button data-qty="1">1</button><button data-qty="10">10</button><button data-qty="max">Max</button></div></div></div>
         <div data-seite="mach"><div class="fkopf"><span>${T('Maschine', 'Machine')}</span><span>${T('Anzahl', 'Owned')}</span><span>${T('Ertrag/s', 'Output/s')}</span><span class="teil">${T('Anteil', 'Share')}</span><span>${T('Preis', 'Price')}</span></div></div>
@@ -130,7 +139,7 @@
       const set = (e, t) => { if (e._t !== t) { e._t = t; e.textContent = t; } };
       const cls = (e, c, on) => { if (e.classList.contains(c) !== on) e.classList.toggle(c, on); };
       const werk = q('.werk'), platz = q('.platz'), kappe = q('.kappe'), wort = q('.wort'), feld = q('.wortfeld');
-      const E = { k: all('[data-k]'), r: q('[data-r]'), boost: q('.boost'), leg: q('.kappe b'), val: q('.kappe small'), hin: q('[data-hin]'), serie: q('.fserie'), gek: q('[data-gek]'), leer: q('.leer'), gold: q('[data-gold]'), bonus: q('[data-bonus]'), plus: q('[data-plus]'), weg: q('.weg i'), ziel: q('[data-ziel]'), neu: q('[data-neu]'), ges: q('[data-gesamt]') };
+      const E = { k: all('[data-k]'), r: q('[data-r]'), boost: q('.boost'), leg: q('.kappe b'), val: q('.kappe small'), hin: q('[data-hin]'), serie: q('.fserie'), gek: q('[data-gek]'), leer: q('.leer'), gold: q('[data-gold]'), bonus: q('[data-bonus]'), plus: q('[data-plus]'), weg: q('.fneu .weg i'), zt: q('[data-zt]'), zz: q('[data-zz]'), zb: q('[data-zb]'), ziel: q('[data-ziel]'), neu: q('[data-neu]'), ges: q('[data-gesamt]') };
 
       /* ---------- Rechnen ---------- */
       let combo = 0, typing = false, touch = false, typer, r = rate(d);
@@ -143,6 +152,9 @@
         if (away === true || ms > AWAY) return offline(ms);
         add(r * (ms + (BUFF - 1) * Math.max(0, Math.min(now, d.until) - t0)) / 1000);
       };
+      // Wie lange noch bis so viele Tasten: Maschinen plus was du gerade von Hand schaffst (hand, Tasten/s, klingt in Sekunden ab). Ohne Maschinen zählen Klicks.
+      let hand = 0; const vonHand = v => { add(v); hand += v / 6; };
+      const warte = rest => { if (!r) { const k = Math.ceil(rest / klick(d)); return k === 1 ? T('noch 1 Klick', '1 click left') : T(`noch ${big(k)} Klicks`, `${big(k)} clicks left`); } const x = Math.max(0, d.until - Date.now()) / 1000, a = r * BUFF + hand, s = rest <= a * x ? rest / a : x + (rest - a * x) / (r + hand); return T(`noch ${dauer(s)}`, `${dauer(s)} left`); };
       const save = () => { ctx.save(); CK.checkAch(); };
 
       /* ---------- Klicken ---------- */
@@ -150,7 +162,7 @@
       const down = () => { cls(kappe, 'down', true); const me = ++press; ctx.after(() => { if (me === press) cls(kappe, 'down', false); }, 80); };
       const fly = (t, x, y, c = '') => { if (ctx.reduced || werk.querySelectorAll('.flug').length > 16) return; const e = h(`<span class="flug ${c}"></span>`); e.textContent = t; e.style.left = Math.max(24, Math.min(werk.clientWidth - 24, x)) + 'px'; e.style.top = y + 'px'; werk.append(e); ctx.after(() => e.remove(), 900); };
       const mid = e => { const a = werk.getBoundingClientRect(), b = e.getBoundingClientRect(); return [b.left - a.left + b.width / 2, b.top - a.top + b.height / 2]; };
-      const tap = (x, y) => { const v = klick(d) * boosted(); add(v); ctx.sound('click'); down(); fly('+' + small(v), x, y); paint(); };
+      const tap = (x, y) => { const v = klick(d) * boosted(); vonHand(v); ctx.sound('click'); down(); fly('+' + small(v), x, y); paint(); };
       ctx.on(kappe, 'pointerdown', e => { if (e.pointerType === 'mouse' && e.button) return; const b = werk.getBoundingClientRect(); tap(e.clientX - b.left + (Math.random() < .5 ? -1 : 1) * (80 + Math.random() * 40), e.clientY - b.top - 24); });
       ctx.on(kappe, 'keydown', e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); });
       ctx.on(kappe, 'click', e => { if (e.detail === 0) tap(...mid(kappe)); });
@@ -164,7 +176,7 @@
         if (c.toLowerCase() !== word[pos]) { if (!wrong) ctx.sound('error'); bad = wrong = true; combo = 0; drawWord(); paint(); return; }
         pos++; wrong = false; down();
         if (pos < word.length) { ctx.sound('key'); return drawWord(); }
-        const v = word.length * tipp(d) * (1 + serie(combo)) * boosted(); add(v); combo = bad ? 0 : combo + 1; ctx.sound('combo', Math.min(14, combo + 1));
+        const v = word.length * tipp(d) * (1 + serie(combo)) * boosted(); vonHand(v); combo = bad ? 0 : combo + 1; ctx.sound('combo', Math.min(14, combo + 1));
         const [x, y] = mid(feld); fly('+' + small(v), Math.min(werk.clientWidth - 60, x + 60), y - 40, 'wort'); next(); drawWord(); paint();
       };
       next(); drawWord();
@@ -200,17 +212,25 @@
       /* ---------- Laden ---------- */
       const seen = i => i === 0 || d.n[i] > 0 || d.run >= MACH[i][1] * .4;
       const mach = MACH.map(([name], i) => {
-        const e = h(`<button class="ware"><strong>${name}</strong><span class="n"></span><span class="e"></span><span class="teil"></span><span class="preis"><i></i><span></span></span></button>`); q('[data-seite=mach]').append(e);
-        ctx.on(e, 'click', ev => { tick(); const k = d.qty === 'max' ? maxBuy(d, i) : Math.min(d.qty, MAXN - d.n[i]), p = price(d, i, k); if (k > 0 && d.keys >= p) { d.keys -= p; d.n[i] += k; bought(); } refocus(ev); });
-        return { e, n: $('.n', e), s: $('.e', e), a: $('.teil', e), k: $('.preis i', e), p: $('.preis span', e) };
+        const e = h(`<button class="ware"><span><strong>${name}</strong><small></small></span><span class="n"></span><span class="e"></span><span class="teil"></span><span class="preis"><i></i><span></span></span></button>`); q('[data-seite=mach]').append(e);
+        ctx.on(e, 'click', ev => { tick(); const k = d.qty === 'max' ? maxBuy(d, i) : Math.min(d.qty, MAXN - d.n[i]), p = price(d, i, k); if (k > 0 && d.keys >= p) { d.keys -= p; d.n[i] += k; bought(e, i, k); } refocus(ev); });
+        return { e, w: $('small', e), n: $('.n', e), s: $('.e', e), a: $('.teil', e), k: $('.preis i', e), p: $('.preis span', e) };
       });
-      const more = h('<p class="leer"></p>'); q('[data-seite=mach]').append(more);
+      const more = h('<p class="leer"></p>'), regel = h(`<p class="leer">${T(`Mit ${STUFEN[0]}, ${STUFEN[1]} und ${STUFEN[2]} Stück gibt es je ein Upgrade, das den Ertrag dieser Maschine verdoppelt.`, `At ${STUFEN[0]}, ${STUFEN[1]} and ${STUFEN[2]} owned you unlock an upgrade that doubles that machine's output.`)}</p>`); q('[data-seite=mach]').append(more, regel);
       const ups = UPS.map(u => {
-        const e = h(`<button class="ware"><span><strong>${u.name}</strong><small>${effect(u)}</small></span><span class="preis"><span>${big(u.cost, true)}</span></span></button>`); q('[data-seite=ups]').append(e);
-        ctx.on(e, 'click', ev => { tick(); if (!d.up[u.id] && d.keys >= u.cost) { d.keys -= u.cost; d.up[u.id] = 1; bought(); } refocus(ev); });
-        return { e, u, ready: () => !d.up[u.id] && (u.min ? d.n[u.i] >= u.min : d.run >= u.cost * .5) };
+        const e = h(`<button class="ware"><span><strong>${u.name}</strong><small>${effect(u)}<span class="w"></span></small></span><span class="preis"><span>${big(u.cost, true)}</span></span></button>`); q('[data-seite=ups]').append(e);
+        ctx.on(e, 'click', ev => { tick(); if (!d.up[u.id] && d.keys >= u.cost) { d.keys -= u.cost; d.up[u.id] = 1; bought(e); } refocus(ev); });
+        return { e, u, w: $('.w', e), ready: () => !d.up[u.id] && (u.min ? d.n[u.i] >= u.min : d.run >= u.cost * .5) };
       });
-      const bought = () => { r = rate(d); ctx.sound('unlock'); paint(); save(); };
+      // Kauf: Zeile leuchtet kurz auf, der Zuwachs steigt an der Anzeige auf, der Ton klettert bis zum nächsten Upgrade
+      let frei = ''; // steht kurz in der Zielzeile, ein Hinweis unten würde am Handy den Laden verdecken
+      const bought = (e, i, k) => {
+        const alt = r; r = rate(d); const c = d.n[i], neu = UPS.filter(u => i !== undefined && u.i === i && u.min <= c && u.min > c - k).pop();
+        if (i === undefined || neu || c === k) ctx.sound('unlock'); else { ctx.sound('hit'); CK.tone(262 * 2 ** ((c - Math.max(0, ...STUFEN.filter(s => s <= c))) % 25 / 12), .12, 'triangle', .22); }
+        if (neu) { const me = frei = T(`Upgrade frei: <b>${neu.name}</b>`, `Upgrade unlocked: <b>${neu.name}</b>`); ctx.after(() => { if (frei === me) frei = ''; }, 5000); }
+        paint(); if (neu) { CK.fx.pop(E.zt); CK.fx.pop($('em', tabs[1]), 4); } save(); if (r > alt) fly(`+${small(r - alt)}/s`, werk.clientWidth - 44, mid(E.r)[1], 'wort');
+        if (!ctx.reduced && e.animate) e.animate([{ backgroundColor: CK.farbe('line') }, { backgroundColor: 'transparent' }], { duration: 320, easing: 'ease-out' }); if (i !== undefined) CK.fx.pop($('.n', e), 3);
+      };
       const seiten = all('[data-seite]'), tabs = all('[data-tab]'), qtys = all('[data-qty]');
       const open = t => { cls(q('.menge'), 'aus', t !== 'mach'); seiten.forEach(s => s.hidden = s.dataset.seite !== t); tabs.forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t)); };
       const setQty = v => { d.qty = v; qtys.forEach(b => b.setAttribute('aria-pressed', b.dataset.qty === String(v))); };
@@ -232,7 +252,15 @@
 
       /* ---------- Anzeige: nur Texte und Zustände, nie neue Knöpfe ---------- */
       const badge = (i, n) => { const e = $('em', tabs[i]); e.hidden = !n; set(e, String(n)); };
+      // Das eine nächste Ziel: die erste Maschine, die noch fehlt. Dazwischen das erste neue Werk, ganz am Ende der nächste Kern. [Text, Rest, Anteil]
+      const zielJetzt = () => {
+        const i = d.n.findIndex(n => !n), g = goldFor(d.run);
+        if (i >= 0 && (MACH[i][1] < GOAL || d.gold || g)) return [T(`Nächstes Ziel: <b>${MACH[i][0]}</b>`, `Next goal: <b>${MACH[i][0]}</b>`), price(d, i) - d.keys, d.keys / price(d, i)];
+        const zu = g ? GOAL * ((g + 1) / 10) ** 3 : GOAL, ab = g ? GOAL * (g / 10) ** 3 : 0;
+        return [g || d.gold ? T('Nächstes Ziel: <b>ein weiterer Kern</b>', 'Next goal: <b>one more core</b>') : T(`Nächstes Ziel: <b>${big(GOAL)} Tasten</b> für die ersten Kerne`, `Next goal: <b>${big(GOAL)} keys</b> for your first cores`), zu - d.run, (d.run - ab) / (zu - ab)];
+      };
       const paint = () => {
+        const [ziel, zr, za] = zielJetzt(), zt = frei || ziel; if (E.zt._t !== zt) { E.zt._t = zt; E.zt.innerHTML = zt; } set(E.zz, frei ? '' : zr <= 0 ? T('jetzt kaufbar', 'ready to buy') : warte(zr)); E.zb.style.width = (Math.max(0, Math.min(1, za)) * 100).toFixed(1) + '%';
         const b = boosted(), k = big(d.keys), rr = r * b, g = goldFor(d.run);
         E.k.forEach(e => set(e, k)); set(E.r, r ? T(`Tasten, ${small(rr)} pro Sekunde`, `Keys, ${small(rr)} per second`) : T('Tasten', 'Keys'));
         cls(E.boost, 'an', b > 1); if (b > 1) set(E.boost, T(`Alles ${BUFF}-fach, noch ${Math.ceil((d.until - Date.now()) / 1000)} s`, `Everything ×${BUFF}, ${Math.ceil((d.until - Date.now()) / 1000)} s left`));
@@ -242,15 +270,17 @@
         mach.forEach((m, i) => {
           const on = seen(i); m.e.hidden = !on; if (!on) { if (hid < 0) hid = i; return; }
           const c = d.n[i], can = d.qty === 'max' ? maxBuy(d, i) : 0, want = d.qty === 'max' ? Math.max(1, can) : Math.max(1, Math.min(d.qty, MAXN - c)), p = price(d, i, want);
-          set(m.n, num(c)); set(m.s, c ? small(c * each(d, i) * b) : '+' + small(each(d, i) * b)); set(m.a, c && r ? num(c * each(d, i) / r * 100) + ' %' : '–'); // ohne Maschine: was die erste brächte
+          const st = STUFEN.find(s => s > c), jeSek = c * each(d, i) * b; set(m.n, c && st ? `${num(c)}/${st}` : num(c)); set(m.w, d.keys >= p ? T(`je ${small(each(d, i) * b)}/s`, `${small(each(d, i) * b)}/s each`) : warte(p - d.keys));
+          cls(m.e, 'lauf', c > 0 && !ctx.reduced); const tempo = (jeSek < 1 ? 1 / Math.max(.1, jeSek) : 1 / (1 + Math.min(2, Math.log10(jeSek)))).toFixed(2) + 's'; if (m.t !== tempo) m.e.style.setProperty('--t', m.t = tempo);
+          set(m.s, c ? small(c * each(d, i) * b) : '+' + small(each(d, i) * b)); set(m.a, c && r ? num(c * each(d, i) / r * 100) + ' %' : '–'); // ohne Maschine: was die erste brächte
           const voll = c >= MAXN; set(m.k, voll || want === 1 ? '' : num(want) + ' ×'); set(m.p, voll ? T('Höchstzahl', 'Maximum') : big(p, true)); m.e.disabled = d.keys < p || voll;
           m.e.setAttribute('aria-label', T(`${MACH[i][0]}, ${num(c)} vorhanden, ${num(want)} kaufen für ${big(p, true)} Tasten`, `${MACH[i][0]}, ${num(c)} owned, buy ${num(want)} for ${big(p, true)} keys`));
         });
         more.hidden = hid < 0; if (hid >= 0) set(more, T(`Nächste Maschine ab ${big(MACH[hid][1] * .4)} hergestellten Tasten`, `Next machine at ${big(MACH[hid][1] * .4)} keys made`));
         let any = 0, can = 0, got = 0;
-        ups.forEach(x => { const on = x.ready(); x.e.hidden = !on; if (d.up[x.u.id]) got++; if (on) { any++; const ok = d.keys >= x.u.cost; x.e.disabled = !ok; if (ok) can++; } });
+        ups.forEach(x => { const on = x.ready(); x.e.hidden = !on; if (d.up[x.u.id]) got++; if (on) { any++; const ok = d.keys >= x.u.cost; x.e.disabled = !ok; set(x.w, ok ? T('jetzt kaufbar', 'ready to buy') : warte(x.u.cost - d.keys)); if (ok) can++; } });
         E.leer.hidden = any > 0; if (got === UPS.length) set(E.leer, T('Du hast alle Upgrades gekauft.', 'You have bought every upgrade.')); else set(E.leer, T('Gerade gibt es nichts Neues. Stell mehr Tasten her oder kauf 10 Maschinen einer Sorte.', 'Nothing new right now. Make more keys or buy 10 machines of one kind.'));
-        set(E.gek, T(`${got} von ${UPS.length} gekauft`, `${got} of ${UPS.length} bought`)); badge(1, can); badge(2, g ? '+' + (g > 999 ? '999' : g) : 0);
+        regel.hidden = d.n.every(n => !n || n >= STUFEN[2]); set(E.gek, T(`${got} von ${UPS.length} gekauft`, `${got} of ${UPS.length} bought`)); badge(1, can); badge(2, g ? '+' + (g > 999 ? '999' : g) : 0);
         set(E.gold, big(d.gold)); set(E.bonus, T(`Kerne, +${big(d.gold * PER_GOLD * 100)} %`, `cores, +${big(d.gold * PER_GOLD * 100)} %`)); set(E.plus, '+' + big(g));
         const from = g ? GOAL * (g / 10) ** 3 : 0, to = g ? GOAL * ((g + 1) / 10) ** 3 : GOAL;
         E.weg.style.width = Math.max(0, Math.min(100, (d.run - from) / (to - from) * 100)).toFixed(1) + '%';
@@ -260,7 +290,7 @@
 
       ctx.on(ctx.el, 'sync', () => { heal(d); r = rate(d); setQty(d.qty); armed = 0; paint(); }); // Stand kam aus einem anderen Tab
       tick(true); paint();
-      ctx.every(() => { tick(); paint(); }, 100);
+      ctx.every(() => { hand = hand < r * .01 ? 0 : hand * .983; tick(); paint(); }, 100);
       const auto = () => { CK.autosave(); CK.checkAch(); };
       ctx.every(auto, 10000);
       const leave = () => { tick(); auto(); };

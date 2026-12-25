@@ -80,7 +80,21 @@
   // Die Gesamtwertung braucht für Rangliste und Plausibilität ein „Spiel“. Es steht nicht in CK.games, taucht also nirgends auf.
   CK.byId.eruption = { id: 'eruption', name: T('Tageslauf', 'Daily Run'), group: 'click', how: '', icon: '', opts: [], better: 'high', par: 3000, limit: [0, 4500], format: v => `${num(v)} ${T('Punkte', 'points')}`, mount() { setTimeout(() => CK.go('daily'), 0); } };
 
-  const steps = (list, p, at) => `<ol class="f-dots">${list.map((g, i) => `<li class="${i < p.length ? 'done' : i === at ? 'now' : ''}"><b>${esc(g.name)}</b><small>${i < p.length ? T(`${num(p[i])} Punkte`, `${num(p[i])} points`) : i === at ? T('Jetzt', 'Now') : T('Kommt noch', 'To come')}</small></li>`).join('')}</ol>`;
+  // Der letzte beendete Lauf vor diesem Tag: an ihm misst sich der heutige
+  const vorher = day => {
+    const n = dayNo(day), l = data().days, k = Object.keys(l).filter(d => { const e = l[d]; return dayNo(d) < n && isObj(e) && e.done && Array.isArray(e.p) && e.p.length === 3 && e.p.every(Number.isFinite); }).sort().pop();
+    return k ? { p: l[k].p, total: summe(l[k].p), wann: dayNo(k) === n - 1 ? T('gestern', 'yesterday') : T('am ', 'on ') + dateText(dayNo(k), { day: 'numeric', month: 'long' }) } : null;
+  };
+  const summe = p => p.reduce((a, b) => a + b, 0);
+  // „Nach zwei Spielen 140 Punkte mehr als gestern.“ Leer ohne früheren Lauf.
+  const vergleich = (day, p) => {
+    const v = p.length ? vorher(day) : null; if (!v) return ''; const k = p.length, d = summe(p) - summe(v.p.slice(0, k)), x = num(Math.abs(d)), eins = Math.abs(d) === 1;
+    const de = d ? `${x} ${eins ? 'Punkt' : 'Punkte'} ${d > 0 ? 'mehr' : 'weniger'} als ${v.wann}` : `genauso viele Punkte wie ${v.wann}`, en = d ? `${x} ${eins ? 'point' : 'points'} ${d > 0 ? 'more' : 'fewer'} than ${v.wann}` : `the same number of points as ${v.wann}`;
+    const satz = T(k < 3 ? `Nach ${k === 1 ? 'einem Spiel' : 'zwei Spielen'} ${de}.` : de + '.', k < 3 ? `After ${k === 1 ? 'one game' : 'two games'}, ${en}.` : en + '.'); return satz[0].toUpperCase() + satz.slice(1);
+  };
+
+  const steps = (list, p, at) => `<ol class="f-dots">${list.map((g, i) => `<li class="${i < p.length ? 'done' : i === at ? 'now' : ''}"${i === at && i >= p.length ? ' aria-current="step"' : ''}><i><u style="width:${i < p.length ? Math.min(100, p[i] / 15).toFixed(1) : 0}%"></u></i><b>${esc(g.name)}</b><small>${i < p.length ? T(`${num(p[i])} Punkte`, `${num(p[i])} points`) : i === at ? T('Jetzt', 'Now') : T('Kommt noch', 'To come')}</small></li>`).join('')}</ol>`;
+  let frisch = false; // gerade beendet: die Seite Heute zählt das Ergebnis einmal hoch
   const start = training => {
     const day = CK.day(); if (!training) settleOpen(day);
     const e = training ? { p: [], s: [], g: gamesOf(day).map(g => g.id) } : entry(day, true); if (e.done) return CK.go('daily');
@@ -94,11 +108,13 @@
         const k = from + i, p = pts(r), last = k === 2; let now = e;
         if (training) { e.p.push(p); e.s.push(r.score); } else now = book(day, k, p, r.score);
         const sum = now.p.reduce((a, b) => a + b, 0), nx = list[k + 1];
+        const satz = `${last ? T(`Alle drei Spiele zusammen: <b>${num(sum)}</b> von 4.500 Punkten.`, `All three games together: <b>${num(sum)}</b> of 4,500 points.`) : k ? T(`Bisher zusammen ${num(sum)} Punkte.`, `${num(sum)} points so far.`) : ''} ${training ? '' : vergleich(day, now.p)}`.trim();
         const el = h(`<div class="f-mid"><h2>${esc(r.g.name)}: ${r.valid ? esc(CK.fmt(r.g, r.score)) : T('zählt nicht', 'does not count')}</h2>${CK.modusWert(num(p), T('von 1.500 Punkten', 'of 1,500 points'))}
-          <p>${last ? T(`Alle drei Spiele zusammen: <b>${num(sum)}</b> von 4.500 Punkten.`, `All three games together: <b>${num(sum)}</b> of 4,500 points.`) : T(`Bisher zusammen ${num(sum)} Punkte.`, `${num(sum)} points so far.`)}</p>
+          ${satz ? `<p>${satz}</p>` : ''}
           ${last ? '' : CK.spielVor(nx, { titel: T('Als Nächstes', 'Up next') })}
-          <div class="acts"><button class="btn go" ${last ? 'data-end' : 'data-next'}>${last ? T('Zum Ergebnis', 'See result') : T('Weiter', 'Next')}</button></div></div>`);
-        const b = el.querySelector('[data-end]'); if (b) b.onclick = () => CK.go('daily');
+          <div class="acts"><button class="btn go" ${last ? 'data-end' : 'data-next'}>${!last ? T('Weiter', 'Next') : training ? T('Zum Tageslauf', 'To the Daily Run') : T('Zum Ergebnis', 'See result')}</button>${last && training ? `<button class="btn" data-train>${T('Noch ein Übungslauf', 'Another practice run')}</button>` : ''}</div></div>`);
+        CK.fx.count(el.querySelector('.zahl'), 0, p, 500); if (last && !training) frisch = true;
+        const b = el.querySelector('[data-end]'); if (b) b.onclick = () => CK.go('daily'); const u = el.querySelector('[data-train]'); if (u) u.onclick = () => start(true);
         return { el, last };
       },
       quit: (i, playing) => {
@@ -109,12 +125,15 @@
   };
 
   /* ---------- Teilen ---------- */
-  const shareText = (day, e) => [`Overheat · ${T('Tageslauf', 'Daily Run')} ${dateText(dayNo(day), { day: 'numeric', month: 'numeric', year: 'numeric' })}`, ...e.g.map((id, i) => `${flames(e.p[i])} ${CK.byId[id] ? CK.byId[id].name : id} ${num(e.p[i])}`), T(`Gesamt ${num(e.total)} von 4.500`, `Total ${num(e.total)} of 4,500`)].join('\n');
-  CK.copyText = async (text, box) => { try { await navigator.clipboard.writeText(text); CK.toast(T('Kopiert', 'Copied')); } catch { if (box) { box.hidden = false; box.value = text; box.focus(); box.select(); } CK.toast(T('Markiert. Kopier den Text mit Strg+C.', 'Selected. Copy the text with Ctrl+C.')); } };
+  const shareText = (day, e) => [`Overheat · ${T('Tageslauf', 'Daily Run')} ${dateText(dayNo(day), { day: 'numeric', month: 'numeric', year: 'numeric' })}`, ...e.g.map((id, i) => `${flames(e.p[i])} ${CK.byId[id] ? CK.byId[id].name : id} ${num(e.p[i])}`), T(`Gesamt ${num(e.total)} von 4.500`, `Total ${num(e.total)} of 4,500`), vergleich(day, e.p), CK.streak() > 1 ? T(`${num(CK.streak())} Tage in Folge gespielt`, `Played ${num(CK.streak())} days in a row`) : ''].filter(Boolean).join('\n');
+  CK.copyText = async (text, box) => { try { await navigator.clipboard.writeText(text); CK.toast(T('Kopiert', 'Copied')); } catch { if (!box) return CK.toast(T('Kopieren klappt in diesem Browser nicht.', 'Copying does not work in this browser.')); box.hidden = false; box.value = text; box.focus(); box.select(); CK.toast(T('Markiert. Kopier den Text mit Strg+C.', 'Selected. Copy the text with Ctrl+C.')); } };
+  // Drei Abschnitte bis 4.500, einer je Spiel, dazu ein Strich für den letzten Lauf
+  const leiter = (day, p) => { const v = vorher(day), w = v ? Math.min(100, v.total / 45) : 0; return `<div class="f-leiter"><div aria-hidden="true">${p.map(x => `<i style="width:${(x / 45).toFixed(2)}%"></i>`).join('')}${v ? `<s style="left:${w.toFixed(2)}%"></s>` : ''}</div>${v ? `<p style="${w > 60 ? `right:${(100 - w).toFixed(2)}%` : `left:${w.toFixed(2)}%`}">${v.wann} ${num(v.total)}</p>` : ''}</div>`; };
   const card = (day, e) => {
-    const el = h(`<div class="f-card">${CK.modusWert(num(e.total), T('von 4.500 Punkten', 'of 4,500 points'))}<div class="bar"><i style="width:${Math.min(100, e.total / 45)}%"></i></div>${data().n > 1 ? `<p class="mute">${data().best > e.total ? T(`Dein bester Tag: ${num(data().best)} Punkte`, `Your best day: ${num(data().best)} points`) : T('Das ist dein bester Tag.', 'This is your best day.')}</p>` : ''}
+    const vgl = vergleich(day, e.p), el = h(`<div class="f-card">${CK.modusWert(num(e.total), T('von 4.500 Punkten', 'of 4,500 points'))}${leiter(day, e.p)}${data().n > 1 ? `<p>${vgl} ${data().best > e.total ? T(`Dein bester Tag: ${num(data().best)} Punkte.`, `Your best day: ${num(data().best)} points.`) : T('Das ist dein bester Tag.', 'This is your best day.')}</p>` : ''}
       ${drei(e.g.map(id => CK.byId[id]).filter(Boolean), e)}
       <div class="acts"><button class="btn go" data-copy>${T('Ergebnis kopieren', 'Copy result')}</button><button class="btn" data-train>${T('Übungslauf', 'Practice run')}</button></div><textarea class="txt" readonly hidden aria-label="${T('Ergebnis als Text', 'Result as text')}"></textarea></div>`);
+    if (frisch) { frisch = false; CK.fx.count(el.querySelector('.zahl'), 0, e.total, 900); el.querySelector('.f-leiter').classList.add('neu'); }
     el.querySelector('[data-copy]').onclick = () => CK.copyText(shareText(day, e), el.querySelector('textarea')); el.querySelector('[data-train]').onclick = () => start(true);
     return el;
   };
@@ -139,7 +158,7 @@
     draw(); return el;
   };
 
-  const left = () => { const n = new Date(), m = Math.max(1, Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n) / 6e4)); return m < 60 ? T(`${m} Min.`, `${m} min`) : T(`${Math.floor(m / 60)} Std. ${m % 60} Min.`, `${Math.floor(m / 60)} h ${m % 60} min`); };
+  const left = () => { const n = new Date(), s = Math.max(0, Math.floor((new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1) - n) / 1000)), z = x => String(x).padStart(2, '0'); return `${Math.floor(s / 3600)}:${z(Math.floor(s / 60) % 60)}:${z(s % 60)}`; };
   const board = day => {
     const el = h(`<section class="f-board"><h2>${T('Rangliste heute', 'Leaderboard today')}</h2><div></div></section>`), box = el.lastElementChild;
     const fill = async () => {
@@ -158,17 +177,18 @@
     return `<tr${jetzt ? ' class="jetzt"' : ''}><td><a href="#${g.id}">${esc(g.name)}</a></td><td>${da ? esc(wert) || T('abgebrochen', 'left early') : lief ? jetzt ? T('als Nächstes', 'up next') : T('offen', 'open') : esc(g.desc)}</td><td class="n">${da ? num(e.p[i]) : '–'}</td></tr>`; }).join('')}</tbody></table>`; };
   const aufgaben = () => { // Tagesaufgaben des Kerns
     const l = CK.tasks ? CK.tasks() : []; if (!l.length) return null; const n = l.filter(CK.taskDone).length;
-    return h(`<section class="f-tasks"><div class="f-top"><h2>${T('Aufgaben für heute', 'Tasks for today')}</h2><span class="mute">${T(`${n} von ${l.length}`, `${n} of ${l.length}`)}</span></div><div class="tasks">${l.map(t => { const ok = CK.taskDone(t); return `<a class="task${ok ? ' done' : ''}" href="#${esc(t.id || 'spiele')}"><b>${esc(CK.taskText(t))}</b><span>${ok ? T('Geschafft', 'Done') : `${num(t.n)} ${T('von', 'of')} ${num(t.goal)}`}</span><div class="bar"><i style="width:${Math.min(100, t.n / t.goal * 100)}%"></i></div></a>`; }).join('')}</div></section>`);
+    return h(`<section class="f-tasks"><div class="f-top"><h2>${T('Aufgaben für heute', 'Tasks for today')}</h2><span class="mute">${T(`${n} von ${l.length}`, `${n} of ${l.length}`)}</span></div><div class="tasks">${l.map(t => { const ok = CK.taskDone(t); return `<a class="task${ok ? ' done' : ''}" href="#${esc(t.id || 'spiele')}"><b>${esc(CK.taskText(t))}</b><span>${ok ? T('Geschafft', 'Done') : `${num(t.n)} ${T('von', 'of')} ${num(t.goal)}`}</span><div class="bar"><i style="width:${Math.min(100, t.n / t.goal * 100)}%"></i></div></a>`; }).join('')}</div><p class="mute">${T(`Jede Aufgabe bringt 40 ${HEAT}. Um Mitternacht kommen neue.`, `Each task gives 40 ${HEAT}. New ones arrive at midnight.`)}</p></section>`);
   };
 
   CK.pages.daily = () => {
     const day = CK.day(), e = entry(day), list = (e ? e.g.map(id => CK.byId[id]).filter(Boolean) : gamesOf(day)), begun = e && (e.p.length || e.open >= 0);
-    const el = h(`<section class="page f-daily"><h1>${T('Heute', 'Today')}</h1><p class="mute">${dateText(dayNo(day), { weekday: 'long', day: 'numeric', month: 'long' })}</p><div class="f-two"><div class="f-main"><section class="f-heute"><div class="f-top"><h2>${T('Tageslauf', 'Daily Run')}</h2><span class="mute">${e && e.done ? T(`neue Spiele in ${left()}`, `new games in ${left()}`) : T(`noch ${left()}`, `${left()} left`)}</span></div></section></div><div class="f-side"></div></div></section>`), spalte = el.querySelector('.f-main'), main = el.querySelector('.f-heute');
+    const el = h(`<section class="page f-daily"><h1>${T('Heute', 'Today')}</h1><p class="mute">${dateText(dayNo(day), { weekday: 'long', day: 'numeric', month: 'long' })}</p><div class="f-two"><div class="f-main"><section class="f-heute"><div class="f-top"><h2>${T('Tageslauf', 'Daily Run')}</h2><span class="mute">${e && e.done ? T('neue Spiele in', 'new games in') : T('endet in', 'ends in')} <span data-uhr>${left()}</span></span></div></section></div><div class="f-side"></div></div></section>`), spalte = el.querySelector('.f-main'), main = el.querySelector('.f-heute');
     if (e && e.done) main.append(card(day, e));
     else {
-      const lost = e && e.open === e.p.length, x = h(`<div class="f-lauf"><p class="mute">${T('Drei Spiele, für alle dieselben Aufgaben. Du hast einen Versuch und holst je Spiel bis zu 1.500 Punkte.', 'Three games, the same tasks for everyone. You get one attempt and up to 1,500 points per game.')}</p>${drei(list, e)}${lost ? `<p>${T(`Die Runde ${esc(list[e.open].name)} wurde abgebrochen und zählt 0 Punkte.`, `The ${esc(list[e.open].name)} round was left early and scores 0 points.`)}</p>` : ''}<div class="acts"><button class="btn go">${begun ? T('Weiterspielen', 'Continue') : T('Wertung starten', 'Start scored run')}</button><button class="btn" data-train>${T('Erst üben', 'Practise first')}</button></div><p class="mute">${T('Eine laufende Runde abzubrechen zählt 0 Punkte. Üben geht beliebig oft, mit anderen Aufgaben.', 'Leaving a running round scores 0 points. You can practise as often as you like, with different tasks.')}</p></div>`);
+      const lost = e && e.open === e.p.length, v = vorher(day), stand = e && e.p.length ? `<p>${T(`Bisher ${num(summe(e.p))} Punkte.`, `${num(summe(e.p))} points so far.`)} ${vergleich(day, e.p)}</p>` : v ? `<p>${T(`Zu schlagen: ${num(v.total)} Punkte, dein Lauf ${v.wann === 'gestern' ? 'von gestern' : v.wann}.`, `To beat: ${num(v.total)} points, your run ${v.wann === 'yesterday' ? 'from yesterday' : v.wann}.`)}</p>` : '', x = h(`<div class="f-lauf"><p class="mute">${T('Drei Spiele, für alle dieselben Aufgaben. Du hast einen Versuch. Der Richtwert eines Spiels bringt 1.000 Punkte, mehr als 1.500 gibt es nicht.', 'Three games, the same tasks for everyone. You get one attempt. Reaching a game’s target gives 1,000 points, 1,500 is the maximum.')}</p>${drei(list, e)}${stand}${lost ? `<p>${T(`Die Runde ${esc(list[e.open].name)} wurde abgebrochen und zählt 0 Punkte.`, `The ${esc(list[e.open].name)} round was left early and scores 0 points.`)}</p>` : ''}<div class="acts"><button class="btn go">${begun ? T('Weiterspielen', 'Continue') : T('Wertung starten', 'Start scored run')}</button><button class="btn" data-train>${T('Erst üben', 'Practise first')}</button></div><p class="mute">${T('Eine laufende Runde abzubrechen zählt 0 Punkte. Üben geht beliebig oft, mit anderen Aufgaben.', 'Leaving a running round scores 0 points. You can practise as often as you like, with different tasks.')}</p></div>`);
       x.querySelector('.go').onclick = () => start(false); x.querySelector('[data-train]').onclick = () => start(true); main.append(x);
     }
+    const uhr = el.querySelector('[data-uhr]'), takt = setInterval(() => { if (!uhr.isConnected) return clearInterval(takt); uhr.textContent = left(); }, 1000);
     // Links, was heute zu tun ist, rechts, wie es bisher lief. Blöcke anderer Dateien ordnen sich über order ein (unter 25 rechts).
     const seite = el.querySelector('.f-side'); seite.append(calendar(), board(day));
     for (const b of [{ order: 25, el: aufgaben }, ...CK.homeBlocks].sort((a, b) => (a.order || 0) - (b.order || 0))) try { const x = b.el(); if (x) ((b.order || 0) < 25 ? seite : spalte).append(x); } catch (x) { console.error(x); }
@@ -182,7 +202,8 @@
 .page .lead{max-width:68ch;color:var(--mute)}
 .f-bar{display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;margin-top:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.35}.f-bar>strong{font-size:16px}.f-bar>p{flex-basis:100%;color:var(--mute);font-size:14px}
 .f-stand{flex:1 1 180px;max-width:340px;margin-left:auto;display:grid;gap:7px}.f-stand small{font-size:14px;color:var(--mute)}
-.f-dots{list-style:none;margin:0;padding:0;display:flex;gap:6px 28px;flex-wrap:wrap}.f-dots li{display:grid;color:var(--mute)}.f-dots b{font-weight:400}.f-dots small{font-size:14px;font-variant-numeric:tabular-nums}.f-dots .now{color:var(--ink)}.f-dots .now b{font-weight:500}.f-dots .now small{color:var(--acc)}
+.f-dots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1 1 300px;max-width:560px}.f-dots li{display:grid;align-content:start;color:var(--mute);overflow-wrap:anywhere}.f-dots i{height:6px;margin-bottom:6px;border-radius:2px;background:var(--line);overflow:hidden}.f-dots u{display:block;height:100%;background:var(--acc)}.f-dots .now i{background:var(--mute)}
+.f-leiter{display:grid;gap:6px}.f-leiter>div{position:relative;display:flex;gap:2px;height:10px;border-radius:2px;background:var(--line)}.f-leiter i{background:var(--acc)}.f-leiter i:first-child{border-radius:2px 0 0 2px}.f-leiter s{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink)}.f-leiter p{position:relative;justify-self:start;font-size:14px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}.f-leiter p[style^=right]{justify-self:end}.f-leiter.neu i{transform-origin:0 0;animation:f-wachs .9s var(--ease) backwards}@keyframes f-wachs{from{width:0}}[data-uhr]{font-variant-numeric:tabular-nums}.f-dots b{font-weight:400}.f-dots small{font-size:14px;font-variant-numeric:tabular-nums}.f-dots .now{color:var(--ink)}.f-dots .now b{font-weight:500}.f-dots .now small{color:var(--acc)}
 .f-pause :is(.ghead,.opts,.foot){display:none}.f-mid{display:grid;justify-items:start;align-content:start;gap:16px;width:100%;max-width:720px;padding:28px 0;animation:blende .12s}.stage:has(>.f-mid){overflow:visible}.f-mid .acts{margin-top:6px}.f-mid>p{max-width:62ch}
 .f-wert{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;color:var(--mute)}.f-wert .zahl{color:var(--ink)}
 .f-next{display:grid;gap:4px;width:100%;border-top:1px solid var(--line);padding-top:16px}.f-next>*{max-width:62ch}.f-next h3+p{color:var(--mute)}.f-next strong{margin-top:4px}
@@ -196,6 +217,6 @@
 .f-board>div{margin-top:8px}.f-top10{list-style:none;margin:0;padding:0}.f-top10 li{display:flex;gap:12px;align-items:center;min-height:42px;border-top:1px solid var(--line);color:var(--mute)}.f-top10+p{border-top:1px solid var(--line);padding-top:10px;font-size:14px}.f-top10 i{font-style:normal;min-width:1.4em}.f-top10 span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.f-top10 b{color:var(--ink);font-variant-numeric:tabular-nums}.f-top10 .me span{color:var(--acc)}
 .f-tasks .tasks{margin-top:8px}.f-tasks .task{border:0;border-top:1px solid var(--line);align-items:baseline;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 16px;padding:12px 0 14px;min-height:0;line-height:1.35}.f-tasks .task>b{font-weight:400}.f-tasks .task .bar{grid-column:1/-1;margin:0}.f-tasks .task>span{color:var(--mute);white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}.f-tasks .task:hover{color:var(--acc)}.f-tasks .task.done{color:var(--mute)}
 @media(max-width:1000px){.f-two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){.f-dots{gap:4px 18px}.f-bar{gap:6px 20px}.f-stand{margin-left:0;max-width:none}.f-mid{padding-top:20px}.f-mid .btn.go{flex:1 1 100%}}
+@media(max-width:560px){.f-dots{gap:6px;flex-basis:100%;font-size:14px}.f-bar{gap:6px 20px}.f-stand{margin-left:0;max-width:none}.f-mid{padding-top:20px}.f-mid .btn.go{flex:1 1 100%}}
 `);
 }

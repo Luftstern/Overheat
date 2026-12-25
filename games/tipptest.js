@@ -14,13 +14,13 @@
   .g-tipptest{--tt-gr:clamp(22px,2.5vw,36px);--tt-ruhe:color-mix(in srgb,var(--mute) 84%,var(--bg))}.g-tipptest .typer{top:0;bottom:auto}
   .tt-view{margin-top:clamp(12px,3.4vh,34px);position:relative;cursor:text;transition:opacity .12s;font-family:var(--mono);font-variant-ligatures:none}
   .tt-words{height:calc(3 * 1.6em);overflow:hidden;font-size:var(--tt-gr);line-height:1.6;color:var(--tt-ruhe)}
-  .tt-in{position:relative}.tt-in.weich{transition:transform .14s ease-out}
+  .tt-in{position:relative}.tt-in.weich{transition:transform .16s cubic-bezier(.2,.7,.3,1)}
   .tt-words .w{display:inline-block;margin-right:1ch;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;border-bottom:2px solid transparent;line-height:1.35}
   .tt-words .w.bad{border-color:var(--err)}.tt-words .ok{color:var(--ink)}
   .tt-words .no,.tt-words .ex{color:var(--err);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.tt-words .ex{text-decoration-line:line-through}
   .blind .tt-words .w.cur{color:var(--ink);border-color:var(--acc)}
   .tt-car,.tt-pace,.tt-front{position:absolute;left:0;top:0;width:3px;height:1.35em;border-radius:2px;background:var(--acc);pointer-events:none}
-  .tt-car.weich{transition:transform .09s ease-out}.tt-pace{width:2px;background:var(--mute)}.tt-pace.weich{transition:transform .12s linear}
+  .tt-car{will-change:transform}.tt-car.weich{transition:transform .09s ease-out}.tt-pace{width:2px;background:var(--mute)}.tt-pace.weich{transition:transform .12s linear}
   .tt-front{width:4px;background:var(--err)}.tt-front.weich{transition:transform .1s linear}
   .idle .tt-car{animation:ttblink 1.1s ease-in-out infinite}@keyframes ttblink{50%{opacity:.15}}.blind .tt-car{display:none}
   .off .tt-view{opacity:.25}
@@ -70,9 +70,11 @@
   .tt-heat i.leer{background:var(--deep);color:var(--mute)}
   .tt-heat .sp{flex:0 0 45%;aspect-ratio:auto;min-height:28px;margin-left:24%;font-family:var(--ui);font-size:13px}
   .tt-leg{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:14px;color:var(--mute);margin-top:9px}.tt-leg b{display:flex;gap:2px}.tt-leg i{width:18px;height:10px;border-radius:2px}
-  .tgraph svg{width:100%;height:210px;display:block;overflow:visible}.tgraph text{font:13px var(--ui);fill:var(--mute)}
+  .tgraph svg{width:100%;height:210px;display:block;overflow:visible}.tgraph text{font:13px var(--ui);fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+  .tgraph svg{touch-action:pan-y}.tgraph .tt-les{margin:10px 0 0;min-height:1.5em;font-variant-numeric:tabular-nums}
+  .tt-wort{margin:0 0 12px;font:400 16px/1.6 var(--mono);overflow-wrap:anywhere}.tt-tast{display:grid;gap:14px}.tt-top{margin:10px 0 0;font-size:15px;color:var(--mute)}.tt-top b{font:400 15px var(--mono);color:var(--ink)}
   .tgraph p{display:flex;gap:4px 20px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:10px}.tgraph p i{display:inline-block;width:18px;height:3px;margin-right:7px;vertical-align:middle}
-  .tt-pan{display:grid;gap:26px;min-width:0}.tt-pan>.tabs{margin-bottom:-10px}.tt-pan .btn{justify-self:start}`);
+  .tt-pan{display:grid;gap:26px;min-width:0}.tt-pan .btn{justify-self:start}`);
 
   /* ---------- Langzeit-Statistik ---------- */
   const store = () => {
@@ -126,10 +128,15 @@
     const val = k => by === 'err' ? Math.min(1, k[1] / (k[0] + k[1]) / .2) : k[3] ? Math.min(1, Math.max(0, k[2] / k[3] / mean - .7) / 1.1) : 0;
     const say = k => by === 'err' ? T(`${k[1]} von ${k[0] + k[1]} falsch`, `${k[1]} of ${k[0] + k[1]} wrong`) : k[3] ? num(k[2] / k[3]) + ' ms' : '–';
     const key = (c, cl = '') => { const k = m[c], v = k && k[0] + k[1] ? val(k) : -1, name = c === ' ' ? T('Leertaste', 'Space') : c; return `<i class="${cl}${v < 0 ? ' leer' : ''}"${v < 0 ? '' : ` style="--hz:${CK.heat(v)};--hi:${drauf(v)}"`} title="${esc(name)}: ${v < 0 ? T('nicht getippt', 'not typed') : say(k)}">${esc(name)}</i>`; };
-    const rows = LAY.map(r => [...r]), known = new Set(rows.flat()), extra = Object.keys(m).filter(c => !known.has(c) && c !== ' ').slice(0, 12), top = Object.entries(m).filter(([, k]) => k[0] + k[1]).sort((a, b) => val(b[1]) - val(a[1])).slice(0, 5).filter(([, k]) => val(k) > 0);
-    const el = h(`<div><div class="tt-heat" role="img" aria-label="${by === 'err' ? T('Fehler je Taste', 'Mistakes per key') : T('Tempo je Taste', 'Speed per key')}: ${esc(top.map(([c, k]) => `${c === ' ' ? T('Leertaste', 'space') : c} ${say(k)}`).join(', ') || T('keine Auffälligkeiten', 'nothing notable'))}">${rows.map((r, i) => `<div style="padding-left:${[0, 4, 6, CK.lang === 'de' ? 2 : 9][i]}%">${r.map(c => key(c)).join('')}</div>`).join('')}<div>${key(' ', 'sp')}</div>${extra.length ? `<div>${extra.map(c => key(c)).join('')}</div>` : ''}</div>
+    const rows = LAY.map(r => [...r]), known = new Set(rows.flat()), extra = Object.keys(m).filter(c => !known.has(c) && c !== ' ').slice(0, 12), rang = k => by === 'err' ? k[1] / (k[0] + k[1] + 2) : k[3] > 1 && k[2] / k[3] > mean ? k[2] / k[3] : 0, // geglättet: 1 von 1 falsch wiegt weniger als 4 von 6
+      top = Object.entries(m).filter(([, k]) => rang(k) > 0).sort((a, b) => rang(b[1]) - rang(a[1])).slice(0, 5);
+    const el = h(`<div><div class="tt-heat" role="img" aria-label="${by === 'err' ? T('Fehler je Taste', 'Mistakes per key') : T('Tempo je Taste', 'Speed per key')}: ${esc(top.map(([c, k]) => `${c === ' ' ? T('Leertaste', 'space') : c} ${say(k)}`).join(', ') || T('keine Auffälligkeiten', 'nothing notable'))}">${rows.map((r, i) => `<div style="padding-left:${[0, 4, 6, CK.lang === 'de' ? 2 : 9][i]}%">${r.map(c => key(c)).join('')}</div>`).join('')}<div>${key(' ', 'sp')}</div>${extra.length ? `<div>${extra.map(c => key(c)).join('')}</div>` : ''}</div>${top.length ? `<p class="tt-top">${top.slice(0, 3).map(([c, k]) => `<b>${c === ' ' ? T('Leertaste', 'space') : esc(c)}</b> ${say(k)}`).join(', ')}</p>` : ''}
       <p class="tt-leg"><span>${by === 'err' ? T('fehlerfrei', 'no mistakes') : T('schnell', 'fast')}</span><b>${[0, .25, .5, .75, 1].map(v => `<i style="background:${CK.heat(v)}"></i>`).join('')}</b><span>${by === 'err' ? T('20 % falsch oder mehr', '20 % wrong or more') : T('langsam', 'slow')}</span></p></div>`);
     return el;
+  };
+  const heatTabs = keys => { // Tastatur, umschaltbar zwischen Fehlern und Tempo
+    const box = h('<div></div>'), el = h(`<div class="tt-tast"><div class="tabs" role="group" aria-label="${T('Tastatur zeigt', 'Keyboard shows')}"><button>${T('Fehler', 'Mistakes')}</button><button>${T('Tempo', 'Speed')}</button></div></div>`), [a, b] = el.firstChild.children;
+    const draw = by => { box.replaceChildren(heat(keys, by)); a.setAttribute('aria-pressed', by === 'err'); b.setAttribute('aria-pressed', by !== 'err'); }; a.onclick = () => draw('err'); b.onclick = () => draw('ms'); draw('err'); el.append(box); return el;
   };
   const pairList = l => `<ul class="tt-fl">${l.map(([c, ms]) => `<li><code>${esc(c)}</code><span>${num(ms)} ms</span></li>`).join('')}</ul>`;
 
@@ -137,15 +144,25 @@
   // ref = Rekord oder Richtwert, gestrichelt
   const graph = (s, x = p => p.t + ' s', two = true, ref = 0, refName = '') => {
     const H = 210, L = 34, B = 26, max = Math.ceil(Math.max(20, ref * 1.04, ...s.map(p => Math.max(p.wpm, p.raw || 0))) / 20) * 20, y = v => 8 + (1 - v / max) * (H - B - 8);
-    const box = h(`<div class="tgraph"><p><span><i style="background:var(--acc)"></i>${two ? T('WPM im Schnitt', 'Average WPM') : T('WPM je Tag', 'WPM per day')}</span>${two ? `<span><i style="background:var(--mute);height:1px"></i>${T('Tempo je Sekunde', 'Speed per second')}</span><span><b style="color:var(--err)">×</b> ${T('Fehler', 'Mistakes')}</span>` : ''}</p><svg role="img" aria-label="${T(`Verlauf des Tipptempos, zuletzt ${num(s[s.length - 1].wpm)} WPM`, `Typing speed over time, ${num(s[s.length - 1].wpm)} WPM at the end`)}"></svg></div>`), svg = $('svg', box);
+    const box = h(`<div class="tgraph"><p><span><i style="background:var(--acc)"></i>${two ? T('WPM im Schnitt', 'Average WPM') : T('WPM je Tag', 'WPM per day')}</span>${two ? `<span><i style="background:var(--mute);height:1px"></i>${T('Tempo je Sekunde', 'Speed per second')}</span><span><b style="color:var(--err)">×</b> ${T('Fehler', 'Mistakes')}</span>` : ''}</p><svg role="img" aria-label="${T(`Verlauf des Tipptempos, zuletzt ${num(s[s.length - 1].wpm)} WPM`, `Typing speed over time, ${num(s[s.length - 1].wpm)} WPM at the end`)}"></svg>${two ? '<p class="tt-les"></p>' : ''}</div>`), svg = $('svg', box); let xs = [];
     const draw = w => { // Breite = echte Pixel, damit die Schrift nicht verzerrt
       const X = i => L + i / Math.max(1, s.length - 1) * (w - L - 8), ln = k => s.map((p, i) => `${X(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join(' '), step = Math.max(1, Math.ceil(s.length / (w / 60)));
-      svg.setAttribute('viewBox', `0 0 ${w} ${H}`);
+      xs = s.map((p, i) => X(i)); svg.setAttribute('viewBox', `0 0 ${w} ${H}`);
       svg.innerHTML = [0, max / 2, max].map(v => `<line x1="${L}" x2="${w - 8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 9}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('') + s.map((p, i) => i % step === 0 ? `<text x="${X(i)}" y="${H - 4}" text-anchor="${!i ? 'start' : i === s.length - 1 ? 'end' : 'middle'}">${x(p)}</text>` : '').join('')
-        + (two ? `<polyline points="${ln('raw')}" fill="none" stroke="var(--mute)" stroke-width="1" stroke-linejoin="round"/>` : '') + `<polyline points="${ln('wpm')}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>`
         + (refName ? `<line x1="${L}" x2="${w - 8}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--ink)" stroke-dasharray="2 5"/><text x="${w - 8}" y="${y(ref) < 20 ? y(ref) + 16 : y(ref) - 6}" text-anchor="end">${esc(refName)}</text>` : '')
+        + (two ? `<polyline points="${ln('raw')}" fill="none" stroke="var(--mute)" stroke-width="1" stroke-linejoin="round"/>` : '') + `<polyline points="${ln('wpm')}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>`
         + s.map((p, i) => p.err ? `<path d="M${X(i) - 4} ${y(p.raw) - 4}l8 8m0-8l-8 8" stroke="var(--err)" stroke-width="2"/>` : '').join('');
     };
+    if (two) { // Finger oder Maus auf der Kurve: was in dieser Sekunde war
+      const les = $('.tt-les', box), roh = s.map(p => p.raw), ruhe = T(`Schnellste Sekunde ${num(Math.max(...roh))} WPM, langsamste ${num(Math.min(...roh))} WPM`, `Fastest second ${num(Math.max(...roh))} WPM, slowest ${num(Math.min(...roh))} WPM`); let z = null; les.textContent = ruhe;
+      const lies = e => {
+        const x = e.clientX - svg.getBoundingClientRect().left; let i = 0; xs.forEach((v, k) => { if (Math.abs(v - x) < Math.abs(xs[i] - x)) i = k; }); const p = s[i], wo = [...new Set(p.wo)];
+        if (!z || !z.isConnected) { z = document.createElementNS('http://www.w3.org/2000/svg', 'line'); z.setAttribute('stroke', 'var(--mute)'); svg.prepend(z); }
+        for (const [k, v] of [['x1', xs[i]], ['x2', xs[i]], ['y1', 8], ['y2', H - B]]) z.setAttribute(k, v);
+        les.textContent = T(`Sekunde ${p.t}: ${num(p.raw)} WPM`, `Second ${p.t}: ${num(p.raw)} WPM`) + (p.err ? `, ${p.err} ${T('Fehler', p.err > 1 ? 'mistakes' : 'mistake')}${wo.length ? T(' bei ', ' at ') + wo.map(show).join(', ') : ''}` : '');
+      };
+      svg.onpointermove = svg.onpointerdown = lies; svg.onpointerleave = () => { if (z) z.remove(); z = null; les.textContent = ruhe; };
+    }
     new ResizeObserver(e => { const w = e[0].contentRect.width; if (w) draw(w); }).observe(box); return box;
   };
 
@@ -233,6 +250,7 @@
     const keep = () => { if (!c.play) CK.S.opts.tipptest = { ...o, modus: o.modus !== 'eigen' ? o.modus : old.modus && old.modus !== 'eigen' ? old.modus : 'zeit' }; CK.save(); };
     keep(); if (c.state === 'result') { again = o.modus === 'eigen'; CK.route(); } else { me.setOpts({}); keep(); }
   };
+  let ueben = null; // Wörter für die nächste Runde, einmalig
   let me = null, again = false; // laufende Runde; „Eigener Text“ aus dem Ergebnis heraus gewählt
   const modal = (html, onClose) => {
     const m = h(`<div class="modal" role="dialog" aria-modal="true" data-zone="type"><div class="ttp">${html}</div></div>`), back = document.activeElement;
@@ -310,13 +328,24 @@
 
   /* ---------- Ansichten: Wörter im Fließtext, Code in Zeilen ---------- */
   // R zählt die Anschläge. Beide Ansichten bieten char, back, backWord, enter, correct, label, at(n), move.
+  // Marke setzen: gleitet in der Zeile, springt beim Zeilenwechsel, statt quer durch den Text zu fliegen.
+  const setze = (e, x, y) => { e.style.transition = e.zeile === y ? '' : 'none'; e.zeile = y; e.style.transform = `translate(${x}px,${y}px)`; };
   const wordView = (ctx, R, text, more) => {
     let words = text, wi = 0; const typed = [''], els = [], blind = R.blind, el = h(`<div class="tt-view tt-words"><div class="tt-in"><span class="tt-car"></span></div></div>`), inner = $('.tt-in', el), caret = $('.tt-car', el);
-    const paint = i => { const w = words[i], t = typed[i] || ''; if (blind) { els[i].classList.toggle('cur', i === wi); if (!els[i].firstChild) els[i].innerHTML = [...w].map(c => `<span>${esc(c)}</span>`).join(''); return; } els[i].innerHTML = [...w].map((c, k) => `<span${k >= t.length ? '' : same(t[k], c) ? ` class="ok"` : ' class="no"'}>${esc(c)}</span>`).join('') + [...t.slice(w.length)].map(c => `<span class="ex">${esc(c)}</span>`).join(''); els[i].classList.toggle('bad', i < wi && !eq(t, w)); };
+    // Ändert nur, was sich geändert hat: so muss der Browser beim Tippen fast nichts neu anordnen.
+    const paint = i => {
+      const e = els[i], w = words[i], t = typed[i] || '', c = e.children; if (!c.length) e.innerHTML = [...w].map(x => `<span>${esc(x)}</span>`).join('');
+      if (blind) return void e.classList.toggle('cur', i === wi);
+      for (let k = 0; k < w.length; k++) { const n = k >= t.length ? '' : same(t[k], w[k]) ? 'ok' : 'no'; if (c[k].className !== n) c[k].className = n; }
+      while (c.length > Math.max(w.length, t.length)) e.lastChild.remove();
+      for (let k = w.length; k < t.length; k++) { if (!c[k]) e.append(h('<span class="ex"></span>')); if (c[k].textContent !== t[k]) c[k].textContent = t[k]; }
+      e.classList.toggle('bad', i < wi && !eq(t, w));
+    };
     const eq = (t, w) => t.length === w.length && [...t].every((c, k) => same(c, w[k]));
     const add = from => { for (let i = from; i < words.length; i++) { const e = h('<span class="w"></span>'); els.push(e); inner.append(e); paint(i); } };
     const spot = (i, n) => { const e = els[i], ch = e.children[Math.min(n, e.children.length - 1)]; return [ch.offsetLeft + (n >= e.children.length ? ch.offsetWidth : 0) - 1, ch.offsetTop]; };
-    const move = () => { const [x, y] = spot(wi, typed[wi].length), lh = parseFloat(getComputedStyle(el).lineHeight), row = Math.round(y / lh); inner.style.transform = `translateY(${-Math.max(0, row - 1) * lh}px)`; caret.style.transform = `translate(${x}px,${y}px)`; };
+    let lh = 0; const move = neu => { if (neu || !lh) lh = parseFloat(getComputedStyle(el).lineHeight); const [x, y] = spot(wi, typed[wi].length); inner.style.transform = `translateY(${-Math.max(0, Math.round(y / lh) - 1) * lh}px)`; setze(caret, x, y); }; // neu: nach einer Größenänderung
+    const dauer = []; let stand = 0; // Millisekunden je Wort
     const bad = (exp, got, i) => R.miss(exp, got, wi, words[wi], i);
     add(0);
     return {
@@ -324,9 +353,14 @@
       // Richtige Zeichen inklusive Leerzeichen nach komplett richtigen Wörtern (wie Monkeytype).
       correct() { let n = 0; for (let i = 0; i <= wi && i < words.length; i++) { const t = typed[i] || '', w = words[i]; if (eq(t, w)) n += w.length + (i < wi ? 1 : 0); else if (i === wi) { let k = 0; while (k < t.length && k < w.length && same(t[k], w[k])) k++; n += k; } } return n; },
       label: () => `${Math.min(wi, words.length)}/${words.length}`,
+      // Wörter zum Üben: erst die mit Fehlern, dann die deutlich langsamen
+      schwer(falsch) {
+        const l = words.slice(0, wi).map((w, i) => [w, (dauer[i] || 0) / (w.length + 1)]), mittel = l.reduce((a, x) => a + x[1], 0) / (l.length || 1);
+        return [...new Set([...falsch, ...l.filter(x => x[0].length > 2 && x[1] > mittel * 1.35).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0])])].slice(0, 8);
+      },
       at(n) { let i = 0; while (i < words.length && n > words[i].length) { n -= words[i].length + 1; i++; } return i < words.length ? spot(i, Math.max(0, Math.floor(n))) : null; },
       char(c) {
-        const w = words[wi], t = typed[wi];
+        const w = words[wi], t = typed[wi], jetzt = performance.now(); if (stand) dauer[wi] = (dauer[wi] || 0) + Math.min(1500, jetzt - stand); stand = jetzt;
         if (plain(c) === ' ') {
           if (!t) return; if (eq(t, w)) R.hit(' '); else if (t.length < w.length) bad(w[t.length], ' ', t.length); else R.dud(); if (R.over) return;
           if (wi === words.length - 1) return R.end(); wi++; typed[wi] = ''; paint(wi - 1); paint(wi);
@@ -354,7 +388,7 @@
     const move = () => {
       const p = Math.min(pos, last), y = rowOf[Math.min(p, cells.length - 1)], lh = inner.children[1].offsetHeight, H = Math.floor(src.clientHeight / lh), [x, top] = spot(p), w = src.clientWidth;
       const sy = Math.max(0, Math.min(rows.length - H, y - Math.floor(H / 2))) * lh, sx = Math.max(0, x - w * .72); // lange Zeilen laufen am Handy mit
-      inner.style.transform = `translate(${-sx}px,${-sy}px)`; nrs.style.transform = `translateY(${-sy}px)`; caret.style.transform = `translate(${x}px,${top}px)`;
+      inner.style.transform = `translate(${-sx}px,${-sy}px)`; nrs.style.transform = `translateY(${-sy}px)`; setze(caret, x, top);
       if (y !== line) { if (line >= 0) nrs.children[line].classList.remove('cur'); line = y; nrs.children[y].classList.add('cur'); }
       for (const n of inner.querySelectorAll('.nl.cur')) n.classList.remove('cur'); if (txt[p] === '\n') cells[p].classList.add('cur');
     };
@@ -393,6 +427,7 @@
     if (m === 'zitat') return ['w', fresh(o.stufe === 'leicht' ? CK.quotes[o.sprache] : CK.texts[o.sprache][o.stufe === 'mittel' ? 'mittel' : 'lang']).split(/\s+/)];
     const mk = maker(o); return COUNT.includes(m) ? ['w', mk(o.anzahl)] : ['w', mk(80), mk];
   };
+  const uebung = l => { const out = []; for (let i = 0; i < (l.length < 3 ? 5 : 3); i++) { const x = CK.shuffle(l); if (x.length > 1 && x[0] === out[out.length - 1]) x.push(x.shift()); out.push(...x); } return out; };
   const HARD = { de: ['z', 'ß', 'ö', 'p', 'y', 'q'], en: ['q', 'z', 'x', 'p', 'b', 'v'] };
   const START = 15, RAMP = .8, LEAD = 45; // Verfolger: Mindesttempo am Anfang, WPM mehr pro Sekunde, größter Vorsprung in Zeichen
 
@@ -403,10 +438,11 @@
     opts: OPTS, variant, variantLabel, better: 'high', par, format: v => num(v, 1) + ' WPM',
     mount(ctx) {
       me = ctx; if (again) { again = false; return void setOpts({ modus: 'eigen' }); }
-      const o = ctx.opts, m = o.modus, timed = TIMED.includes(m), chase = m === 'eskalation', limit = timed ? o.zeit : 0;
+      const ueb = ctx.remote ? null : ueben; ueben = null;
+      const o = ctx.opts, m = ueb ? 'woerter' : o.modus, timed = TIMED.includes(m), chase = m === 'eskalation', limit = timed ? o.zeit : 0;
       if (m === 'training') { const own = weak(6, /^[a-zäöüß]$/); o.ziel = [...own, ...HARD[o.sprache].filter(c => !own.includes(c))].slice(0, 6); o.eigen = own.length; }
       let t0 = 0, last = 0, prev = '', secErr = 0; const samples = [], slips = [];
-      const g = CK.byId.tipptest, rec = CK.record(g, variant(o)), ref = rec && rec.best > 0 ? rec.best : par(variant(o));
+      const g = CK.byId.tipptest, rec = ueb ? null : CK.record(g, variant(o)), ref = rec && rec.best > 0 ? rec.best : par(variant(o));
       const secs = () => (performance.now() - t0) / 1000;
       const R = {
         right: 0, wrong: 0, keys: new Map(), pairs: new Map(), over: false, blind: m === 'blind',
@@ -417,15 +453,15 @@
           last = now; prev = l; ctx.sound('key');
         },
         miss(exp, got, where, text, i) {
-          R.wrong++; secErr++; R.key(exp)[1]++; last = performance.now(); prev = ''; slips.push({ exp, got, where, text, i }); if (!R.blind) ctx.sound('error');
+          R.wrong++; secErr++; R.key(exp)[1]++; last = performance.now(); prev = ''; slips.push({ exp, got, where, text, i, sek: samples.length + 1 }); if (!R.blind) ctx.sound('error');
           if (m === 'tod') end();
         },
         dud() { R.wrong++; secErr++; prev = ''; last = performance.now(); if (!R.blind) ctx.sound('error'); }, // Leertaste nach falschem Wort: zählt als falsch, aber nicht gegen eine Taste
         end: () => end()
       };
-      const [kind, ...args] = chooseText(o), view = (kind === 'c' ? codeView : wordView)(ctx, R, ...args);
+      const [kind, ...args] = ueb ? ['w', uebung(ueb)] : chooseText(o), view = (kind === 'c' ? codeView : wordView)(ctx, R, ...args);
       const hintOf = MODES.find(x => x[0] === m)[2] + '', drill = m === 'code' && o.form === 'uebung' ? CK.codeDrill(o.code) : null;
-      const hint = drill ? drill.how : m === 'training' ? (o.eigen ? hintOf : T('Für deine schwachen Tasten fehlen noch Runden. Zum Start:', 'Not enough rounds yet to know your weak keys. To begin with:')) + ' ' + o.ziel.map(c => `<kbd>${esc(c)}</kbd>`).join(' ') : lines(o) && m === 'code' ? T('Einzelne Zeilen, Leertaste statt Enter.', 'Single lines, space instead of Enter.') : hintOf;
+      const hint = ueb ? T('Übungsrunde mit deinen schwierigen Wörtern.', 'Practice round with your difficult words.') : drill ? drill.how : m === 'training' ? (o.eigen ? hintOf : T('Für deine schwachen Tasten fehlen noch Runden. Zum Start:', 'Not enough rounds yet to know your weak keys. To begin with:')) + ' ' + o.ziel.map(c => `<kbd>${esc(c)}</kbd>`).join(' ') : lines(o) && m === 'code' ? T('Einzelne Zeilen, Leertaste statt Enter.', 'Single lines, space instead of Enter.') : hintOf;
       const finger = matchMedia('(pointer:coarse)').matches ? T('Tipp auf den Text, dann kommt die Tastatur. ', 'Tap the text to open the keyboard. ') : '';
       ctx.el.classList.add('idle', m); const body = h(`<div class="body"><div class="tt-hint">${finger}${hint}</div><div class="tt-lost">${finger ? T('Tipp auf den Text, um weiterzuschreiben', 'Tap the text to keep typing') : T('Drück eine Taste, um weiterzuschreiben', 'Press a key to keep typing')}</div><div class="tt-unten"><div class="tt-live"><span></span><span></span><span></span></div><p class="tt-rek"></p></div></div>`);
       // Im Modus Blind würde die Tastatur verraten, was du tippst.
@@ -434,13 +470,14 @@
 
       ctx.el.closest('.play').classList.add('p-tipp'); if (kb) body.append(kb.el);
       const zuletzt = rec && rec.hist.length ? rec.hist[rec.hist.length - 1].s : 0;
-      $('.tt-rek', body).innerHTML = m === 'eigen' ? T('Zählt nicht als Rekord', 'Does not count as a record') : rec ? `${T('Rekord', 'Record')} <b>${num(rec.best, 1)}</b>${zuletzt && zuletzt !== rec.best ? `, ${T('letzte Runde', 'last round')} <b>${num(zuletzt, 1)}</b>` : ''}` : `${T('Richtwert', 'Target')} <b>${num(ref)}</b> WPM`;
+      $('.tt-rek', body).innerHTML = m === 'eigen' || ueb ? T('Zählt nicht als Rekord', 'Does not count as a record') : rec ? `${T('Rekord', 'Record')} <b>${num(rec.best, 1)}</b><span class="tt-vor">${zuletzt && zuletzt !== rec.best ? `, ${T('letzte Runde', 'last round')} <b>${num(zuletzt, 1)}</b>` : ''}</span>` : `${T('Richtwert', 'Target')} <b>${num(ref)}</b> WPM`;
       document.body.classList.toggle('tt-fokus', cfg('fokus')); ctx.clean(() => document.body.classList.remove('tt-fokus')); bar(ctx);
 
       // Cursor, der mit dem Tempo des eigenen Rekords läuft
       const best = rec ? rec.best : 0, pace = cfg('pace') && best > 0 && ['zeit', 'woerter', 'zitat', 'code', 'zeichen', 'training'].includes(m) ? h('<span class="tt-pace" hidden></span>') : null; if (pace) view.inner.append(pace);
       if (!ctx.reduced) for (const e of [view.caret, pace, view.inner]) if (e) requestAnimationFrame(() => e.classList.add('weich'));
-      const ghost = () => { const p = view.at(best / 60 * 5 * secs()); pace.hidden = !p; if (p) pace.style.transform = `translate(${p[0]}px,${p[1]}px)`; };
+      const ghost = () => { const p = view.at(best / 60 * 5 * secs()); pace.hidden = !p; if (p) setze(pace, ...p); };
+      const vorsprung = () => { const n = Math.round(view.correct() - best / 60 * 5 * secs()), z = num(Math.abs(n)); $('.tt-vor', body).textContent = ', ' + (!n ? T('gleichauf', 'level') : n > 0 ? T(`${z} Zeichen voraus`, `${z} characters ahead`) : T(`${z} Zeichen zurück`, `${z} characters behind`)); };
 
       // Verfolger: läuft als Linie durch den Text hinter dir her
       let front = null, frontAt = -LEAD * .6, lead = 0, held = 0, tick = 0; const track = [], need = s => START + RAMP * s;
@@ -449,11 +486,11 @@
       const flow = () => {
         if (R.over) return; const s = secs(), dt = s - tick, ok = view.correct(), v = need(s); tick = s; frontAt = Math.max(frontAt + v * 5 / 60 * dt, ok - LEAD); track.push([s, ok]); while (track.length > 90) track.shift();
         lead = ok - frontAt; if (s >= 2 && rolling(s) >= v) held = v;
-        const p = frontAt >= 0 ? view.at(frontAt) : null; front.hidden = !p; if (p) { front.style.transform = `translate(${p[0]}px,${p[1]}px)`; }
+        const p = frontAt >= 0 ? view.at(frontAt) : null; front.hidden = !p; if (p) setze(front, ...p);
         if (lead <= 0) end();
       };
 
-      const show = (e, n, t) => { e.innerHTML = `<b>${n}</b>${t}`; };
+      const show = (e, n, t) => { if (!e.firstChild) e.append(document.createElement('b'), t); const b = e.firstChild; if (b.textContent !== '' + n) b.textContent = n; };
       const live = () => {
         const s = t0 ? secs() : 0, on = cfg('live') && !R.blind, acc = num(R.right + R.wrong ? R.right / (R.right + R.wrong) * 100 : 100) + ' %', los = t0 && s >= 1;
         const w = !los ? 0 : chase ? rolling(s) : view.correct() / 5 / s * 60;
@@ -465,19 +502,19 @@
         if (R.over) return; R.over = true; const s0 = t0 ? secs() : 0, out = timed && m === 'tod' && slips.length > 0, s = timed && !out ? limit : Math.max(.001, s0), ok = view.correct(), all = R.right + R.wrong, acc = R.right / Math.max(1, all) * 100;
         const speed = ok / 5 / s * 60, raw = all / 5 / s * 60, wpm = chase ? held : m === 'tod' ? ok / 5 / limit * 60 : speed;
         const sp = samples.map(x => x.raw), mean = sp.reduce((a, b) => a + b, 0) / (sp.length || 1), sd = Math.sqrt(sp.reduce((a, b) => a + (b - mean) ** 2, 0) / (sp.length || 1)), cons = mean ? Math.max(0, 100 * (1 - sd / mean)) : 0;
-        const enough = acc >= 50 && ok >= 5 && (!chase || held > 0), valid = enough && m !== 'eigen';
-        remember(R, speed, acc, s * 1000, enough);
+        const enough = acc >= 50 && ok >= 5 && (!chase || held > 0), valid = enough && m !== 'eigen' && !ueb;
+        remember(R, speed, acc, s * 1000, enough && !ueb);
         const facts = [[T('Genauigkeit', 'Accuracy'), num(acc, 1) + ' %'], [T('Roh-Tempo', 'Raw speed'), num(raw) + ' WPM'], ...(samples.length > 1 ? [[T('Gleichmäßigkeit', 'Consistency'), num(cons) + ' %']] : []), [T('Zeit', 'Time'), num(s, 1) + ' s'], [T('Richtig / falsch', 'Correct / wrong'), `${R.right} / ${R.wrong}`]];
         if (chase || m === 'tod') facts.unshift([T('Tippgeschwindigkeit', 'Typing speed'), num(speed, 1) + ' WPM']);
-        const note = m === 'eigen' ? T(`Eigener Text: ${num(speed, 1)} WPM. Er zählt nicht als Rekord.`, `Own text: ${num(speed, 1)} WPM. It does not count as a record.`) : !enough ? T('Zu wenig richtig getippt. Unter 50 % Genauigkeit gibt es keine Wertung.', 'Too few correct keys. Rounds under 50 % accuracy do not count.')
+        const note = ueb ? T(`Übungsrunde: ${num(speed, 1)} WPM. „Nochmal“ startet wieder eine normale Runde.`, `Practice round: ${num(speed, 1)} WPM. “Again” starts a normal round.`) : m === 'eigen' ? T(`Eigener Text: ${num(speed, 1)} WPM. Er zählt nicht als Rekord.`, `Own text: ${num(speed, 1)} WPM. It does not count as a record.`) : !enough ? T('Zu wenig richtig getippt. Unter 50 % Genauigkeit gibt es keine Wertung.', 'Too few correct keys. Rounds under 50 % accuracy do not count.')
           : chase ? T(`Nach ${num(s)} Sekunden hat dich die Linie eingeholt. ${num(held)} WPM Mindesttempo hast du mitgehalten.`, `The line caught you after ${num(s)} seconds. You kept up with a minimum speed of ${num(held)} WPM.`)
             : m === 'tod' ? (out ? T(`Nach ${num(s, 1)} von ${limit} Sekunden war Schluss. Gewertet wird immer über ${limit} Sekunden.`, `It ended after ${num(s, 1)} of ${limit} seconds. The score always covers the full ${limit} seconds.`) : T('Die ganze Zeit ohne einen Fehler.', 'The whole time without a mistake.')) : '';
-        ctx.finish({ score: wpm, valid, facts, note, extra: report(samples, slips, R, ref, `${rec ? T('Rekord', 'Record') : T('Richtwert', 'Target')} ${num(ref)}`) });
+        ctx.finish({ score: wpm, valid, facts, note, extra: report(samples, slips, R, ueb ? 0 : ref, ueb ? '' : `${rec ? T('Rekord', 'Record') : T('Richtwert', 'Target')} ${num(ref)}`, view.schwer && !ctx.remote ? view.schwer(slips.map(x => x.text)) : []) });
       };
       const begin = () => {
         t0 = last = performance.now(); ctx.start(); ctx.el.classList.remove('idle'); if (offen) klapp(''); if (finger || ctx.remote) hintEl.style.visibility = 'hidden'; else hintEl.innerHTML = `<kbd>Tab</kbd> ${T('neuer Text', 'new text')}`; let lastKeys = 0;
-        ctx.every(() => { if (R.over) return; const s = secs(), all = R.right + R.wrong; samples.push({ t: samples.length + 1, wpm: view.correct() / 5 / s * 60, raw: (all - lastKeys) / 5 * 60, err: secErr }); lastKeys = all; secErr = 0; }, 1000);
-        ctx.every(live, 200); if (pace) ctx.every(ghost, 120); if (chase) ctx.every(flow, 100); if (timed) ctx.after(end, limit * 1000);
+        ctx.every(() => { if (R.over) return; const s = secs(), all = R.right + R.wrong; samples.push({ t: samples.length + 1, wpm: view.correct() / 5 / s * 60, raw: (all - lastKeys) / 5 * 60, err: secErr, wo: slips.filter(x => x.sek === samples.length + 1).map(x => view.code ? x.exp : x.text) }); lastKeys = all; secErr = 0; }, 1000);
+        ctx.every(live, 200); if (pace) { ctx.every(ghost, 120); if (cfg('live')) ctx.every(vorsprung, 1000); } if (chase) ctx.every(flow, 100); if (timed) ctx.after(end, limit * 1000);
       };
 
       let composing = false, held1 = ''; // tote Tasten (´ ` ^ ¨ ~) erst werten, wenn das fertige Zeichen da ist
@@ -503,8 +540,12 @@
 
   /* ---------- Ergebnis: Diagramm, Fehlerliste, Heatmap, langsame Paare ---------- */
   const show = c => c === ' ' ? T('Leertaste', 'space') : c === '\n' ? 'Enter' : c;
-  const report = (samples, slips, R, ref, refName) => {
+  const report = (samples, slips, R, ref, refName, schwer) => {
     const el = h('<div class="tt-erg"></div>'); if (samples.length > 2) el.append(graph(samples, undefined, true, ref, refName));
+    if (schwer.length) {
+      const b = h(`<div><h3>${T('Schwierige Wörter', 'Difficult words')}</h3><p class="tt-wort">${schwer.map(esc).join(' ')}</p><button class="btn tt-ueben" disabled>${T('Diese Wörter üben', 'Practise these words')}</button></div>`); // der Kern gibt die Knöpfe nach 0,7 s frei
+      $('button', b).onclick = () => { ueben = schwer; $('#again').click(); scrollTo(0, 0); }; el.append(b);
+    }
     const seen = new Map(); for (const s of slips) { const e = seen.get(s.where); if (e) e.n++; else seen.set(s.where, { ...s, n: 1 }); }
     const list = [...seen.values()].slice(0, 8), item = s => { // Ausschnitt um die Fehlerstelle
       const i = Math.min(s.i, s.text.length), a = s.text.length > 26 ? Math.max(0, i - 10) : 0, z = s.text.length > 26 ? Math.min(s.text.length, i + 12) : s.text.length, end = i >= s.text.length || s.exp === '\n';
@@ -514,7 +555,7 @@
     two.append(h(`<div><h3>${T('Tippfehler', 'Typos')}</h3>${list.length ? `<ul class="tt-fl">${list.map(item).join('')}</ul>${seen.size > 8 ? `<p class="mute">${T(`und ${seen.size - 8} weitere`, `and ${seen.size - 8} more`)}</p>` : ''}` : `<p class="mute">${T('Kein einziger Tippfehler.', 'Not a single typo.')}</p>`}</div>`));
     if (pairs.length) two.append(h(`<div><h3>${T('Langsamste Buchstabenpaare', 'Slowest letter pairs')}</h3>${pairList(pairs)}</div>`));
     el.append(two); const keys = [...R.keys].filter(k => k[0] !== '\n');
-    if (keys.length) { const b = h(`<div><h3>${T('Fehler je Taste', 'Mistakes per key')}</h3></div>`); b.append(heat(keys)); el.append(b); }
+    if (keys.length) { const b = h(`<div><h3>${T('Deine Tasten', 'Your keys')}</h3></div>`); b.append(heatTabs(keys)); el.append(b); }
     return el;
   };
 
@@ -524,8 +565,7 @@
     const days = Object.keys(d.days).sort().slice(-30).map(k => ({ t: k, wpm: d.days[k][1] / d.days[k][0] })), date = p => new Date(p.t + 'T12:00').toLocaleDateString(CK.locale, { day: 'numeric', month: 'numeric' }), w = weak(6), sl = slow(Object.entries(d.pairs), 5, 5), min = t.ms / 6e4;
     const el = h(`<div class="tt-pan"><h2>${T('Tippen im Detail', 'Typing in detail')}</h2><div class="facts"><div><b>${num(t.best, 1)}</b>${T('höchstes WPM', 'highest WPM')}</div><div><b>${num(min ? t.right / 5 / min : 0)}</b>${T('WPM im Schnitt', 'average WPM')}</div><div><b>${num(t.right / Math.max(1, t.right + t.wrong) * 100, 1)} %</b>${T('Genauigkeit', 'accuracy')}</div><div><b>${num(t.rounds)}</b>${T('Tipp-Runden', 'typing rounds')}</div></div></div>`);
     if (days.length > 1) el.append(graph(days, date, false));
-    const box = h('<div></div>'), tabs = h(`<div class="tabs" role="group" aria-label="${T('Tastatur zeigt', 'Keyboard shows')}"><button aria-pressed="true">${T('Fehler', 'Mistakes')}</button><button aria-pressed="false">${T('Tempo', 'Speed')}</button></div>`), [a, b] = tabs.children;
-    const draw = by => { box.replaceChildren(heat(keys, by)); a.setAttribute('aria-pressed', by === 'err'); b.setAttribute('aria-pressed', by !== 'err'); }; a.onclick = () => draw('err'); b.onclick = () => draw('ms'); if (tasten) { draw('err'); el.append(tabs, box); }
+    if (tasten) el.append(heatTabs(keys));
     const two = h('<div class="tt-zwei"></div>'); if (w.length) two.append(h(`<div><h3>${T('Deine schwächsten Tasten', 'Your weakest keys')}</h3><p>${w.map(c => `<kbd>${esc(c)}</kbd>`).join(' ')}</p></div>`)); if (sl.length) two.append(h(`<div><h3>${T('Langsamste Paare', 'Slowest pairs')}</h3>${pairList(sl)}</div>`)); if (two.children.length) el.append(two);
     const go = h(`<button class="btn">${T('Fehlertraining starten', 'Train weak keys')}</button>`); go.onclick = () => { const g = CK.byId.tipptest; CK.S.opts.tipptest = { ...CK.optsOf(g), modus: 'training' }; CK.save(); CK.go('tipptest'); }; el.append(go);
     return el;

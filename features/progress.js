@@ -24,12 +24,18 @@
   const dateText = (n, o) => new Date(n * 864e5).toLocaleDateString(CK.locale, { timeZone: 'UTC', ...o });
 
   /* ---------- Serie mit Schutz: ein verpasster Tag je Kalenderwoche unterbricht die Serie nicht ---------- */
-  const streakInfo = () => {
-    const days = CK.S.days, today = dayNo(), on = n => !!days[dayStr(n)], used = new Set(), saved = []; let pend = [], n = 0, at = on(today) ? today : today - 1;
+  const gespielt = n => !!CK.S.days[dayStr(n)];
+  const lauf = at => { // Serie, die am Tag at endet
+    const used = new Set(), saved = []; let pend = [], n = 0;
     for (; ; at--) {
-      if (on(at)) { n++; saved.push(...pend); pend = []; continue; }
+      if (gespielt(at)) { n++; saved.push(...pend); pend = []; continue; }
       const w = monday(at); if (used.has(w)) break; used.add(w); pend.push(at);
     }
+    return { n, saved };
+  };
+  const laengste = () => Math.max(0, ...Object.keys(CK.S.days).map(dayNo).filter(d => Number.isFinite(d) && gespielt(d) && !gespielt(d + 1)).map(d => lauf(d).n));
+  const streakInfo = () => {
+    const today = dayNo(), on = gespielt, { n, saved } = lauf(on(today) ? today : today - 1);
     return { n, saved, today, playedToday: on(today), free: !saved.some(d => monday(d) === monday(today)) };
   };
   CK.streak = () => streakInfo().n;
@@ -160,22 +166,26 @@
   const calmNow = () => { const c = CK.cur; return !document.querySelector('.modal') && !document.body.classList.contains('playing') && (!c || (c.state === 'result' && !c.play)) && !CK.runActive; };
   // Rangskala: acht Abschnitte, erreichte in der Akzentfarbe
   const skala = (i, words) => `<ol class="f-ladder${words ? '' : ' kurz'}">${CK.RANKS.map(([l, n], k) => `<li class="${k < i ? 'done' : k === i ? 'now' : ''}"${k === i ? ' aria-current="true"' : ''}><i></i>${words ? `<b>${esc(n)}</b><small>Level ${l}</small>` : ''}</li>`).join('')}</ol>`;
+  // Aufstieg als Streifen oben: nimmt keinen Fokus, hält nichts auf und ist weg, sobald eine Runde läuft
+  let streifen = null; const streifenWeg = () => { if (streifen) streifen.remove(); streifen = null; };
+  CK.on('start', streifenWeg);
   const celebrate = q => {
     const a = CK.rank(q.from), b = CK.rank(q.to), first = q.from === 1, news = newUnlocks(); CK.save();
     CK.sound('erupt', b.i > a.i ? 1 : .5);
-    if (b.i === a.i && !first) return CK.toast(`Level ${q.to}.` + (news.length ? ' ' + T('Neu: ', 'New: ') + names(news) : ''));
-    const next = b.next ? T(`${CK.rank(b.next).name} beginnt bei Level ${b.next}.`, `${CK.rank(b.next).name} starts at level ${b.next}.`) : T('Das ist der höchste Rang.', 'This is the highest rank.');
-    const el = h(`<div class="f-rank"><p class="mute">Level ${q.to}</p><h2>${b.i > a.i ? esc(b.name) : T('Erster Aufstieg', 'First level up')}</h2>${skala(b.i)}
-      <p>${b.i > a.i ? '' : T(`Jede Runde bringt ${HEAT}. Ist der Balken voll, steigst du ein Level auf.`, `Every round gives you ${HEAT}. When the bar is full, you gain a level.`) + ' '}${next}</p>
-      ${news.length ? `<h3>${T('Neu freigeschaltet', 'Newly unlocked')}</h3><ul class="f-news">${news.slice(0, 6).map(u => `<li>${esc(u.text)}</li>`).join('')}${news.length > 6 ? `<li>${T(`und ${news.length - 6} weitere`, `and ${news.length - 6} more`)}</li>` : ''}</ul>` : ''}<div class="acts"><button class="btn go">${T('Weiter', 'Continue')}</button></div></div>`);
-    const m = CK.modal(el, { label: T('Aufstieg', 'Rank up'), wait: 700, cls: 'f-up' }); el.querySelector('.btn').onclick = () => m.close();
+    const auf = b.i > a.i, fehlt = b.next - q.to, pal = news.map(u => u.key.startsWith('theme:') && CK.themes.find(t => 'theme:' + t.id === u.key)).find(Boolean);
+    const next = b.next ? T(`Noch ${fehlt} Level bis ${CK.rank(b.next).name}.`, `${fehlt} more ${fehlt === 1 ? 'level' : 'levels'} to ${CK.rank(b.next).name}.`) : T('Das ist der höchste Rang.', 'This is the highest rank.');
+    const el = h(`<div class="f-auf" role="status"><p class="f-stufe"><small>Level</small><b class="zahl">${q.to}</b></p><div><h2>${auf ? T(`Neuer Rang: ${esc(b.name)}`, `New rank: ${esc(b.name)}`) : first ? T('Erster Aufstieg', 'First level up') : T('Aufgestiegen', 'Level up')}</h2>${skala(b.i)}
+      <p class="mute">${first ? T(`Jede Runde bringt ${HEAT}. `, `Every round gives you ${HEAT}. `) : ''}${next}</p>${news.length ? `<p>${T('Neu: ', 'New: ')}${esc(names(news))}</p>` : ''}${pal ? `<button class="btn small" data-pal>${T(`Palette ${esc(pal.name)} benutzen`, `Use the ${esc(pal.name)} palette`)}</button>` : ''}</div><button class="btn icon ghost" data-zu aria-label="${T('Schließen', 'Close')}">×</button></div>`);
+    streifenWeg(); streifen = el; document.body.append(el); CK.fx.count(el.querySelector('.zahl'), q.from, q.to, 420); CK.fx.pop(el.querySelector('.f-stufe'), 2); CK.fx.pop(el.querySelector('.now i'), 3);
+    el.querySelector('[data-zu]').onclick = () => el.remove(); const p = el.querySelector('[data-pal]'); if (p) p.onclick = () => { CK.S.cfg.set = pal.id; CK.applySet(); CK.save(); el.remove(); };
+    let rest = news.length || first || auf ? 14 : 9; const takt = setInterval(() => { if (!el.isConnected) return clearInterval(takt); if (!el.matches(':hover,:focus-within') && --rest <= 0) el.remove(); }, 500); // wer liest, hält ihn fest
   };
   let timer = 0;
-  const flush = (ms = 2400) => /* erst das Ergebnis lesen lassen */ { clearTimeout(timer); if (!queue) return; timer = setTimeout(() => { if (!queue || !calmNow()) return; const q = queue; queue = null; celebrate(q); }, ms); };
+  const flush = (ms = 1500) => /* erst das Ergebnis lesen lassen */ { clearTimeout(timer); if (!queue) return; timer = setTimeout(() => { if (!queue || !calmNow()) return; const q = queue; queue = null; celebrate(q); }, ms); };
   CK.on('level', ({ from, to }) => { queue = queue ? { from: Math.min(queue.from, from), to: Math.max(queue.to, to) } : { from, to }; flush(); return true; });
   CK.on('finish', () => flush()); CK.on('route', () => flush(500));
   CK.on('ach', ({ list }) => {
-    const n = list.length; CK.toast(`${n > 1 ? T('Erfolge', 'Achievements') : list[0][5] && list[0][5].hidden ? T('Geheimer Erfolg', 'Secret achievement') : T('Erfolg', 'Achievement')}: ${n > 3 ? T(`${n} auf einmal`, `${n} at once`) : list.map(a => a[2]).join(', ')} (+${n * 25} ${HEAT})`); CK.sound('unlock');
+    const n = list.length; CK.toast(`${n > 1 ? T('Erfolge', 'Achievements') : list[0][5] && list[0][5].hidden ? T('Geheimer Erfolg', 'Secret achievement') : T('Erfolg', 'Achievement')}: ${n > 3 ? T(`${n} auf einmal`, `${n} at once`) : n === 1 ? `${list[0][2]}. ${list[0][3]}` : list.map(a => a[2]).join(', ')} (+${n * 25} ${HEAT})`); CK.sound('unlock');
     setTimeout(() => { if (queue) return; const news = newUnlocks(); if (news.length) { CK.toast(T('Freigeschaltet: ', 'Unlocked: ') + names(news)); CK.save(); } }, 0);
     return true;
   });
@@ -227,6 +237,12 @@
     return el;
   };
 
+  // Die drei offenen Erfolge, denen am wenigsten fehlt
+  const fast = () => {
+    const l = achList().filter(a => !a.on && !a.hidden && a.have < a.goal && a.have / a.goal >= .3).sort((a, b) => b.have / b.goal - a.have / a.goal).slice(0, 3); if (!l.length) return null;
+    return h(`<div class="f-quests f-fast"><div class="f-top"><h2>${T('Fast geschafft', 'Nearly there')}</h2><a class="mute" href="#erfolge">${T('Alle Erfolge', 'All achievements')}</a></div><ul>${l.map(a => `<li><div><b>${esc(a.txt)}</b><span>${num(Math.floor(a.have))} ${T('von', 'of')} ${num(a.goal)}</span></div><div class="bar"><i style="width:${a.have / a.goal * 100}%"></i></div></li>`).join('')}</ul></div>`);
+  };
+
   /* ---------- Tagesbonus (Kennung chest): fester, sichtbarer Inhalt, kein Zufall, nichts verfällt ---------- */
   const CHEST = [20, 25, 30, 35, 40, 50, 100];
   const chestState = () => { const p = data(), d = CK.day(); return { n: p.chest.n, step: p.chest.n % 7, open: !!p.chest.days[d], ready: !p.chest.days[d] && !!CK.S.days[d], xp: CHEST[p.chest.n % 7] }; };
@@ -253,10 +269,11 @@
     const s = streakInfo(), mo = monday(s.today), days = CK.S.days, saved = new Set(s.saved), hit = s.saved.find(d => monday(d) === mo);
     const state = d => days[dayStr(d)] ? 'an' : saved.has(d) ? 'schutz' : d === s.today ? 'jetzt' : d > s.today ? 'kommt' : 'aus';
     const word = { an: T('gespielt', 'played'), schutz: T('freier Tag', 'free day'), jetzt: T('heute', 'today'), kommt: T('kommt noch', 'to come'), aus: T('nicht gespielt', 'not played') };
+    const rekord = laengste(), ziel = [3, 7, 14, 30].find(x => x > s.n); // die Tage, für die es Erfolge gibt
     return h(`<div class="f-streak" data-span="4"><h2>${s.n === 1 ? T('1 Tag in Folge', '1 day in a row') : T(`${num(s.n)} Tage in Folge`, `${num(s.n)} days in a row`)}</h2>
       <ol class="f-week">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = mo + i, z = state(d); return `<li class="${z}"><span aria-hidden="true"></span><small>${dateText(d, { weekday: 'short' }).replace('.', '')}</small><span class="sr">${word[z]}</span></li>`; }).join('')}</ol>
-      <p>${s.playedToday ? T('Heute hast du schon gespielt.', 'You have already played today.') : s.n ? T('Spiel heute eine Runde, dann geht deine Serie weiter.', 'Play a round today to continue your streak.') : T('Eine Runde pro Tag reicht für eine Serie.', 'One round a day is enough for a streak.')}</p>
-      <p class="mute">${hit !== undefined ? T(`${dateText(hit, { weekday: 'long' })} hast du ausgelassen. Der eine freie Tag dieser Woche ist damit verbraucht.`, `You skipped ${dateText(hit, { weekday: 'long' })}. That uses up this week’s one free day.`) : T('Ein ausgelassener Tag pro Woche unterbricht die Serie nicht. Diese Woche hast du ihn noch.', 'One skipped day per week does not break the streak. You still have it this week.')}</p></div>`);
+      <p>${s.playedToday ? T('Heute ist erledigt.', 'Today is done.') + (ziel ? ' ' + T(`Noch ${ziel - s.n} ${ziel - s.n === 1 ? 'Tag' : 'Tage'} bis ${ziel}.`, `${ziel - s.n} more ${ziel - s.n === 1 ? 'day' : 'days'} to ${ziel}.`) : '') : s.n ? s.free ? T('Spiel heute eine Runde, dann wächst deine Serie. Lässt du heute aus, hält dein freier Tag sie.', 'Play a round today to extend your streak. If you skip today, your free day keeps it alive.') : T('Ohne eine Runde heute endet deine Serie um Mitternacht.', 'Without a round today your streak ends at midnight.') : T('Eine Runde pro Tag reicht für eine Serie.', 'One round a day is enough for a streak.')}</p>
+      <p class="mute">${hit !== undefined ? T(`${dateText(hit, { weekday: 'long' })} hast du ausgelassen. Der eine freie Tag dieser Woche ist damit verbraucht.`, `You skipped ${dateText(hit, { weekday: 'long' })}. That uses up this week’s one free day.`) : T('Ein ausgelassener Tag pro Woche unterbricht die Serie nicht. Diese Woche hast du ihn noch.', 'One skipped day per week does not break the streak. You still have it this week.')}${rekord > s.n ? ' ' + T(`Deine längste Serie: ${num(rekord)} ${rekord === 1 ? 'Tag' : 'Tage'}.`, `Your longest streak: ${num(rekord)} ${rekord === 1 ? 'day' : 'days'}.`) : ''}</p></div>`);
   };
 
   /* ---------- Titel und Rangleiter ---------- */
@@ -275,7 +292,7 @@
     return h(`<div class="f-medal">${CK.medalSvg ? CK.medalSvg(now) : ''}<div><b>${T(`${esc(name)} erreicht`, `${esc(name)} reached`)}</b>${nx ? `<span>${T(`${esc(CK.MEDALS[nx.i])} gibt es ab ${esc(nx.text)}`, `${esc(CK.MEDALS[nx.i])} starts at ${esc(nx.text)}`)}</span>` : ''}</div></div>`);
   });
 
-  CK.homeBlocks.push({ order: 20, el: streakCard }, { order: 22, el: chest }, { order: 30, el: quests });
+  CK.homeBlocks.push({ order: 20, el: streakCard }, { order: 22, el: chest }, { order: 30, el: quests }, { order: 35, el: fast });
   CK.on('boot', () => { newUnlocks(); week(); });
 
   CK.progress = { ach: achList, add, medal: x => CK.medal ? CK.medal(typeof x === 'string' ? g(x) : x) : 0, has, needText, avatarNeed: id => needText(NEED[id]), avatarName: id => AVA[id] || id, avatarNeeds: NEED, title, titles, ladder, quests, chest, chestState, openChest, streakCard, streakInfo, week, bump: (k, n, key, max) => { bump(k, n, key, max); settle(); }, dayNo, dayStr, weekday, monday, weekKey, dateText, store, flush };
@@ -289,7 +306,8 @@
 .f-steps li,.f-week li>span:first-child{display:grid;place-items:center;height:36px;border-radius:var(--r1);background:var(--deep);color:var(--mute);font-variant-numeric:tabular-nums}.f-steps .done,.f-week .an>span:first-child{background:var(--acc);color:var(--acci)}.f-steps .now,.f-week .jetzt>span:first-child{outline:1px solid var(--ink);outline-offset:-1px;color:var(--ink)}
 .f-week small{display:block;margin-top:6px;font-size:14px;color:var(--mute);text-align:center}.f-week .jetzt small{color:var(--ink)}.f-week .schutz>span:first-child{background:var(--mute)}.f-week .kommt>span:first-child{background:none;outline:1px solid var(--line);outline-offset:-1px}
 .f-rank{display:grid;gap:14px}.f-rank :is(h2,h3,p){margin:0}.f-rank h2{font-size:28px;line-height:1.2;overflow-wrap:anywhere}.f-rank .mute+h2{margin-top:-10px}.f-rank h3{margin-top:6px}.f-rank .acts{margin-top:6px}
-.f-news{list-style:none;margin:-6px 0 0;padding:0}.f-news li{padding:8px 0;border-bottom:1px solid var(--line)}
+.f-auf{position:fixed;z-index:65;top:14px;left:var(--links);right:0;margin-inline:auto;width:min(540px,100% - var(--links) - 32px);display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:0 24px;align-items:start;padding:18px 8px 20px 24px;background:var(--deep);border:1px solid var(--mute);border-radius:var(--r3);animation:auf .16s var(--ease)}.f-auf>div{display:grid;gap:9px;justify-items:start;padding-top:2px}.f-auf .btn.small{background:var(--line)}.f-auf .btn.icon{font-size:22px;margin-top:-8px}.f-stufe{display:grid;color:var(--mute)}.f-stufe small{font-size:15px}.f-stufe .zahl{color:var(--acc);font-size:64px}
+@media(max-width:900px){.f-auf{left:0;width:calc(100% - 24px);max-width:540px}}@media(max-width:480px){.f-auf{gap:0 16px;padding-left:16px}.f-stufe .zahl{font-size:48px}}
 .f-ladder{grid-template-columns:repeat(8,minmax(0,1fr));gap:16px 4px;line-height:1.3}.f-ladder i{display:block;height:6px;border-radius:2px;background:var(--line)}.f-ladder :is(.done,.now) i{background:var(--acc)}.f-ladder b{display:block;margin-top:9px;font-weight:400;font-size:15px;color:var(--mute);overflow-wrap:break-word;hyphens:auto}.f-ladder small{display:block;font-size:14px;color:var(--mute)}.f-ladder .done b{color:var(--ink)}.f-ladder .now b{color:var(--acc);font-weight:500}
 .f-titles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,46%),1fr));gap:4px 16px;margin-inline:-12px}.f-titles button{border:0;border-radius:var(--r2);padding:8px 12px;min-height:44px;background:none;color:var(--ink);text-align:left;line-height:1.3}.f-titles button:hover:enabled{background:var(--deep)}.f-titles [aria-pressed=true]{background:var(--deep);color:var(--acc)}.f-titles button:disabled{cursor:default;color:var(--mute)}.f-titles small{display:block;font-size:14px}
 .f-medal{display:flex;align-items:center;gap:12px}.f-medal svg{width:24px;height:28px;flex:none}.f-medal b{display:block}.f-medal span{color:var(--mute);font-size:15px}

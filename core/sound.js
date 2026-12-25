@@ -27,48 +27,57 @@
     tone(158 * k, .05, 'sine', .34 * v, 82 * k, .002); if (gross) noise(.02, 'bandpass', 2100, .1 * v, 0, .014, 3);
     noise(.008, 'bandpass', 2500 * k, .09 * v, 0, r(.055, .075), 1.4);
   };
+  // Alles steht in a-Moll-Pentatonik, auch die Musik: So passt jeder Ton zu jedem anderen, egal wann er fällt.
+  const leiter = i => 220 * 2 ** (([0, 3, 5, 7, 10][((i % 5) + 5) % 5] + 12 * Math.floor(i / 5)) / 12);
+  // Angeschlagener Holzstab: Grundton, kurzer Oberton, weicher Nachklang
+  const stab = (f, g = .3, t = .2, d = 0) => { const v = g * Math.min(1, (440 / f) ** .4); tone(f, t, 'sine', v, 0, d); tone(f * 4, t * .22, 'sine', v * .16, 0, d); tone(f * 2, t * .5, 'triangle', v * .1, 0, d); };
+  // Treffer in Folge klettern die Leiter hoch, alle zwei eine Stufe. Ein Fehler, eine neue Runde oder 4 s Pause fängt unten an.
+  let folge = 0, letzter = 0; const stufe = () => { const t = performance.now(); if (t - letzter > 4000) folge = 0; letzter = t; return Math.min(9, folge++ >> 1); };
   const SOUNDS = {
     key: () => { if (CK.S.cfg.keySound) klack(); },
-    click: () => { noise(.004, 'highpass', 4200, .26); noise(.012, 'bandpass', r(2300, 2700), .4, 0, .001, 1.4); tone(r(188, 204), .034, 'sine', .34, 104); noise(.005, 'bandpass', 3300, .1, 0, .048); },
-    hit: () => { klack(.62, 1.25, ''); tone(r(290, 304), .11, 'sine', .3, 218); tone(147, .13, 'triangle', .13, 104); },
-    combo: n => { const k = Math.min(16, Math.max(0, (n || 1) - 1)), f = 220 * 2 ** (k / 12); noise(.008, 'bandpass', 1800 + k * 220, .22); tone(f, .07, 'sine', .34, f * .8); tone(f * 2, .03, 'sine', .07); },
-    error: () => { tone(92, .11, 'triangle', .42, 58); noise(.035, 'lowpass', 420, .3); },
-    count: () => { tone(220, .06, 'sine', .36); noise(.007, 'highpass', 2600, .14); },
-    go: () => { tone(440, .13, 'sine', .34); tone(110, .16, 'sine', .3, 70); },
-    tick: () => { noise(.006, 'bandpass', 2600, .3, 0, 0, 2); tone(520, .016, 'sine', .1); },
-    end: () => { klack(.8, .8, 'Enter'); tone(147, .3, 'sine', .4, 73); noise(.05, 'lowpass', 700, .2, 200); },
-    win: () => { tone(110, .4, 'sine', .36, 82); tone(330, .22, 'sine', .2, 0, .02); tone(495, .3, 'sine', .15, 0, .09); },
+    click: () => { noise(.004, 'highpass', 4200, .22); noise(.012, 'bandpass', r(2300, 2700), .36, 0, .001, 1.4); tone(r(216, 224), .04, 'sine', .34, 110); noise(.005, 'bandpass', 3300, .08, 0, .048); },
+    hit: () => { klack(.4, 1.1, ''); stab(leiter(stufe()), .34, .16); tone(110, .09, 'sine', .22, 70); },
+    combo: n => { const i = Math.min(15, Math.max(-1, Math.floor(n ?? 1) - 1)); noise(.006, 'bandpass', 1800 + i * 160, .14); stab(leiter(i), .4, .17 + i * .006); },
+    error: () => { tone(110, .13, 'triangle', .4, 62); tone(116.5, .09, 'sine', .16, 70); noise(.03, 'lowpass', 420, .24); },
+    // Rest 3, 2, 1: der Dreiklang steigt und löst sich bei 'go' auf
+    count: n => { stab([220, 330, 261.6, 220][n] || 220, .4, .16); noise(.006, 'highpass', 2600, .1); },
+    go: () => { stab(440, .4, .34); stab(659.3, .2, .3, .03); tone(110, .2, 'sine', .32, 55); },
+    tick: () => { noise(.006, 'bandpass', 2600, .24, 0, 0, 2); tone(523.3, .022, 'sine', .12); },
+    end: () => { klack(.6, .8, 'Enter'); stab(329.6, .16, .24); stab(220, .22, .4, .09); tone(110, .36, 'sine', .14, 55, .09); },
+    win: () => { [220, 329.6, 440, 659.3].forEach((f, i) => stab(f, .26 - i * .03, .34 + i * .05, i * .07)); tone(110, .45, 'sine', .3, 82); },
     erupt: (p = 1) => { const t = .3 + p * .6; tone(82, t, 'sine', .55, 28); noise(t * .8, 'lowpass', 520 + p * 500, .28 + p * .25, 60); },
-    stempel: (n = 1) => { tone(130 + n * 12, .14, 'sine', .45, 52); noise(.02, 'lowpass', 1400, .3); },
+    stempel: (n = 1) => { tone(110, .12, 'sine', .36, 55); stab(leiter(n + 3), .34, .24); },
     // Zählwerk, wert 0..1: steigt mit dem Anteil
-    zaehl: (p = 0) => { noise(.006, 'bandpass', 1500 + p * 1800, .24, 0, 0, 2); tone(180 + p * 160, .018, 'sine', .14); },
-    rekord: () => { klack(1, .75, 'Space'); tone(55, .9, 'sine', .5, 44); tone(220, .5, 'sine', .2, 0, .02); tone(330, .5, 'sine', .17, 0, .1); tone(660, .6, 'sine', .1, 0, .18); noise(.5, 'lowpass', 200, .16, 2200); },
-    unlock: () => { tone(165, .2, 'sine', .3); tone(247, .26, 'sine', .24, 0, .08); }
+    zaehl: (p = 0) => { noise(.005, 'bandpass', 1500 + p * 1800, .16, 0, 0, 2); tone(leiter(Math.round(p * 7)), .035, 'sine', .15); },
+    rekord: () => { klack(.8, .75, 'Space'); tone(55, 1.1, 'sine', .42, 52); [220, 261.6, 329.6, 440, 659.3].forEach((f, i) => stab(f, .34 - i * .02, .5, i * .075)); stab(880, .24, .9, .4); stab(523.3, .16, .9, .4); },
+    unlock: () => { stab(329.6, .32, .24); stab(440, .32, .34, .09); }
   };
   CK.tone = (f, t, type, g, f2, d) => { if (CK.S.cfg.vol) try { tone(f, t, type, g, f2, d); } catch { } };
   // Jeder Spielton heizt oder kühlt die Overheat-Leiste, auch bei ausgeschaltetem Ton. nurTon = true lässt sie in Ruhe.
-  CK.sound = (n, v, nurTon) => { if (!nurTon && CK.hitze) CK.hitze.ton(n, v); if (!CK.S.cfg.vol || !SOUNDS[n]) return; try { SOUNDS[n](v); } catch { } };
+  CK.on('start', () => { folge = 0; });
+  CK.sound = (n, v, nurTon) => { if (n === 'error') folge = 0; if (!nurTon && CK.hitze) CK.hitze.ton(n, v); if (!CK.S.cfg.vol || !SOUNDS[n]) return; try { SOUNDS[n](v); } catch { } };
   // Für Spiele mit eigenen Klängen: gemeinsamer AudioContext und Ausgang (Lautstärke steckt schon drin)
   CK.audio = () => { try { ready(); return { ac, out }; } catch { return null; } };
 
   /* ---------- Musik ----------
-     Ein ruhiger dunkler Puls: Grundschlag, Bass, ein stehender Klang. Je Bereich eigenes Tempo und eigene Tonfolge.
-     Die Hitze (0..1) öffnet den Filter und schaltet leise Zwischenschläge dazu, Overheat zieht das Tempo leicht an. */
+     Ein ruhiger Puls: Grundschlag, Bass, ein weicher Dreiklang. Je Bereich eigenes Tempo und eigene Folge, alles in a-Moll.
+     Die Hitze (0..1) öffnet den Filter und schaltet eine leise Melodie und Zwischenschläge dazu, Overheat zieht das Tempo leicht an. */
   const ORT = {
-    type: { bpm: 104, grund: 33, folge: [0, 0, -4, -2] },
-    click: { bpm: 118, grund: 31, folge: [0, 0, 1, 0] },
-    reflex: { bpm: 122, grund: 34, folge: [0, 0, 3, -2] },
-    mind: { bpm: 84, grund: 36, folge: [0, -4, -5, -2] }
+    type: { bpm: 104, grund: 33, folge: [0, -4, 3, -2] },
+    click: { bpm: 118, grund: 33, folge: [0, 0, 3, 5] },
+    reflex: { bpm: 122, grund: 33, folge: [0, 3, -2, 5] },
+    mind: { bpm: 84, grund: 36, folge: [0, -3, -7, -5] }
   };
   const hz = m => 440 * 2 ** ((m - 69) / 12);
   let M = null; // {ort, luecke, schritt, wann, uhr}
-  const stimme = (f, at, t, typ, g, f2 = 0) => { const o = ac.createOscillator(); o.type = typ; o.frequency.setValueAtTime(f, at); if (f2) o.frequency.exponentialRampToValueAtTime(f2, at + t); o.connect(env(g, at, t, .006)).connect(mus); o.start(at); o.stop(at + t + .02); };
+  const stimme = (f, at, t, typ, g, f2 = 0, weich = .006) => { const o = ac.createOscillator(); o.type = typ; o.frequency.setValueAtTime(f, at); if (f2) o.frequency.exponentialRampToValueAtTime(f2, at + t); o.connect(env(g, at, t, weich)).connect(mus); o.start(at); o.stop(at + t + .02); };
   const rausch = (at, t, typ, f, g) => { const s = ac.createBufferSource(), b = ac.createBiquadFilter(); s.buffer = noiseBuf; s.loop = true; b.type = typ; b.frequency.value = f; s.connect(b).connect(env(g, at, t, .002)).connect(mus); s.start(at, Math.random()); s.stop(at + t + .02); };
   const spiele = (n, at, h, heiss) => { // ein Sechzehntel
-    const { ort, luecke } = M, s = n % 16, takt = Math.floor(n / 16), w = ort.grund + ort.folge[Math.floor(takt / 2) % 4], v = 60 / ort.bpm;
+    const { ort, luecke } = M, s = n % 16, takt = Math.floor(n / 16), w = ort.grund + ort.folge[Math.floor(takt / 2) % 4], v = 60 / ort.bpm, terz = [2, 4, 9].includes(w % 12) ? 3 : 4; // Moll auf d, e, a
     if (s % 8 === 0 || (h > .5 && s % 4 === 0)) stimme(96, at, .15, 'sine', s % 8 ? .3 : .46, 42);
     if (s % 4 === 2 || (h > .35 && s === luecke)) stimme(hz(w), at, v * .42, 'triangle', .3);
-    if (s === 0 && takt % 2 === 0) { stimme(hz(w + 12), at, v * 7.6, 'sine', .1); stimme(hz(w + 19), at, v * 7.6, 'sine', .06); }
+    if (s === 0 && takt % 2 === 0) for (const [k, g] of [[12, .1], [24, .07], [24 + terz, .05], [31, .05]]) stimme(hz(w + k), at, v * 7.8, 'sine', g, 0, v * .8);
+    if (h > .2 && [0, 3, 6, 10, 12].includes(s)) stimme(hz(w + [24, 31, 36, 24 + terz, 31][(s + takt) % 5]), at, v * .9, 'sine', .05 + h * .06);
     if (h > .3 && s % 4 === 2) rausch(at, .018, 'highpass', 6500, .035 + h * .03);
     if (h > .65 && s % 2) rausch(at, .01, 'highpass', 7500, .03);
     if (heiss && s % 8 === 4) { stimme(hz(w + 24), at, v * .5, 'sine', .09); rausch(at, .05, 'bandpass', 1300, .08); }

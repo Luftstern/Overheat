@@ -30,7 +30,7 @@
       start() { if (!alive() || me.state === 'playing') return; me.state = 'playing'; me.t0 = performance.now(); document.body.classList.add('playing'); if (me.typing && innerWidth < 760 || innerHeight < 480) $('.stage').scrollIntoView({ block: 'start' }); emit('start', { g, opts: ctx.opts, play: me.play }); },
       countdown(fn, n = 3) {
         ctx.start(); const o = h('<div class="cdown" aria-live="assertive"><b></b></div>'); el.append(o); clean(() => o.remove());
-        const step = i => { if (!i) { o.remove(); CK.sound('go'); return fn(); } o.replaceChildren(h(`<b>${i}</b>`)); CK.sound('count'); ctx.after(() => step(i - 1), 600); }; step(n);
+        const step = i => { if (!i) { o.remove(); CK.sound('go'); return fn(); } const b = h(`<b>${i}</b>`); o.replaceChildren(b); if (CK.fx) CK.fx.pop(b, 4); CK.sound('count', i); ctx.after(() => step(i - 1), 600); }; step(n);
       },
       finish(r) { if (alive() && me.state !== 'result' && me.state !== 'taken') finish(r); },
       restart() { if (alive()) mount(); },
@@ -38,6 +38,8 @@
       typer: o => typer(ctx, o)
     };
     paintHead(); g.mount(ctx);
+    // Mit Enter oder Tab neu gestartet: der Startknopf bekommt den Fokus, das nächste Enter legt los. Erst beim Loslassen, sonst startet eine gehaltene Taste gleich mit.
+    on(document, 'keyup', e => { if ((e.key === 'Enter' || e.key === 'Tab') && me.state === 'idle' && document.activeElement.matches('body,.typer')) { const b = $('.btn.go:enabled', el); if (b) b.focus({ preventScroll: true }); } });
   };
 
   /* Texteingabe für PC und Handy: unsichtbares Eingabefeld, meldet einzelne Zeichen. */
@@ -66,11 +68,15 @@
     return { focus, input: inp };
   };
 
-  // Verlauf: eine Säule je Runde, Höhe und Farbe = Anteil am Rekord
-  const spark = (g, hist, best) => {
-    if (hist.length < 2) return '';
-    const teil = s => Math.max(.02, Math.min(1, g.better === 'low' ? (s > 0 ? best / s : 1) : best > 0 ? s / best : 1));
-    return `<div class="verlauf"><div class="saeulen" role="img" aria-label="${T('Verlauf der letzten Runden', 'Results of recent rounds')}">${hist.map(x => { const v = teil(x.s); return `<i style="height:${(v * 100).toFixed(1)}%;background:${CK.heat ? CK.heat(.16 + v * v * .84) : 'var(--acc)'}"></i>`; }).join('')}</div><p class="mute">${T(`Letzte ${hist.length} Runden, volle Höhe ist dein Rekord`, `Last ${hist.length} rounds, full height is your record`)}</p></div>`;
+  // Verlauf: ein Punkt je Runde, oben ist immer besser. Die Linie ist der Rekord, bei einem neuen Rekord der alte. Zeigen oder Antippen nennt die einzelne Runde.
+  const verlauf = (g, hist, linie, neu) => {
+    const n = hist.length, v = hist.map(x => x.s); if (n < 2) return null;
+    const lo = Math.min(linie, ...v), hi = Math.max(linie, ...v), y = s => lo === hi ? 50 : (g.better === 'low' ? s - lo : hi - s) / (hi - lo) * 100, x = i => i / (n - 1) * 100;
+    const satz = T(`Letzte ${n} Runden, oben ist besser`, `Last ${n} rounds, higher up is better`), name = `${neu ? T('Alter Rekord', 'Old record') : T('Rekord', 'Record')} ${fmt(g, linie)}`;
+    const el = h(`<div class="verlauf"><div class="vfeld" role="img" aria-label="${esc(`${satz}. ${name}. ${T('Diese Runde', 'This round')} ${fmt(g, v[n - 1])}`)}"><div><s style="top:${y(linie)}%"><b>${esc(name)}</b></s><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${v.map((s, i) => `${x(i).toFixed(2)},${y(s).toFixed(2)}`).join(' ')}"/></svg>${v.map((s, i) => `<i style="left:${x(i)}%;top:${y(s)}%"></i>`).join('')}</div></div><p class="mute"></p></div>`);
+    const feld = $('.vfeld', el), innen = feld.firstElementChild, punkte = [...feld.querySelectorAll('i')], p = $('p', el), zeig = k => { punkte.forEach((e, i) => e.classList.toggle('an', i === k)); p.textContent = k < 0 ? satz : `${k === n - 1 ? T('Diese Runde', 'This round') : k === n - 2 ? T('Vorige Runde', 'Previous round') : T(`Vor ${n - 1 - k} Runden`, `${n - 1 - k} rounds ago`)}: ${fmt(g, v[k])}`; };
+    feld.onpointermove = feld.onpointerdown = e => { const r = innen.getBoundingClientRect(); zeig(Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left) / r.width * (n - 1))))); };
+    feld.onpointerleave = () => zeig(-1); zeig(-1); return el;
   };
   // Einschätzung gegenüber dem Richtwert für geübte Spieler (1 = erreicht)
   const GRADES = [[1.5, T('Weit über dem Richtwert', 'Far above the target')], [1.15, T('Über dem Richtwert', 'Above the target')], [1, T('Richtwert geschafft', 'Target reached')], [.8, T('Knapp unter dem Richtwert', 'Just below the target')], [.5, T('Über der Hälfte', 'Past halfway')], [0, T('Unter der Hälfte', 'Below halfway')]];
@@ -80,23 +86,29 @@
     const v = games.filter(x => x !== g && x.par).map(x => ({ x, w: CK.plays(x) + (x.group === g.group ? 0 : 3) + Math.random() * 4 })).sort((a, b) => a.w - b.w);
     return v[0] && v[0].x;
   };
+  // Medaillen auf der Skala: [Nummer, Anteil am Richtwert, nötiger Wert]. Gerundet wie CK.nextMedal; mehr als 100 % geht nicht.
+  const stufen = (g, par) => [[1, .5], [2, .8], [3, 1], [4, 1.3]].map(([i, q]) => {
+    let s = g.better === 'low' ? par / q : par * q; if (Number.isInteger(par) && (par >= 10 || g.id === 'sequenz' || g.id === 'zahlen')) s = g.better === 'low' ? Math.floor(s) : Math.ceil(s - 1e-9);
+    return [i, q, s];
+  }).filter(x => !(/%$/.test(fmt(g, x[2])) && x[2] > 100));
+  // Abstand zweier Werte als Text, leer wenn er gerundet null ist. Aus „Level 3“ wird „3 Level“, aus „1 Platten“ nur „1“.
+  const abstand = (g, a, b) => { const t = fmt(g, Math.abs(a - b)), z = (/\d[\d.,:]*/.exec(t) || [''])[0]; return !/[1-9]/.test(z) ? '' : /^\D/.test(t) ? T(`${z} ${t.replace(/\d.*/, '').trim()}`, z) : z === '1' ? z : t; };
   // Ein Satz, der zur nächsten Runde lockt: knapp am Rekord vorbei, besser als sonst oder schlicht der Rekord
   const verdict = (g, res, rec) => {
     if (res.isNew) return ''; if (res.first) return T('Dein erster Wert.', 'Your first score.');
     const a = res.score, b = rec.best, off = b ? Math.abs(a - b) / Math.abs(b) * 100 : 100;
     if (a === b) return T('Genau dein Rekord.', 'Exactly your record.');
-    if (off <= 12) return `<b>${T(`${num(Math.max(1, off))} % bis zum Rekord.`, `${num(Math.max(1, off))} % short of your record.`)}</b>`;
+    if (off <= 12) { const d = abstand(g, a, b); return `<b>${d ? T(`Noch ${esc(d)} bis zum Rekord.`, `${esc(d)} short of your record.`) : T('Haarscharf am Rekord vorbei.', 'Just short of your record.')}</b>`; }
     const old = rec.hist.slice(0, -1), worse = old.filter(x => better(g, a, x.s)).length;
     return old.length >= 5 && worse / old.length >= .6 ? `${T(`Besser als ${num(worse / old.length * 100)} % deiner letzten Runden.`, `Better than ${num(worse / old.length * 100)} % of your recent rounds.`)}` : '';
   };
   const harder = (g, o) => { const l = g.level; if (!l) return null; const i = l.values.findIndex(v => v[0] === o[l.id]); return l.values[i + 1] || null; };
   const split = t => { const m = /^(.*\d\S*)\s+(\D+)$/.exec(t); return m ? `${esc(m[1])}<small>${esc(m[2])}</small>` : esc(t); };
   const breite = t => { const m = /^(.*\d\S*)\s+(\D+)$/.exec(t); return m ? (m[1].length + .7 + m[2].length * .32).toFixed(1) : t.length; }; // in Zeichen, die Einheit steht klein daneben
-  // Zahl zählt hoch
-  const countUp = (el, g, to, fertig) => {
-    const ende = fertig;
-    if (calm() || document.hidden) return ende(); const from = g.better === 'low' ? to * 2 : 0, t0 = performance.now(), ms = 620; let tick = 0;
-    const f = t => { if (!el.isConnected) return; const p = Math.min(1, Math.max(0, t - t0) / ms), e = 1 - (1 - p) ** 3; el.innerHTML = split(fmt(g, p === 1 ? to : from + (to - from) * e)); if (p < 1) { if (t - tick > 55 + p * 60) { tick = t; CK.sound('zaehl', e); } requestAnimationFrame(f); } else ende() };
+  // Zahl zählt hoch, lauf(0..1) bewegt die Skala im selben Takt
+  const countUp = (el, g, to, lauf, fertig) => {
+    if (calm() || document.hidden) { lauf(1, true); return fertig(); } const from = g.better === 'low' ? to * 2 : 0, t0 = performance.now(), ms = 620; let tick = 0;
+    const f = t => { if (!el.isConnected) return; const p = Math.min(1, Math.max(0, t - t0) / ms), e = 1 - (1 - p) ** 3; el.innerHTML = split(fmt(g, p === 1 ? to : from + (to - from) * e)); lauf(e); if (p < 1) { if (t - tick > 55 + p * 60) { tick = t; CK.sound('zaehl', e); } requestAnimationFrame(f); } else fertig(); };
     f(t0); requestAnimationFrame(f);
   };
   /* r = {score, facts:[[label, wert]], extra?:Element, note?:string, valid?:false} */
@@ -123,22 +135,31 @@
   };
 
   const showResult = (me, r, res, rec) => {
-    const { g, valid: ok } = res, next = suggest(g), up = ok && res.ratio >= .8 && !me.play && harder(g, me.opts), par = parOf(g, res.variant), lv = CK.level(), med = ok && par && CK.medalOf && CK.MEDALS ? CK.medalOf(res.ratio) : 0;
-    // Skala: rechts steht der höhere von Richtwert und Rekord, die Runde füllt sie bis zu ihrem Wert
-    const rq = ok && par ? ratio(g, rec.best, res.variant) : 0, oben = Math.max(1, rq), wo = v => Math.max(0, Math.min(1, v / oben)), rel = ok ? par ? wo(res.ratio) : 1 : 0;
+    const { g, valid: ok } = res, next = suggest(g), up = ok && res.ratio >= .8 && !me.play && harder(g, me.opts), par = parOf(g, res.variant), lv = CK.level(), med = ok && par && CK.medalOf && CK.MEDALS ? CK.medalOf(res.ratio) : 0, titel = esc(g.scoreLabel || T('Ergebnis', 'Result'));
+    // Skala: Marken für die Medaillen, rechts endet sie bei der letzten Medaille oder beim Rekord. Darunter der Rekord vor dieser Runde.
+    const st = ok && par ? stufen(g, par) : [], rq = ok && par ? ratio(g, rec.best, res.variant) : 0, oben = Math.max(1, rq, ...st.map(x => x[1])), wo = v => Math.max(0, Math.min(1, v / oben)), alt = res.isNew ? ratio(g, res.old, res.variant) : rq;
     const marke = (cls, v, t) => `<span class="${cls}${wo(v) > .72 ? ' re' : wo(v) < .2 ? ' li' : ''}" style="left:${(wo(v) * 100).toFixed(2)}%">${t}</span>`;
+    const ziel = CK.MEDALS && st.find(x => x[1] > rq + 1e-9), fehlt = ziel && abstand(g, ziel[2], r.score), neu = res.isNew && abstand(g, r.score, res.old);
     const el = h(`<div class="result${res.isNew ? ' rekord' : ''}">
-      <div class="haupt"><h2 class="titel">${res.isNew ? T('Neuer Rekord', 'New record') : esc(g.scoreLabel || T('Ergebnis', 'Result'))}</h2><div class="oben"><div class="wert"><div class="score"${Number.isFinite(r.score) ? ` style="--n:${breite(fmt(g, r.score))}"` : ''}>${Number.isFinite(r.score) ? split(fmt(g, r.score)) : '–'}</div></div></div>
-        <div class="acts"><button class="btn go" id="again" disabled>${T('Nochmal', 'Again')}</button>${up ? `<button class="btn" id="harder" disabled>${T(`Stufe ${esc(up[1])}`, `Try ${esc(up[1])}`)}</button>` : ''}${next && !me.play ? `<button class="btn ghost" id="nextgame" disabled>${T('Weiter mit', 'Next:')} ${esc(next.name)}</button>` : ''}<button class="btn ghost" id="tohome" disabled>${T('Alle Spiele', 'All games')}</button></div>
+      <div class="haupt"><h2 class="titel">${titel}</h2><div class="oben"><div class="wert"><div class="score"${Number.isFinite(r.score) ? ` style="--n:${breite(fmt(g, r.score))}"` : ''}>${Number.isFinite(r.score) ? split(fmt(g, r.score)) : '–'}</div></div></div>
+        ${ok && par ? `<div class="pegel">${CK.MEDALS ? st.filter(x => oben < 1.6 || x[1] > 1).map(x => marke('zm', x[1], esc(CK.MEDALS[x[0]]))).join('') : ''}<div class="eskala" role="img" aria-label="${T(`${num(res.ratio * 100)} % vom Richtwert`, `${num(res.ratio * 100)} % of the target`)}"><i></i>${st.map(x => `<u style="left:${wo(x[1]) * 100}%"></u>`).join('')}${res.first ? '' : `<s style="left:${wo(alt) * 100}%"></s>`}</div>${res.first ? '' : marke('zb', alt, `${res.isNew ? T('Vorher', 'Before') : T('Rekord', 'Record')} ${esc(fmt(g, res.isNew ? res.old : rec.best))}`)}${ziel ? `<p class="ziel"><b>${esc(CK.MEDALS[ziel[0]])}</b> ${T('ab', 'at')} ${esc(fmt(g, ziel[2]))}${fehlt ? T(`, dir fehlen ${esc(fehlt)}`, `, ${esc(fehlt)} to go`) : ''}</p>` : ''}</div>` : ''}
+        <div class="acts"><button class="btn go" id="again" disabled>${T('Nochmal', 'Again')}${me.play && me.play.noRestart ? '' : '<kbd aria-hidden="true">Enter</kbd>'}</button>${up ? `<button class="btn" id="harder" disabled>${T(`Stufe ${esc(up[1])}`, `Try ${esc(up[1])}`)}</button>` : ''}${next && !me.play ? `<button class="btn ghost" id="nextgame" disabled>${T('Weiter mit', 'Next:')} ${esc(next.name)}</button>` : ''}<button class="btn ghost" id="tohome" disabled>${T('Alle Spiele', 'All games')}</button></div>
         <div class="facts">${res.facts.map(([a, b]) => `<div><b>${esc(b)}</b>${esc(a)}</div>`).join('')}</div>
-        ${ok && par ? `<div class="pegel">${marke('zr', 1, `${T('Richtwert', 'Target')} ${esc(fmt(g, par))}`)}<div class="eskala" role="img" aria-label="${T(`${num(res.ratio * 100)} % vom Richtwert`, `${num(res.ratio * 100)} % of the target`)}"><i style="--p:${rel}"></i><s style="left:${wo(1) * 100}%"></s></div>${marke('zb', rq, `${T('Rekord', 'Record')} ${esc(fmt(g, rec.best))}`)}</div>` : ''}
-        <div class="text">${res.isNew ? `<p class="new">${T(`Vorher ${esc(fmt(g, res.old))}`, `Was ${esc(fmt(g, res.old))}`)}</p>` : ''}${ok ? `<p class="fazit">${verdict(g, res, rec)}</p>${par ? `<p>${grade(res.ratio)}${med ? `, ${esc(CK.MEDALS[med])}` : ''}</p>` : ''}<p class="ertrag"><b class="heat">+${num(res.xp)} ${HEAT}</b> ${T(`noch ${num(lv.need - lv.have)} bis Level ${lv.l + 1}`, `${num(lv.need - lv.have)} to level ${lv.l + 1}`)}</p>` : `<p class="fazit">${T('Diese Runde zählt nicht.', 'This round does not count.')}</p>`}${r.note ? `<p class="note">${esc(r.note)}</p>` : ''}</div></div>
-      <div class="rside"><div class="extra"></div>${ok && par ? spark(g, rec.hist.slice(-30), rec.best) : ''}<div class="top5" hidden></div></div></div>`);
+        <div class="text">${res.isNew ? `<p class="new">${neu ? T(`${esc(neu)} besser als dein alter Rekord`, `${esc(neu)} better than your old record`) : T(`Vorher ${esc(fmt(g, res.old))}`, `Was ${esc(fmt(g, res.old))}`)}</p>` : ''}${ok ? `<p class="fazit">${verdict(g, res, rec)}</p>${par ? `<p>${grade(res.ratio)}${med ? `, ${esc(CK.MEDALS[med])}` : ''}</p>` : ''}<p class="ertrag"><b class="heat">+${num(res.xp)} ${HEAT}</b> ${T(`noch ${num(lv.need - lv.have)} bis Level ${lv.l + 1}`, `${num(lv.need - lv.have)} to level ${lv.l + 1}`)}</p>` : `<p class="fazit">${T('Diese Runde zählt nicht.', 'This round does not count.')}</p>`}${r.note ? `<p class="note">${esc(r.note)}</p>` : ''}</div></div>
+      <div class="rside"><div class="extra"></div><div class="top5" hidden></div></div></div>`);
     const ex = $('.extra', el); if (r.extra) ex.append(r.extra);
     for (const f of CK.resultExtras) { try { const x = f(res); if (x) ex.append(x); } catch (e) { console.error(e); } }
+    const vl = ok && par && verlauf(g, rec.hist.slice(-30), res.isNew ? res.old : rec.best, res.isNew); if (vl) ex.after(vl);
     if (!ex.children.length) ex.remove(); if (!res.facts.length) $('.facts', el).remove();
     const stage = $('.stage'); stage.replaceChildren(el); if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView();
-    if (ok) countUp($('.score', el), g, r.score, () => { if (el.isConnected && res.isNew && !calm()) CK.sound('rekord'); });
+    // Ablauf: Zahl und Skala laufen gemeinsam, jede erreichte Medaille rastet mit einem Ton ein, der Rest erscheint nacheinander, zuletzt der Rekord.
+    if (CK.fx) CK.fx.rein([...el.querySelectorAll('.facts>div,.ziel,.text>p'), ...el.querySelectorAll('.extra>*,.verlauf')], 60);
+    const fuell = $('.eskala i', el), namen = [...el.querySelectorAll('.pegel .zm')], hoch = st.filter(x => res.ratio >= x[1] - 1e-9); let da = 0;
+    const lauf = (e, still) => {
+      if (!fuell) return; const q = res.ratio * e; fuell.style.width = wo(q) * 100 + '%';
+      while (da < hoch.length && (e === 1 || q >= hoch[da][1])) { const m = namen[namen.length - st.length + da]; if (m) m.classList.add('an'); if (!still) { CK.sound('stempel', hoch[da][0], true); if (m && CK.fx) CK.fx.pop(m, 2); } da++; }
+    };
+    if (ok) countUp($('.score', el), g, r.score, lauf, () => { const j = $('.vfeld i:last-child', el); if (CK.fx) CK.fx.pop(j, 12); if (!res.isNew) return; el.classList.add('da'); $('.titel', el).textContent = T('Neuer Rekord', 'New record'); if (!calm()) CK.sound('rekord'); });
     // Kurz gesperrt, damit Weiterklicken nach Spielende nichts auslöst.
     setTimeout(() => { if (cur === me) el.querySelectorAll('button').forEach(b => b.disabled = false); }, 700);
     $('#again', el).onclick = () => mount(); $('#tohome', el).onclick = () => CK.go('spiele');
@@ -220,23 +241,28 @@
   .cdown b{font:500 clamp(90px,15vw,150px)/1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
 
   .stage>.result{flex:1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:34px clamp(30px,5vw,72px);align-content:start;padding:clamp(6px,2vh,24px) 0 30px;animation:blende .16s ease-out}
-  .result .haupt{display:grid;gap:22px;align-content:start}.result .titel{margin:0;font-size:17px;color:var(--mute);font-weight:400}.result.rekord .titel{color:var(--acc);font-weight:500}
-  .result .oben{margin-top:-18px}.result .wert{container-type:inline-size}
-  .result .score{font:500 min(clamp(72px,13vh,120px),calc(150cqw/var(--n,6)))/1.1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}.result.rekord .score{color:var(--acc)}
+  .result .haupt{display:grid;gap:22px;align-content:start}.result .titel{margin:0;font-size:17px;line-height:26px;color:var(--mute);font-weight:400}.result.da .titel{color:var(--acc);font-weight:500;font-size:20px}
+  .result .oben{margin-top:-18px}.result .wert{container-type:inline-size;position:relative}
+  .result.da .wert::after{content:"";position:absolute;inset:0;background:var(--acc);transform:scaleX(0);animation:wisch .44s var(--ease)}.result.da .score{color:var(--acc);animation:umfaerben .44s}
+  @keyframes wisch{0%{transform:scaleX(0);transform-origin:left}45%{transform:none;transform-origin:left}46%{transform:none;transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}@keyframes umfaerben{0%,45%{color:var(--ink)}46%{color:var(--acc)}}
+  .result .score{font:500 min(clamp(72px,13vh,120px),calc(150cqw/var(--n,6)))/1.1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
   .result .score small{font-size:.35em;font-weight:400;margin-left:.3em;color:var(--mute)}
   .result .facts{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px clamp(24px,3vw,44px)}
   .result .facts div{color:var(--mute);font-size:15px;text-align:left}
   .result .facts b{display:block;font:500 26px/1.2 var(--display);font-variant-numeric:tabular-nums;color:var(--ink)}
-  .pegel{position:relative;padding:26px 0;font-size:14px;color:var(--mute)}.pegel>span{position:absolute;white-space:nowrap;transform:translateX(-50%)}.pegel .re{transform:translateX(-100%)}.pegel .li{transform:none}.pegel .zr{top:0}.pegel .zb{bottom:0;color:var(--ink)}
-  .eskala{position:relative;height:6px;border-radius:3px;background:var(--line)}.eskala i{position:absolute;inset:0 auto 0 0;width:calc(var(--p)*100%);border-radius:3px;background:var(--acc)}
-  .eskala s{position:absolute;top:-5px;height:16px;width:2px;margin-left:-2px;background:var(--ink)}
+  .pegel{position:relative;padding-top:26px;font-size:14px;color:var(--mute)}.pegel>span{position:absolute;white-space:nowrap;transform:translateX(-50%)}.pegel .re{transform:translateX(-100%)}.pegel .li{transform:none}.pegel .zm{top:0}.pegel .zm.an{color:var(--ink)}.pegel .zb{top:37px}.pegel .ziel{margin-top:32px;font-size:16px}.pegel:has(>.zb:last-child){padding-bottom:26px}.eskala+.ziel{margin-top:12px}.ziel b{color:var(--ink)}
+  .eskala{position:relative;height:8px;border-radius:2px;background:var(--line);overflow:clip;overflow-clip-margin:6px}.eskala i{position:absolute;inset:0 auto 0 0;width:0;border-radius:2px;background:var(--acc)}
+  .eskala :is(s,u){position:absolute;top:0;height:8px;width:2px;margin-left:-2px;background:var(--bg)}.eskala u[style="left:100%"]{display:none}.eskala s{top:-3px;height:14px;background:var(--ink)}
   .result .text{display:grid;gap:3px;color:var(--mute)}.result .text p{margin:0}.result .new{color:var(--ink)}.result .fazit{color:var(--ink)}.fazit:empty{display:none}.ertrag .heat{color:var(--ink);margin-right:.35em}
-  .result .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0}.result #again{padding-inline:28px}
-  .rside{display:grid;gap:30px;align-content:start}.rside:empty{display:none}.result .extra{display:grid;gap:20px}
-  .verlauf p{margin:10px 0 0;font-size:14px}.saeulen{display:flex;align-items:flex-end;gap:3px;height:110px}.saeulen i{flex:0 1 20px;min-width:3px;border-radius:2px 2px 0 0}
+  .result .acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0}.result #again{padding-inline:18px;gap:9px}#again kbd{background:none;color:inherit;padding:0;opacity:.75}@media(pointer:coarse){#again kbd{display:none}}.result .acts .btn{transition:opacity .12s}
+  .rside{display:grid;gap:30px;align-content:start}.rside:empty{display:none}.result .extra{display:contents}.rside .d-knopf{order:1}.top5{order:2}
+  .vfeld{height:150px;padding:26px 7px 8px;touch-action:pan-y;border-bottom:1px solid var(--line)}.vfeld>div{position:relative;height:100%}.vfeld svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.vfeld polyline{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.6}
+  .vfeld i{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--mute)}.vfeld i.an{background:var(--ink)}.vfeld i:last-child{width:12px;height:12px;margin:-6px;background:var(--acc)}.vfeld i.an:last-child{outline:2px solid var(--ink)}
+  .vfeld s{position:absolute;left:-7px;right:-7px;border-top:1px dashed var(--ink);text-decoration:none}.vfeld s b{position:absolute;left:0;bottom:3px;font-weight:400;font-size:14px;line-height:1.3;color:var(--ink);background:var(--bg);padding-right:6px;white-space:nowrap}
+  .verlauf p{margin:8px 0 0;font-size:14px;font-variant-numeric:tabular-nums}.saeulen i{border-radius:2px 2px 0 0}
   .top5 h2{font-size:17px;margin:0 0 6px}.top5 ol{list-style:none;margin:0;padding:0}.top5 li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line);color:var(--mute)}.top5 li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.top5 i{font-style:normal;min-width:1.2em}.top5 b{color:var(--ink);font-variant-numeric:tabular-nums}.top5 :is(img,svg){width:28px;height:28px;border-radius:var(--r1)}.top5 .me :is(span,b){color:var(--acc)}
   @media(max-width:900px){.stage>.result{grid-template-columns:minmax(0,1fr)}.optbtn{display:block;max-width:100%;padding-left:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.optbtn::after{content:"";display:inline-block;width:6px;height:6px;margin:0 3px 3px 9px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}.optbtn[aria-expanded=true]{color:var(--ink)}.optbtn[aria-expanded=true]::after{transform:rotate(-135deg);margin-bottom:-1px}.weitere{display:none;flex:0 0 100%;flex-wrap:wrap;gap:0 20px}.opts.auf .weitere{display:flex}}
   @media(max-width:900px),(pointer:coarse){.play>.foot{display:none}}
   @media(max-width:760px){.ghead h1{font-size:24px}.ghead p{font-size:15px}.stage{scroll-margin-top:8px}.stage>.result{gap:28px}.result .btn.go{flex:1 1 100%}#voll{display:none}}
-  @media(max-height:480px) and (orientation:landscape){.play .ghead p{display:none}.ghead{padding-top:4px}.ghead h1{font-size:20px}.play .opts{margin-bottom:4px}.stage{scroll-margin-top:4px}#tohome{display:inline-flex}.stage>.result{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);padding-top:4px;gap:18px 30px}.result .haupt{gap:12px}.result .score{font-size:min(64px,calc(145cqw/var(--n,6)))}}`);
+  @media(max-height:480px) and (orientation:landscape){.play .ghead p{display:none}.ghead{padding-top:4px}.ghead h1{font-size:20px}.play .opts{margin-bottom:4px}.stage{scroll-margin-top:4px}#tohome{display:inline-flex}.stage>.result{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);padding-top:4px;gap:18px 30px}.result .haupt{gap:12px}.result .acts{order:-1}.result :is(.titel,.oben){order:-2}.result .score{font-size:min(64px,calc(145cqw/var(--n,6)))}}`);
 }

@@ -1,4 +1,4 @@
-// Aufruf: node tests/kontrast.js [palette,palette] – misst den Kontrast aller sichtbaren Texte (ab 4,5, große ab 3) in allen zehn Paletten auf Seiten und einigen Spielen.
+// Aufruf: node tests/kontrast.js [palette,palette] – misst den Kontrast aller sichtbaren Texte (ab 4,5, große ab 3) in allen zwölf Paletten auf Seiten und einigen Spielen.
 const { chromium } = require('playwright'), url = 'file://' + require('path').resolve(__dirname, '../index.html'); let bad = 0;
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1366, height: 900 } }); await p.goto(url); await p.waitForFunction(() => window.CK && document.querySelector('#app>*'));
