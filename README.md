@@ -67,3 +67,4 @@ Listener und Timer nur über `ctx`, dann räumt der Kern sie weg. Aufgaben nur m
 - `node tests/kontrast.js [palette,palette]`: Textkontrast aller Seiten und einiger Spiele in allen zwölf Paletten
 - `node tests/reste.js`: keine Wörter der alten Inselwelt in sichtbaren Texten
 - `node tests/ueben.js`: Übungsrunde im Tipptest ändert keine Rekorde
+- `node tests/tastentest.js`: Tastaturgrößen und abgewählte Tasten im Tastentest

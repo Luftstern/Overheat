@@ -296,6 +296,7 @@ CK.feel = (() => {
   .g-tastentest .k{position:absolute;padding:2px}
   .g-tastentest .k i{display:grid;place-items:center;height:100%;border-radius:var(--r1);background:var(--deep);color:var(--ink);font:400 14px/1 var(--ui);white-space:nowrap}
   .g-tastentest .k.ok i{background:var(--acc);color:var(--acci)}.g-tastentest .k.on i{background:var(--ink);color:var(--bg)}.g-tastentest .k.lang i{background:var(--err);color:var(--bg)}
+  .g-tastentest .k{cursor:pointer}.g-tastentest .k.weg i{background:none;color:var(--mute);opacity:.45;box-shadow:inset 0 0 0 1px var(--mute)}.g-tastentest .k.weg:hover i{opacity:1}
   .g-tastentest .diag{display:grid;grid-template-columns:max-content minmax(0,1fr);margin:0 0 4px;font-size:15px;line-height:1.4}.g-tastentest .diag>*{margin:0;padding:5px 0;border-bottom:1px solid var(--line)}.g-tastentest .diag dt{color:var(--mute);padding-right:24px}.g-tastentest .diag dd{overflow-wrap:anywhere}.g-tastentest .diag .warn{color:var(--err)}
   .g-tastentest .ent i{clip-path:polygon(0 0,100% 0,100% 100%,16.7% 100%,16.7% 50%,0 50%)}
   .g-tastentest .k i::after{content:attr(data-l)}.g-tastentest .ent i::after{padding-left:17%}
@@ -324,31 +325,37 @@ CK.feel = (() => {
     [['NumLock', 'Num'], ['NumpadDivide', '÷'], ['NumpadMultiply', '×'], ['NumpadSubtract', '−']],
     [['Numpad7', 7], ['Numpad8', 8], ['Numpad9', 9], ['NumpadAdd', '+', 1, '+', 2]], [['Numpad4', 4], ['Numpad5', 5], ['Numpad6', 6]],
     [['Numpad1', 1], ['Numpad2', 2], ['Numpad3', 3], ['NumpadEnter', '↵', 1, '↵', 2]], [['Numpad0', 0, 2], ['NumpadDecimal', T(',', '.')]]];
+  // Bauformen: was gegenüber der vollen Tastatur fehlt. Abweichungen klickt man einzeln an.
+  const codes = l => l.flat().filter(Array.isArray).map(k => k[0]), nurNum = codes(NUM), OHNE = [[T('Voll', 'Full'), []], [T('Ohne Ziffernblock', 'No number pad'), nurNum], ['75 %', [...nurNum, 'PrintScreen', 'ScrollLock', 'Pause', 'Insert', 'MetaRight', 'ContextMenu']], ['60 %', [...nurNum, ...codes(NAV), ...codes([MAIN[0]]).slice(1), 'Backquote']]]; // bei 60 % sitzt Esc auf dem Platz von ^
   const block = (cls, w, rows) => `<div class="blk ${cls}" style="width:calc(var(--u)*${w})">${rows.map((r, y) => { let x = 0; return r.map(k => { if (typeof k === 'number') { x += k; return ''; } const [c, l, kw = 1, s = l, kh = 1] = k, H = 6.25, top = y ? y + .25 : 0, o = `<div class="k${c === 'Enter' ? ' ent' : ''}" data-c="${c}" style="left:${x / w * 100}%;top:${top / H * 100}%;width:${kw / w * 100}%;height:${kh / H * 100}%"><i data-l="${CK.esc(l)}" data-s="${CK.esc(s)}"></i></div>`; x += kw; return o; }).join(''); }).join('')}</div>`;
 
   CK.game({
     id: 'tastentest', key: 'O', name: T('Tastentest', 'Key Tester'), group: 'type', tags: ['tool'], desc: T('Gehen alle Tasten?', 'Do all keys work?'),
-    how: T('Drück jede Taste einmal. Getestete Tasten bleiben farbig. Auch Tab und Esc werden hier getestet. Zurück kommst du über den Knopf oder wenn du Esc gedrückt hältst.', 'Press every key once. Tested keys stay coloured. Tab and Esc are tested here too. Use the button or hold Esc to go back.'),
+    how: T('Wähl deine Tastaturgröße und drück jede Taste einmal. Getestete Tasten bleiben farbig. Auch Tab und Esc werden hier getestet. Zurück kommst du über den Knopf oder wenn du Esc gedrückt hältst.', 'Pick your keyboard size and press every key once. Tested keys stay coloured. Tab and Esc are tested here too. Use the button or hold Esc to go back.'),
     icon: '<rect x="3" y="12" width="42" height="26" rx="4"/><path d="M10 20h2M18 20h2M26 20h2M10 31h2M18 31h12M36 31h2M33 21l3 3 6-7"/>',
     better: 'high',
     mount(ctx) {
       const foot = $('.foot'); if (foot) foot.hidden = true;
-      ctx.el.innerHTML = `<div class="hud"><div><b data-n></b>${T('getestet', 'tested')}</div><div><b data-h>0</b>${T('gehalten', 'held')}</div><div><b data-m>0</b>${T('max. gleichzeitig', 'max at once')}</div><div class="lastk"><b data-l>–</b><span data-c>${T('Letzte Taste', 'Last key')}</span></div></div>${touch ? `<p class="need">${T('Dafür brauchst du eine echte Tastatur, zum Beispiel per Bluetooth oder USB.', 'You need a real keyboard for this, for example over Bluetooth or USB.')}</p>` : ''}<div class="wrap"><div class="kb" role="img" aria-label="${T('Gezeichnete Tastatur', 'Drawing of a keyboard')}">${block('main', 15, MAIN)}${block('nav', 3, NAV)}${block('num', 4, NUM)}</div></div><dl class="diag">${[['held', T('Gerade gedrückt', 'Pressed now')], ['combo', T('Meiste gleichzeitig', 'Most at once')], ['klemmt', T('Klemmt vielleicht', 'Possibly stuck')], ['prellt', T('Löst doppelt aus', 'Fires twice')], ['offen', T('Noch offen', 'Still to test')]].map(([k, l]) => `<dt>${l}</dt><dd data-${k}></dd>`).join('')}</dl><div class="acts"><button class="btn go" data-home>${T('Zur Startseite', 'Back to start')}</button><button class="btn" data-reset>${T('Zurücksetzen', 'Reset')}</button></div><p class="notes">${T('Halte mehrere Tasten zugleich: Fehlt eine unter „Gerade gedrückt“, kann deine Tastatur diese Kombination nicht. Tasten wie Druck, Windows oder Fn behält das System manchmal für sich, dann bleiben sie hier grau.', 'Hold several keys together: if one is missing under “Pressed now”, your keyboard cannot do that combination. The system sometimes keeps keys like Print Screen, Windows or Fn for itself, so they may stay grey here.')}</p>`;
+      ctx.el.innerHTML = `<div class="hud"><div><b data-n></b>${T('getestet', 'tested')}</div><div><b data-h>0</b>${T('gehalten', 'held')}</div><div><b data-m>0</b>${T('max. gleichzeitig', 'max at once')}</div><div class="lastk"><b data-l>–</b><span data-c>${T('Letzte Taste', 'Last key')}</span></div></div>${touch ? `<p class="need">${T('Dafür brauchst du eine echte Tastatur, zum Beispiel per Bluetooth oder USB.', 'You need a real keyboard for this, for example over Bluetooth or USB.')}</p>` : ''}<div class="tabs" role="group" aria-label="${T('Tastaturgröße', 'Keyboard size')}">${OHNE.map(([n], i) => `<button type="button" data-form="${i}">${n}</button>`).join('')}</div><div class="wrap"><div class="kb" role="group" aria-label="${T('Gezeichnete Tastatur', 'Drawing of a keyboard')}">${block('main', 15, MAIN)}${block('nav', 3, NAV)}${block('num', 4, NUM)}</div></div><dl class="diag">${[['held', T('Gerade gedrückt', 'Pressed now')], ['combo', T('Meiste gleichzeitig', 'Most at once')], ['klemmt', T('Klemmt vielleicht', 'Possibly stuck')], ['prellt', T('Löst doppelt aus', 'Fires twice')], ['offen', T('Noch offen', 'Still to test')]].map(([k, l]) => `<dt>${l}</dt><dd data-${k}></dd>`).join('')}</dl><div class="acts"><button class="btn go" data-home>${T('Zur Startseite', 'Back to start')}</button><button class="btn" data-rest hidden>${T('Offene Tasten habe ich nicht', 'I don’t have the open keys')}</button><button class="btn" data-reset>${T('Zurücksetzen', 'Reset')}</button></div><p class="notes">${T('Fehlt eine Taste an deiner Tastatur, klick sie im Bild an, dann zählt sie nicht. Halte mehrere Tasten zugleich: Fehlt eine unter „Gerade gedrückt“, kann deine Tastatur diese Kombination nicht. Tasten wie Druck, Windows oder Fn behält das System manchmal für sich, dann bleiben sie hier grau.', 'If your keyboard lacks a key, click it in the picture and it won’t count. Hold several keys together: if one is missing under “Pressed now”, your keyboard cannot do that combination. The system sometimes keeps keys like Print Screen, Windows or Fn for itself, so they may stay grey here.')}</p>`;
       const q = k => $(`[data-${k}]`, ctx.el), caps = {}; ctx.el.querySelectorAll('.k').forEach(k => caps[k.dataset.c] = k);
       // held: Taste → seit wann. up: wann zuletzt losgelassen. prell: wie oft in unter 30 ms wieder ausgelöst, das schafft kein Finger
       let held = new Map(), seen = new Set(), up = {}, prell = {}, combo = [], ctrl = null, esc = 0, voll = false; const mac = /Mac|iPhone|iPad/.test(navigator.platform);
       const NAME = { ShiftLeft: T('Shift links', 'Left Shift'), ShiftRight: T('Shift rechts', 'Right Shift'), Backspace: T('Rücktaste', 'Backspace'), NumpadEnter: 'Num Enter' };
       const nenn = c => NAME[c] || (caps[c] ? (/^Numpad/.test(c) ? 'Num ' : '') + caps[c].firstChild.dataset.l : c), liste = l => l.map(nenn).join(', '), KLEMMT = 4000;
+      // weg: Tasten, die diese Tastatur nicht hat. Wird eine davon doch gedrückt, kommt sie zurück.
+      const weg = new Set(String(ctx.data.fehlt || '').split(',').filter(c => caps[c])), merk = () => { ctx.data.fehlt = [...weg].join(); ctx.save(); paint(); }, da = () => Object.keys(caps).filter(c => caps[c].offsetWidth && !weg.has(c));
       const zeile = (k, t, warn) => { const e = q(k); if (e.textContent !== t) e.textContent = t; e.classList.toggle('warn', !!warn); };
       const paint = () => {
         const lang = [...held].filter(([, t]) => now() - t >= KLEMMT), doppelt = Object.keys(prell);
-        const vis = Object.keys(caps).filter(c => caps[c].offsetWidth); q('n').textContent = `${vis.filter(c => seen.has(c)).length}/${vis.length}`; q('h').textContent = held.size; q('m').textContent = combo.length;
+        const vis = da(); q('n').textContent = `${vis.filter(c => seen.has(c)).length}/${vis.length}`; q('h').textContent = held.size; q('m').textContent = combo.length;
         const offen = vis.filter(c => !seen.has(c)), keine = T('Nichts bemerkt', 'Nothing noticed');
         zeile('held', liste([...held.keys()]) || '–'); zeile('combo', combo.length > 1 ? liste(combo) : '–');
         zeile('klemmt', lang.map(([c, t]) => T(`${nenn(c)}, seit ${num((now() - t) / 1000)} s gedrückt`, `${nenn(c)}, down for ${num((now() - t) / 1000)} s`)).join('; ') || keine, lang.length);
         zeile('prellt', doppelt.map(c => `${nenn(c)} ${prell[c]}×`).join(', ') || keine, doppelt.length);
         zeile('offen', !offen.length ? T('Nichts, alle Tasten gehen', 'Nothing, all keys work') : offen.length > 12 ? T(`${offen.length} Tasten`, `${offen.length} keys`) : liste(offen));
-        for (const c in caps) { caps[c].classList.toggle('on', held.has(c)); caps[c].classList.toggle('ok', seen.has(c)); caps[c].classList.toggle('lang', lang.some(x => x[0] === c)); }
+        q('rest').hidden = !offen.length || !vis.some(c => seen.has(c));
+        ctx.el.querySelectorAll('[data-form]').forEach((b, i) => b.setAttribute('aria-pressed', OHNE[i][1].length === weg.size && OHNE[i][1].every(c => weg.has(c))));
+        for (const c in caps) { caps[c].classList.toggle('weg', weg.has(c)); caps[c].classList.toggle('on', held.has(c)); caps[c].classList.toggle('ok', seen.has(c)); caps[c].classList.toggle('lang', lang.some(x => x[0] === c)); }
       };
       const last = e => { const k = e.key === ' ' ? T('Leertaste', 'Space') : e.key === 'Dead' ? T('Akzent', 'Accent') : e.key; q('l').textContent = k; q('c').textContent = 'Code ' + e.code; };
       const eat = e => { e.preventDefault(); e.stopImmediatePropagation(); };
@@ -367,8 +374,8 @@ CK.feel = (() => {
             const alt = k.firstChild.dataset.l, zwei = z !== alt && Object.keys(caps).find(c => !/^Numpad/.test(c) && caps[c].firstChild.dataset.l === z); for (const [x, t] of [[zwei && caps[zwei], alt], [k, z]]) if (x) x.firstChild.dataset.l = x.firstChild.dataset.s = t;
           }
         }
-        held.set(e.code, now()); seen.add(e.code); if (held.size > combo.length) combo = [...held.keys()]; last(e); ctx.sound('key'); paint();
-        if (!voll && Object.keys(caps).every(c => !caps[c].offsetWidth || seen.has(c))) { voll = true; ctx.sound('win'); }
+        held.set(e.code, now()); seen.add(e.code); if (weg.delete(e.code)) merk(); if (held.size > combo.length) combo = [...held.keys()]; last(e); ctx.sound('key'); paint();
+        if (!voll && da().every(c => seen.has(c))) { voll = true; ctx.sound('win'); }
         if (mac && e.code === 'CapsLock') ctx.after(() => { held.delete('CapsLock'); paint(); }, 200);
       }, true);
       ctx.on(window, 'keyup', e => {
@@ -380,6 +387,9 @@ CK.feel = (() => {
       const none = () => { held.clear(); paint(); };
       ctx.on(window, 'blur', none); ctx.on(document, 'visibilitychange', none); ctx.on(window, 'resize', paint);
       ctx.on(q('home'), 'click', () => CK.go(''));
+      ctx.el.querySelectorAll('[data-form]').forEach((b, i) => ctx.on(b, 'click', () => { weg.clear(); OHNE[i][1].forEach(c => weg.add(c)); merk(); }));
+      ctx.on($('.kb', ctx.el), 'click', e => { const k = e.target.closest('.k'), c = k && k.dataset.c; if (!c) return; if (!weg.delete(c)) weg.add(c); merk(); });
+      ctx.on(q('rest'), 'click', () => { da().forEach(c => { if (!seen.has(c)) weg.add(c); }); merk(); ctx.sound('win'); });
       ctx.on(q('reset'), 'click', () => { held.clear(); seen.clear(); up = {}; prell = {}; combo = []; voll = false; q('l').textContent = '–'; q('c').textContent = T('Letzte Taste', 'Last key'); paint(); });
       ctx.every(() => { if (held.size) paint(); }, 500); paint();
     }
