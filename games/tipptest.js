@@ -9,72 +9,96 @@
   .kk>b{font:inherit}.kk.an{background:var(--acc);color:var(--acci)}.kk.kalt{background:var(--err);color:var(--bg)}`);
   CK.css(`
   .p-tipp>.ghead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0}
-  .p-tipp>.foot{display:none}.p-tipp>.opts{display:block;margin:clamp(8px,4vh,44px) 0 0;position:relative;z-index:5}
-  .p-tipp>.stage{min-height:0;overflow:visible}
-  .g-tipptest{--tt-gr:clamp(22px,2.5vw,36px);--tt-ruhe:color-mix(in srgb,var(--mute) 84%,var(--bg))}.g-tipptest .typer{top:0;bottom:auto}
-  .tt-view{margin-top:clamp(12px,3.4vh,34px);position:relative;cursor:text;transition:opacity .12s;font-family:var(--mono);font-variant-ligatures:none}
-  .tt-words{height:calc(3 * 1.6em);overflow:hidden;font-size:var(--tt-gr);line-height:1.6;color:var(--tt-ruhe)}
-  .tt-in{position:relative}.tt-in.weich{transition:transform .16s cubic-bezier(.2,.7,.3,1)}
-  .tt-words .w{display:inline-block;margin-right:1ch;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;border-bottom:2px solid transparent;line-height:1.35}
-  .tt-words .w.bad{border-color:var(--err)}.tt-words .ok{color:var(--ink)}
-  .tt-words .no,.tt-words .ex{color:var(--err);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}.tt-words .ex{text-decoration-line:line-through}
-  .blind .tt-words .w.cur{color:var(--ink);border-color:var(--acc)}
-  .tt-car,.tt-pace,.tt-front{position:absolute;left:0;top:0;width:3px;height:1.35em;border-radius:2px;background:var(--acc);pointer-events:none}
-  .tt-car{will-change:transform}.tt-car.weich{transition:transform .09s ease-out}.tt-pace{width:2px;background:var(--mute)}.tt-pace.weich{transition:transform .12s linear}
-  .tt-front{width:4px;background:var(--err)}.tt-front.weich{transition:transform .1s linear}
-  .idle .tt-car{animation:ttblink 1.1s ease-in-out infinite}@keyframes ttblink{50%{opacity:.15}}.blind .tt-car{display:none}
-  .off .tt-view{opacity:.25}
-  .tt-lost{position:absolute;inset:0 0 auto;height:calc(3 * 1.6 * var(--tt-gr) + 40px);display:none;align-items:center;font-size:17px;pointer-events:none}.off .tt-lost{display:flex}
-  .tt-hint{margin-top:10px;color:var(--mute);font-size:15px;min-height:24px;max-width:76ch}
-  .tt-unten{margin-top:clamp(12px,3vh,28px);display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 40px;color:var(--mute);font-size:15px;line-height:1.4}
-  .tt-live{display:flex;flex-wrap:wrap;gap:10px clamp(24px,3vw,40px)}.tt-live b{display:block;min-width:2ch;font:500 34px/1.2 var(--ui);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}.tt-live span:empty{display:none}
-  .tt-rek{margin-left:auto;text-align:right}.tt-rek b{color:var(--ink);font-variant-numeric:tabular-nums}
-  .tt-kb{display:grid;gap:5px;max-width:760px;margin-top:clamp(14px,3vh,26px);user-select:none;-webkit-user-select:none}.tt-kb div{display:flex;gap:5px}
-  .tt-kb .kk{flex:var(--w,1) 1 0;height:clamp(32px,4.7vh,42px)}.tt-kb .mod{color:var(--mute);font-size:13px}.tt-kb .mod.an{color:var(--acci)}
-  .tt-code{--hoch:12;display:grid;grid-template-columns:auto minmax(0,1fr);font-size:clamp(15px,1.4vw,19px);line-height:1.7;height:calc(min(var(--hoch),max(4,var(--zeilen))) * 1.7em);overflow:hidden;width:100%}
+  .p-tipp>.foot{display:none}.p-tipp>.opts{display:block;margin:clamp(6px,2.2vh,22px) 0 0;position:relative;z-index:6}
+  .p-tipp>.stage{min-height:0;overflow:visible}.p-tipp>.stage:has(>.g-tipptest){padding-top:0}
+  /* Spur = helle Bahn hinter dem Getippten. In der eigenen Szene Weiß auf Gelb, in den Paletten eine Stufe heller als der Grund. */
+  .g-tipptest,.tgraph{--tt-spur:var(--zwei);--tt-spuri:var(--bi);--tt-tief:var(--dunkel)}:root:not([data-set=sunset]) :is(.g-tipptest,.tgraph){--tt-spur:var(--line);--tt-spuri:var(--ink);--tt-tief:var(--mute)}
+  .g-tipptest{--tt-gr:clamp(25px,3.1vw,56px)}.g-tipptest .typer{top:0;bottom:auto}
+  .g-tipptest>.body{flex:1;display:flex;flex-direction:column}
+  .tt-view{flex:none;margin-top:clamp(10px,2.6vh,30px);position:relative;cursor:text;transition:opacity .12s;font-family:var(--mono);font-weight:500;font-variant-ligatures:none}
+  .tt-words{height:calc(3 * 1.6em);overflow:hidden;font-size:var(--tt-gr);line-height:1.6;margin-left:-.3em;padding-left:.3em}
+  .tt-in{position:relative;isolation:isolate}.tt-in.weich{transition:transform .16s ease-out}
+  .tt-words .w{display:inline-block;margin-right:1ch;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;line-height:1.35}
+  .tt-words .ok{color:var(--tt-spuri)}.tt-words :is(.no,.ex){background:var(--err);color:var(--bg)}.tt-words .ex{text-decoration:line-through;text-decoration-thickness:2px}
+  .tt-words .w.bad{box-shadow:0 .1em 0 var(--err)}
+  .tt-words .jetzt{color:var(--acci)}.blind .tt-words .w{color:var(--mute)}.blind .tt-words .w.cur{background:var(--acc);color:var(--acci);box-shadow:-.14em 0 0 var(--acc),.14em 0 0 var(--acc)}
+  .tt-car,.tt-pace,.tt-front,.tt-spur{position:absolute;left:0;top:0;height:1.35em;pointer-events:none}
+  .tt-car{z-index:-1;width:1ch}.tt-car::before{content:"";position:absolute;inset:-.03em -.04em;background:var(--acc);transform:skewX(var(--s))}
+  .tt-spur{z-index:-2;left:-.3em;right:0;background:var(--tt-spur);transform-origin:0 0;transform:scaleX(0)}.blind .tt-spur{display:none}
+  .weich~.tt-spur.weich,.tt-car.weich,.tt-spur.weich{transition:transform .09s ease-out}
+  .tt-pace{z-index:1;width:4px;background:var(--tt-tief);outline:2px solid var(--bg)}.tt-pace.weich{transition:transform .12s linear}
+  .tt-front{z-index:2;left:-110%;width:110%;background:var(--dunkel);border-right:6px solid var(--acc)}.tt-front.weich{transition:transform .1s linear}.tt-front::before{content:"";position:absolute;left:0;width:240%;height:20em;bottom:calc(100% + .1em);background:var(--dunkel)}
+  .idle .tt-car{animation:ttblink 1.1s ease-in-out infinite}@keyframes ttblink{50%{opacity:.45}}.blind .tt-car{display:none}
+  .off .tt-view{opacity:.3}
+  .tt-lost{position:absolute;z-index:3;left:0;top:calc(1.6 * var(--tt-gr));display:none;padding:16px 28px;background:var(--dunkel);color:#fff;font:italic 800 22px/1.2 var(--ui);transform:skewX(var(--s));pointer-events:none}.off .tt-lost{display:block}
+  .tt-hint{margin-top:12px;color:var(--ink);font:italic 700 17px/1.4 var(--ui);min-height:24px;max-width:86ch}
+
+  .tt-unten{flex:none;margin-top:clamp(8px,2.2vh,26px);display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 40px}
+  .tt-live{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px clamp(22px,3vw,48px);font:italic 700 17px/1.2 var(--ui)}
+  .tt-live b{display:block;min-width:2ch;font:italic 900 clamp(34px,3.4vw,54px)/1.05 var(--ui);font-stretch:108%;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tt-tempo{position:relative;isolation:isolate;display:flex;align-items:baseline;gap:.5em;margin-left:-8px;padding:6px 26px 6px 18px}.tt-tempo b{min-width:1ch;font-size:clamp(72px,8.6vw,136px);line-height:.86;font-stretch:112%;letter-spacing:-.05em}
+  .tt-tempo::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--acc);transform:skewX(var(--s)) scaleX(0);transform-origin:0 50%;transition:transform .18s var(--ease)}.tt-tempo.vorn{color:var(--acci)}.tt-tempo.vorn::before{transform:skewX(var(--s))}
+  .tt-serie{transform-origin:0 100%}.tt-serie.leer{visibility:hidden}.tt-serie b{transform-origin:0 100%;transition:scale .15s var(--ease)}
+  .tt-rek{margin-left:auto;text-align:right;font:italic 700 17px/1.4 var(--ui);padding-bottom:4px}.tt-rek b{font-weight:900;font-variant-numeric:tabular-nums}
+
+  /* Tempo-Verlauf: je Sekunde eine Säule, das Feld dahinter reicht bis zum Rekord oder Richtwert */
+  .tt-lauf{position:relative;flex:1 1 90px;min-height:70px;margin:12px calc(var(--pad)*-1) 0;overflow:hidden}
+  .tt-lauf .beet{position:absolute;inset:auto 0 0;height:var(--h,50%);background:var(--deep);transition:height .3s linear}
+  .tt-lauf .sl{position:absolute;inset:0 -14px;transform:skewX(var(--s));transform-origin:0 100%}.tt-lauf .sl i{position:absolute;bottom:0;background:var(--tt-tief);transform-origin:0 100%;animation:ttsaeule .22s var(--ease)}.tt-lauf .sl i.vorn{background:var(--acc)}.tt-lauf .sl i.alt{background:var(--line);animation:none}
+  .tt-lauf .sl i.f::after{content:"";position:absolute;left:0;right:0;top:-10px;height:6px;background:var(--err)}
+  @keyframes ttsaeule{from{transform:scaleY(0)}}
+  .tt-lauf p{position:absolute;right:calc(var(--pad) - 8px);bottom:var(--h,50%);transform:translateY(50%) skewX(var(--s));background:var(--dunkel);color:#fff;padding:7px 18px;font:italic 800 17px/1.1 var(--ui);font-variant-numeric:tabular-nums;transition:bottom .3s linear}.tt-lauf p span{display:block;transform:skewX(8deg)}
+  .tt-lauf p.alt{right:auto;left:var(--pad);bottom:16px;transform:skewX(var(--s))}
+  .tt-lauf.voll p:last-child{display:none}
+
+  .tt-kb{flex:1;display:grid;align-content:center;gap:7px;width:100%;max-width:1060px;margin:16px auto;user-select:none;-webkit-user-select:none}.tt-kb div{display:flex;gap:7px}
+  .tt-kb .kk{flex:var(--w,1) 1 0;height:clamp(32px,6.3vh,62px);background:var(--deep);font:italic 800 clamp(15px,1.5vw,21px)/1 var(--ui);box-shadow:0 5px 0 var(--dunkel)}.tt-kb .kk:is(.an,.kalt){transform:translateY(5px);box-shadow:none}.tt-kb .kk.an{background:var(--acc)}.tt-kb .kk.kalt{background:var(--err)}.tt-kb .mod{font-size:15px}
+
+  .tt-code{--hoch:11;--tt-cg:clamp(16px,1.85vw,30px);display:grid;grid-template-columns:auto minmax(0,1fr);font-size:var(--tt-cg);line-height:1.7;height:calc(min(var(--hoch),max(4,var(--zeilen))) * 1.7em);overflow:hidden;width:100%}
   @media(max-height:900px){.tt-code{--hoch:7}}
-  .tt-code .nrs,.tt-code .src{overflow:hidden;position:relative}.tt-code .nrs{padding:0 18px 0 0;color:var(--tt-ruhe);text-align:right;user-select:none}
-  .tt-code .nrs i{display:block;font-style:normal}.tt-code .nrs i.cur{color:var(--ink)}
-  .tt-code .cl{display:block;white-space:pre;width:max-content;min-width:100%;height:1.7em}
-  .tt-code .src,.tt-code .cl span{color:var(--tt-ruhe)}.tt-code .cl .hl-k,.tt-code .cl .hl-f,.tt-code .cl .hl-t{color:color-mix(in srgb,var(--ink) 30%,var(--mute))}.tt-code .cl .hl-c{font-style:italic}
-  .tt-code .cl span.ok{color:var(--ink)}.tt-code .cl span.no{background:var(--err);color:var(--bg)}
-  .tt-code .cl .nl{opacity:0;padding-left:.35ch}.tt-code .cl .nl.cur{opacity:1;color:var(--ink)}.tt-code .cl .nl.no{opacity:1;color:var(--bg)}
+  .tt-code .nrs,.tt-code .src{overflow:hidden;position:relative}.tt-code .nrs{padding:0 18px 0 0;color:var(--mute);text-align:right;user-select:none}
+  .tt-code .nrs i{display:block;font-style:normal}.tt-code .nrs i.cur{color:var(--ink);font-weight:700}
+  .tt-code .cl{display:block;white-space:pre;width:max-content;height:1.7em}.tt-code .cl.fertig{background:var(--tt-spur)}
+  .tt-code :is(.tt-car,.tt-spur,.tt-pace,.tt-front){height:1.7em}.tt-code .tt-car::before{inset:.12em 0}.tt-code .tt-spur{left:0}
+  .tt-code .cl span:is(.hl-k,.hl-f,.hl-t){font-weight:700}.tt-code .cl .hl-c{font-style:italic;color:var(--mute)}
+  .tt-code .cl span.ok{color:var(--tt-spuri)}.tt-code .cl span.jetzt{color:var(--acci)}.tt-code .cl span.no{background:var(--err);color:var(--bg)}
+  .tt-code .cl .nl{opacity:0;padding-left:.35ch}.tt-code .cl .nl.cur{opacity:1}.tt-code .cl .nl.no{opacity:1;color:var(--bg)}
   .tt-mob{display:none;gap:8px;margin-top:12px}.tt-mob .btn{min-width:104px}
   @media(pointer:coarse){.tt-mob{display:flex}}
-  body.tt-fokus.playing :is(header,#leiste,.p-tipp>.opts,.st-unten){opacity:0}body.tt-fokus.playing :is(header,#leiste,.p-tipp>.opts):is(:hover,:focus-within){opacity:1}
+  body.tt-fokus.playing :is(#top,.p-tipp>.opts,.tt-lauf,.tt-rek){opacity:0}body.tt-fokus.playing :is(#top,.p-tipp>.opts):is(:hover,:focus-within){opacity:1}
 
-  .ttbar{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin-left:-9px}.ttbar .gr{display:flex;flex-wrap:wrap;align-items:center}
-  .ttbar button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 9px;border:0;background:none;color:var(--mute);font:400 16px/1.2 var(--ui);cursor:pointer;transition:color .1s}
-  .ttbar button:hover,.ttbar button[aria-expanded=true]{color:var(--ink)}.ttbar button[aria-pressed=true],.ttbar .tt-pfeil.da{color:var(--acc)}
-  .tt-pfeil::after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}.tt-pfeil[aria-expanded=true]::after{transform:translateY(2px) rotate(-135deg)}
-  .tt-menu{position:relative}.tt-klapp{position:absolute;z-index:6;top:calc(100% + 4px);left:0;width:max-content;padding:10px;border:1px solid var(--line);border-radius:var(--r3);background:var(--deep)}
-  .tt-klapp.liste{width:470px;padding:6px}.ttbar .liste button{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:baseline;gap:12px;width:100%;padding:9px 10px;border-radius:var(--r1);color:var(--ink);text-align:left}.liste small{color:var(--mute);font-size:14px;line-height:1.4}
-  .ttbar .liste button:hover{background:var(--line)}
-  .tt-klapp.werte{left:auto;right:0;padding:8px 10px 8px 16px}.werte>.gr{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;color:var(--mute);font-size:15px}.werte>.gr+.gr{border-top:1px solid var(--line)}.werte>.gr>div{display:flex;flex-wrap:wrap}
-  @media(max-width:980px){.ttbar .trenn.eins{flex:0 0 100%;height:0;margin:0}}
-  @media(pointer:coarse),(max-width:760px){.ttbar button{min-height:44px}}
+  .ttbar{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;margin-left:-11px}.ttbar .trenn{width:3px;height:22px;background:var(--ink);opacity:.35;transform:skewX(var(--s));margin-inline:8px}
+  .ttbar .opt>span{padding:0 4px 0 6px;font:italic 700 16px/1 var(--ui)}.ttbar .opt button::before{inset:3px 1px}
+  .tt-pfeil::after{content:"";border:solid transparent;border-width:8px 6px 0;border-top-color:currentColor;transition:rotate .1s}.tt-pfeil[aria-expanded=true]::after{rotate:180deg}.opt .tt-pfeil[aria-expanded=true]:not(.da){color:var(--acci)}.opt .tt-pfeil:is([aria-expanded=true],.da)::before{background:var(--acc)}.opt .tt-pfeil.da{color:var(--acci);font-weight:800}
+  .tt-menu{position:relative}.tt-klapp{--ink:#fff;--mute:#ffffffc4;--deep:#ffffff2b;--weiss:#fff;position:absolute;z-index:6;top:calc(100% + 8px);left:4px;width:max-content;padding:14px;background:var(--dunkel);color:#fff;box-shadow:-8px 8px 0 var(--acc)}
+  .tt-klapp.liste{width:560px}.opt .liste button{display:grid;grid-template-columns:132px minmax(0,1fr);justify-content:start;align-items:baseline;gap:14px;width:100%;padding:11px 18px;text-align:left}.liste small{font:500 15px/1.35 var(--ui);color:var(--mute)}.liste [aria-pressed=true] small{color:inherit}
+  .tt-klapp.werte{left:auto;right:0;padding:10px 14px 10px 20px}.werte>.zl{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;min-height:52px;font:italic 700 16px/1.2 var(--ui)}.werte>.zl>span{color:var(--mute)}
+  @media(max-width:1180px){.ttbar .trenn.eins{flex:0 0 100%;height:0;margin:0}}
   @media(max-width:760px){
-    .ttbar button{padding-inline:8px}.ttbar>.gr:first-child button{padding-inline:7px}
-    .ttbar{position:relative}.tt-menu{position:static}.tt-klapp,.tt-klapp.liste,.tt-klapp.werte{left:9px;right:0;width:auto}.ttbar .liste button{grid-template-columns:minmax(0,1fr);gap:2px}.werte>.gr{grid-template-columns:80px minmax(0,1fr)}
-    .tt-live b{font-size:28px}.tt-rek{margin-left:0;text-align:left}.tt-kb,.tt-kb div{gap:3px}.tt-kb .kk{font-size:14px}.tt-kb .mod>b{display:none}.tt-code .nrs{padding-right:10px}}
-  @media(max-height:480px){.g-tipptest{--tt-gr:22px}.tt-kb{display:none}.p-tipp>.opts{margin-top:2px}.tt-view{margin-top:4px}.tt-unten{margin-top:4px}.tt-hint{margin-top:2px}.tt-live b{font-size:24px}.tt-code{--hoch:5}}
+    .ttbar{position:relative;margin-left:-8px;gap:0}.ttbar .opt>span{display:none}.ttbar .opt button{padding-inline:10px;font-size:16px}.ttbar .trenn{margin-inline:5px}.ttbar>.opt:first-child button{padding-inline:8.5px}
+    .tt-menu{position:static}.tt-klapp,.tt-klapp.liste,.tt-klapp.werte{left:14px;right:0;width:auto}.opt .liste button{grid-template-columns:minmax(0,1fr);gap:2px;padding:9px 12px}.werte>.zl{grid-template-columns:72px minmax(0,1fr)}
+    .tt-tempo{padding:5px 16px 5px 12px;margin-left:-4px}.tt-live{gap:6px 20px}.tt-live span:not(.tt-tempo){font-size:15px}.tt-rek{margin-left:0;text-align:left;font-size:16px}.tt-kb,.tt-kb div{gap:4px}.tt-kb .kk{font-size:15px;box-shadow:0 3px 0 var(--dunkel)}.tt-kb .mod>b{display:none}.tt-code .nrs{padding-right:10px}.tt-hint{font-size:16px}.tt-lost{font-size:18px;padding:12px 20px}}
+  @media(max-height:480px){.g-tipptest{--tt-gr:22px}.tt-kb,.tt-lauf{display:none}.p-tipp>.opts{margin-top:2px}.tt-view{margin-top:4px}.tt-unten{margin-top:4px}.tt-hint{margin-top:2px}.tt-live b,.tt-tempo b{font-size:26px}.tt-code{--hoch:5;--tt-cg:16px}}
 
-  .ttp h2{margin-bottom:12px}.ttp .txt{width:100%}.ttp ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 20px;max-height:min(46vh,400px);overflow:auto}
-  .ttp li button{width:100%;min-height:48px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:5px 0;text-align:left;font:400 15px/1.3 var(--ui);color:var(--ink);cursor:pointer}.ttp li button small{display:block;font-size:13px;color:var(--mute)}
-  .ttp li button.an,.ttp li button:hover{border-color:var(--acc);color:var(--acc)}.ttp .acts{margin-top:14px}.ttp p{margin-top:10px}
+  .ttp h2{margin-bottom:14px}.ttp .txt{width:100%}.ttp ul{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;max-height:min(46vh,400px);overflow:auto}
+  .ttp li button{width:100%;min-height:52px;border:0;background:var(--bg);padding:7px 14px;text-align:left;font:italic 800 16px/1.25 var(--ui);color:var(--ink);cursor:pointer}.ttp li button small{display:block;font:500 14px/1.3 var(--ui);color:inherit}
+  .ttp li button:is(.an,:hover){background:var(--acc);color:var(--acci)}.ttp .acts{margin-top:16px}.ttp p{margin-top:10px}
 
-  .tt-erg{display:grid;gap:30px;min-width:0}.tt-erg h3,.tt-pan h3{margin-bottom:8px}.tt-zwei{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:26px 48px}
-  .tt-fl{list-style:none;margin:0;padding:0;font-size:15px}.tt-fl li{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;justify-content:space-between;border-top:1px solid var(--line);padding:7px 0}
-  .tt-fl code{font:400 15px/1.35 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}.tt-fl code u{color:var(--err);text-decoration-thickness:2px;text-underline-offset:3px}.tt-fl span{color:var(--mute)}
-  .tt-heat{display:grid;gap:4px;max-width:600px;container-type:inline-size}.tt-heat>div{display:flex;gap:4px}.tt-heat i{font:400 clamp(13px,3cqw,16px)/1 var(--mono);flex:0 1 calc((100% - 48px)/13);aspect-ratio:1;display:grid;place-items:center;border-radius:var(--r1);background:var(--hz);color:var(--hi)}
+  .tt-erg{display:grid;gap:30px;min-width:0}.tt-erg h3,.tt-pan h3{margin-bottom:12px;font-size:24px;font-stretch:108%}.tt-zwei{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:28px 40px}
+  /* Fehler als Balken im Text, Paare als schräge Balken: Länge = Zeit */
+  .tt-fl{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:16px}.tt-fl li{position:relative;isolation:isolate;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;justify-content:space-between;min-height:40px;padding:5px 16px}
+  .tt-fl li::before,.tt-fl li::after{content:"";position:absolute;inset:0;z-index:-2;background:var(--deep);transform:skewX(var(--s))}.tt-fl li::after{z-index:-1;right:auto;width:calc(var(--l,0)*100%);background:var(--acc)}
+  .tt-fl code{font:700 17px/1.35 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}.tt-fl code u{background:var(--err);color:var(--bg);text-decoration:none;padding:0 1px}.tt-fl span{font:italic 700 16px/1.3 var(--ui)}.tt-fl li[style]{flex-wrap:nowrap}.tt-fl li[style] code{color:var(--acci);font-size:18px;background:var(--acc);margin:-5px 0 -5px -10px;padding:5px 10px;clip-path:polygon(0 0,100% 0,calc(100% - 5px) 100%,0 100%)}.tt-fl li[style] span{flex:none;max-width:62%;padding:4px 12px;background:var(--bg);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);text-align:right}
+  .tt-heat{display:grid;gap:5px;max-width:720px;container-type:inline-size}.tt-heat>div{display:flex;gap:5px}.tt-heat i{font:italic 800 clamp(13px,3.2cqw,20px)/1 var(--ui);flex:0 1 calc((100% - 60px)/13);aspect-ratio:1;display:grid;place-items:center;background:var(--hz);color:var(--hi)}
   .tt-heat i.leer{background:var(--deep);color:var(--mute)}
-  .tt-heat .sp{flex:0 0 45%;aspect-ratio:auto;min-height:28px;margin-left:24%;font-family:var(--ui);font-size:13px}
-  .tt-leg{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:14px;color:var(--mute);margin-top:9px}.tt-leg b{display:flex;gap:2px}.tt-leg i{width:18px;height:10px;border-radius:2px}
-  .tgraph svg{width:100%;height:210px;display:block;overflow:visible}.tgraph text{font:13px var(--ui);fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:5px}
-  .tgraph svg{touch-action:pan-y}.tgraph .tt-les{margin:10px 0 0;min-height:1.5em;font-variant-numeric:tabular-nums}
-  .tt-wort{margin:0 0 12px;font:400 16px/1.6 var(--mono);overflow-wrap:anywhere}.tt-tast{display:grid;gap:14px}.tt-top{margin:10px 0 0;font-size:15px;color:var(--mute)}.tt-top b{font:400 15px var(--mono);color:var(--ink)}
-  .tgraph p{display:flex;gap:4px 20px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:10px}.tgraph p i{display:inline-block;width:18px;height:3px;margin-right:7px;vertical-align:middle}
-  .tt-pan{display:grid;gap:26px;min-width:0}.tt-pan .btn{justify-self:start}`);
+  .tt-heat .sp{flex:0 0 45%;aspect-ratio:auto;min-height:34px;margin-left:24%;font-size:14px}
+  .tt-leg{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:15px;color:var(--mute);margin-top:12px}.tt-leg b{display:flex;gap:2px}.tt-leg i{width:24px;height:12px;transform:skewX(var(--s))}
+  .tgraph svg{width:100%;height:230px;display:block;overflow:visible}.tgraph text{font:italic 700 14px var(--ui);fill:var(--ink)}
+  .tgraph p{display:flex;gap:4px 22px;flex-wrap:wrap;font:italic 700 15px/1.4 var(--ui);margin-bottom:12px}.tgraph p i{display:inline-block;width:16px;height:14px;margin-right:9px;vertical-align:-1px;transform:skewX(var(--s))}
+  .tgraph svg{touch-action:pan-y}.tgraph .tt-les{display:block;margin:10px 0 0;min-height:1.4em;font:italic 800 17px/1.4 var(--ui);font-variant-numeric:tabular-nums}.tgraph .sek{opacity:.35}
+  .tt-wort{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 18px;padding:0 6px;list-style:none;font:700 19px/1.3 var(--mono)}.tt-wort li{position:relative;isolation:isolate;padding:7px 16px;overflow-wrap:anywhere;min-width:0}.tt-wort li::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--deep);transform:skewX(var(--s))}
+  .tt-tast{display:grid;gap:14px}.tt-tast .tabs{justify-self:start}.tt-top{margin:14px 0 0;font:italic 700 16px/1.5 var(--ui)}.tt-top b{font:700 17px var(--mono)}
+  .tt-pan{display:grid;gap:26px;min-width:0}.tt-pan>.btn{justify-self:start}`);
 
   /* ---------- Langzeit-Statistik ---------- */
   const store = () => {
@@ -138,27 +162,25 @@
     const box = h('<div></div>'), el = h(`<div class="tt-tast"><div class="tabs" role="group" aria-label="${T('Tastatur zeigt', 'Keyboard shows')}"><button>${T('Fehler', 'Mistakes')}</button><button>${T('Tempo', 'Speed')}</button></div></div>`), [a, b] = el.firstChild.children;
     const draw = by => { box.replaceChildren(heat(keys, by)); a.setAttribute('aria-pressed', by === 'err'); b.setAttribute('aria-pressed', by !== 'err'); }; a.onclick = () => draw('err'); b.onclick = () => draw('ms'); draw('err'); el.append(box); return el;
   };
-  const pairList = l => `<ul class="tt-fl">${l.map(([c, ms]) => `<li><code>${esc(c)}</code><span>${num(ms)} ms</span></li>`).join('')}</ul>`;
+  const pairList = l => `<ul class="tt-fl">${l.map(([c, ms]) => `<li style="--l:${(ms / Math.max(...l.map(x => x[1]))).toFixed(3)}"><code>${esc(c)}</code><span>${num(ms)} ms</span></li>`).join('')}</ul>`;
 
   /* ---------- Tempo-Diagramm ---------- */
-  // ref = Rekord oder Richtwert, gestrichelt
+  // Säulen wie beim Tippen: je Punkt eine, ab ref (Rekord oder Richtwert) in der Akzentfarbe. Das Feld dahinter reicht bis ref.
   const graph = (s, x = p => p.t + ' s', two = true, ref = 0, refName = '') => {
-    const H = 210, L = 34, B = 26, max = Math.ceil(Math.max(20, ref * 1.04, ...s.map(p => Math.max(p.wpm, p.raw || 0))) / 20) * 20, y = v => 8 + (1 - v / max) * (H - B - 8);
-    const box = h(`<div class="tgraph"><p><span><i style="background:var(--acc)"></i>${two ? T('WPM im Schnitt', 'Average WPM') : T('WPM je Tag', 'WPM per day')}</span>${two ? `<span><i style="background:var(--mute);height:1px"></i>${T('Tempo je Sekunde', 'Speed per second')}</span><span><b style="color:var(--err)">×</b> ${T('Fehler', 'Mistakes')}</span>` : ''}</p><svg role="img" aria-label="${T(`Verlauf des Tipptempos, zuletzt ${num(s[s.length - 1].wpm)} WPM`, `Typing speed over time, ${num(s[s.length - 1].wpm)} WPM at the end`)}"></svg>${two ? '<p class="tt-les"></p>' : ''}</div>`), svg = $('svg', box); let xs = [];
+    const H = 230, B = 26, O = 20, wert = p => two ? p.raw : p.wpm, max = Math.max(20, ref * 1.12, ...s.map(wert)), y = v => O + (1 - v / max) * (H - B - O), top = Math.max(...s.map(wert));
+    const box = h(`<div class="tgraph"><p>${two ? `<span><i style="background:var(--${ref ? 'tt-tief' : 'acc'})"></i>${T('WPM je Sekunde', 'WPM per second')}</span>${ref ? `<span><i style="background:var(--acc)"></i>${T('ab', 'from')} ${esc(refName)}</span>` : ''}${s.some(p => p.err) ? `<span><i style="background:var(--err);height:6px;vertical-align:3px"></i>${T('Fehler', 'Mistakes')}</span>` : ''}` : `<span><i style="background:var(--acc)"></i>${T('WPM je Tag', 'WPM per day')}</span>`}</p><svg role="img" aria-label="${T(`Verlauf des Tipptempos, zuletzt ${num(s[s.length - 1].wpm)} WPM`, `Typing speed over time, ${num(s[s.length - 1].wpm)} WPM at the end`)}"></svg>${two ? '<p class="tt-les"></p>' : ''}</div>`), svg = $('svg', box); let breit = 1;
     const draw = w => { // Breite = echte Pixel, damit die Schrift nicht verzerrt
-      const X = i => L + i / Math.max(1, s.length - 1) * (w - L - 8), ln = k => s.map((p, i) => `${X(i).toFixed(1)},${y(p[k]).toFixed(1)}`).join(' '), step = Math.max(1, Math.ceil(s.length / (w / 60)));
-      xs = s.map((p, i) => X(i)); svg.setAttribute('viewBox', `0 0 ${w} ${H}`);
-      svg.innerHTML = [0, max / 2, max].map(v => `<line x1="${L}" x2="${w - 8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 9}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('') + s.map((p, i) => i % step === 0 ? `<text x="${X(i)}" y="${H - 4}" text-anchor="${!i ? 'start' : i === s.length - 1 ? 'end' : 'middle'}">${x(p)}</text>` : '').join('')
-        + (refName ? `<line x1="${L}" x2="${w - 8}" y1="${y(ref)}" y2="${y(ref)}" stroke="var(--ink)" stroke-dasharray="2 5"/><text x="${w - 8}" y="${y(ref) < 20 ? y(ref) + 16 : y(ref) - 6}" text-anchor="end">${esc(refName)}</text>` : '')
-        + (two ? `<polyline points="${ln('raw')}" fill="none" stroke="var(--mute)" stroke-width="1" stroke-linejoin="round"/>` : '') + `<polyline points="${ln('wpm')}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>`
-        + s.map((p, i) => p.err ? `<path d="M${X(i) - 4} ${y(p.raw) - 4}l8 8m0-8l-8 8" stroke="var(--err)" stroke-width="2"/>` : '').join('');
+      const b = Math.min(90, w / s.length), n = s.length, step = Math.max(1, Math.ceil(n / (w / 64))), sch = (v, X, W) => { const o = y(v), k = (H - B - o) * .1; return `${X + k},${o} ${X + k + W},${o} ${X + W},${H - B} ${X},${H - B}`; }; let gross = false;
+      breit = b; svg.setAttribute('viewBox', `0 0 ${w} ${H}`);
+      svg.innerHTML = (ref ? `<rect x="0" width="${w}" y="${y(ref)}" height="${H - B - y(ref)}" fill="var(--deep)"/>` : `<rect x="0" width="${w}" y="${H - B - 3}" height="3" fill="var(--ink)"/>`)
+        + s.map((p, i) => { const v = wert(p), X = i * b, W = Math.max(1, b * .84), an = !gross && v === top && (gross = true); return `<polygon points="${sch(v, X, W)}" fill="var(--${two && v < ref ? 'tt-tief' : 'acc'})"><title>${esc(x(p))}: ${num(v)} WPM${p.err ? `, ${num(p.err)} ${T('Fehler', 'mistakes')}` : ''}</title></polygon>${p.err ? `<rect x="${X + (H - B - y(v)) * .1}" width="${W}" y="${y(v) - 9}" height="6" fill="var(--err)"/>` : ''}${an ? `<text x="${Math.min(w - 14, Math.max(14, X + W / 2 + 4))}" y="${y(v) - (p.err ? 14 : 6)}" text-anchor="middle" style="font-size:17px;font-weight:900">${num(v)}</text>` : ''}${i % step === 0 ? `<text x="${X}" y="${H - 5}">${x(p)}</text>` : ''}`; }).join('');
     };
-    if (two) { // Finger oder Maus auf der Kurve: was in dieser Sekunde war
+    if (two) { // Finger oder Maus auf den Säulen: was in dieser Sekunde war
       const les = $('.tt-les', box), roh = s.map(p => p.raw), ruhe = T(`Schnellste Sekunde ${num(Math.max(...roh))} WPM, langsamste ${num(Math.min(...roh))} WPM`, `Fastest second ${num(Math.max(...roh))} WPM, slowest ${num(Math.min(...roh))} WPM`); let z = null; les.textContent = ruhe;
       const lies = e => {
-        const x = e.clientX - svg.getBoundingClientRect().left; let i = 0; xs.forEach((v, k) => { if (Math.abs(v - x) < Math.abs(xs[i] - x)) i = k; }); const p = s[i], wo = [...new Set(p.wo)];
-        if (!z || !z.isConnected) { z = document.createElementNS('http://www.w3.org/2000/svg', 'line'); z.setAttribute('stroke', 'var(--mute)'); svg.prepend(z); }
-        for (const [k, v] of [['x1', xs[i]], ['x2', xs[i]], ['y1', 8], ['y2', H - B]]) z.setAttribute(k, v);
+        const i = Math.max(0, Math.min(s.length - 1, Math.floor((e.clientX - svg.getBoundingClientRect().left) / breit))), p = s[i], wo = [...new Set(p.wo)];
+        if (!z || !z.isConnected) { z = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); z.setAttribute('class', 'sek'); z.setAttribute('fill', 'var(--mute)'); svg.prepend(z); }
+        for (const [k, v] of [['x', i * breit], ['width', breit], ['y', 0], ['height', H - B]]) z.setAttribute(k, v);
         les.textContent = T(`Sekunde ${p.t}: ${num(p.raw)} WPM`, `Second ${p.t}: ${num(p.raw)} WPM`) + (p.err ? `, ${p.err} ${T('Fehler', p.err > 1 ? 'mistakes' : 'mistake')}${wo.length ? T(' bei ', ' at ') + wo.map(show).join(', ') : ''}` : '');
       };
       svg.onpointermove = svg.onpointerdown = lies; svg.onpointerleave = () => { if (z) z.remove(); z = null; les.textContent = ruhe; };
@@ -294,8 +316,8 @@
     const box = $('.play .opts'), c = CK.cur; if (!box || !c || c.play) return; const o = c.opts;
     const alt = document.activeElement, foc = box.contains(alt) && alt.matches(':focus-visible') && alt.dataset.o, el = h('<div class="ttbar"></div>');
     const btn = (key, label, on, fn) => { const b = h(`<button data-o="${key}"${on === null ? '' : ` aria-pressed="${on}"`}></button>`); b.textContent = label; b.onclick = fn; return b; };
-    const group = (label, ...b) => { const g = h(`<div class="gr" role="group" aria-label="${esc(label)}"></div>`); g.append(...b); return g; }, trenn = (k = '') => h(`<i class="trenn ${k}"></i>`);
-    const vals = id => { const d = OPTS.find(x => x.id === id); return group(d.label, ...d.values.map(([v, l]) => btn(id + v, l, o[id] === v, () => setOpts({ [id]: v })))); };
+    const group = (label, ...b) => { const g = h(`<div class="opt" role="group" aria-label="${esc(label)}"></div>`); g.append(...b); return g; }, trenn = (k = '') => h(`<i class="trenn ${k}"></i>`);
+    const vals = id => { const d = OPTS.find(x => x.id === id); const g = group(d.label, ...d.values.map(([v, l]) => btn(id + v, l, o[id] === v, () => setOpts({ [id]: v })))); if (id === 'zeit' || id === 'anzahl') g.prepend(h(`<span>${esc(d.label)}</span>`)); return g; };
     const menu = (id, label, klasse, ...inhalt) => { const m = h(`<div class="tt-menu" data-id="${id}"><button class="tt-pfeil" data-o="${id}" aria-expanded="${offen === id}"></button><div class="tt-klapp ${klasse}"${offen === id ? '' : ' hidden'}></div></div>`); m.firstElementChild.textContent = label; m.firstElementChild.onclick = () => klapp(offen === id ? '' : id); m.lastElementChild.append(...inhalt); return m; };
     const modus = id => { klapp(''); if (id === 'eigen') editOwn(); else setOpts({ modus: id }); };
 
@@ -305,10 +327,10 @@
     el.append(group(T('Modus', 'Mode'), ...MODES.filter(m => HAUPT.includes(m[0])).map(([id, name]) => btn('m' + id, name, o.modus === id, () => modus(id))), modi), trenn('eins'));
 
     if (has(o, 'zeit')) el.append(vals('zeit'), trenn()); if (has(o, 'anzahl')) el.append(vals('anzahl'), trenn());
-    if (o.modus === 'code') { const name = CK.codeLangs.find(l => l.id === o.code).name, b = btn('lang', name, null, () => chooseLang(o)); b.classList.add('tt-pfeil'); b.setAttribute('aria-label', T('Code-Sprache wählen, aktuell ', 'Choose code language, currently ') + name); el.append(b, trenn()); }
-    if (o.modus === 'eigen') el.append(btn('text', T('Text ändern', 'Edit text'), null, editOwn), trenn());
+    if (o.modus === 'code') { const name = CK.codeLangs.find(l => l.id === o.code).name, b = btn('lang', name, null, () => chooseLang(o)); b.classList.add('tt-pfeil'); b.setAttribute('aria-label', T('Code-Sprache wählen, aktuell ', 'Choose code language, currently ') + name); el.append(group(T('Code-Sprache', 'Code language'), b), trenn()); }
+    if (o.modus === 'eigen') el.append(group(T('Eigener Text', 'Own text'), btn('text', T('Text ändern', 'Edit text'), null, editOwn)), trenn());
 
-    const zeile = (label, g) => { const z = h(`<div class="gr"><span>${esc(label)}</span></div>`); g.classList.remove('gr'); z.append(g); return z; }, zeilen = [], kurz = [];
+    const zeile = (label, g) => { const z = h(`<div class="zl"><span>${esc(label)}</span></div>`); z.append(g); return z; }, zeilen = [], kurz = [];
     if (has(o, 'stufe')) { zeilen.push(zeile(T('Stufe', 'Difficulty'), vals('stufe'))); kurz.push(LEVELS.find(l => l[0] === o.stufe)[1]); }
     if (has(o, 'sprache')) { zeilen.push(zeile(T('Sprache', 'Language'), vals('sprache'))); kurz.push(OPTS.find(x => x.id === 'sprache').values.find(v => v[0] === o.sprache)[1]); }
     if (has(o, 'form')) {
@@ -320,7 +342,7 @@
       for (const [k, l] of z) if (o[k] === 'an') kurz.push(l);
     }
     zeilen.push(zeile(T('Anzeige', 'Display'), group(T('Anzeige', 'Display'), ...[['live', T('Live-Werte', 'Live stats'), T('Tempo und Genauigkeit beim Tippen zeigen', 'Show speed and accuracy while typing')], ['tasten', T('Tastatur', 'Keyboard'), T('Tastatur unter dem Text, die mitdrückt', 'Keyboard below the text that presses along')], ['pace', T('Geist', 'Ghost'), T('Zweiter Cursor im Tempo deines Rekords', 'Second cursor at the speed of your record')], ['fokus', T('Fokus', 'Focus'), T('Beim Tippen alles andere ausblenden', 'Hide everything else while typing')]].map(([k, l, tip]) => { const b = btn('v' + k, l, cfg(k), () => { store().cfg[k] = !cfg(k); setOpts({}); }); b.title = tip; return b; }))));
-    el.append(menu('mehr', kurz.join(', ') || T('Anzeige', 'Display'), 'werte', ...zeilen));
+    el.append(group(T('Einstellungen', 'Settings'), menu('mehr', kurz.join(', ') || T('Anzeige', 'Display'), 'werte', ...zeilen)));
 
     box.replaceChildren(el); if (foc) ctx.after(() => { const b = [...box.querySelectorAll('[data-o]')].find(x => x.dataset.o === foc); if (b && b.offsetParent) b.focus({ preventScroll: true }); }, 20); // nach dem Eingabefeld, das sich beim Start den Fokus holt
   };
@@ -331,7 +353,7 @@
   // Marke setzen: gleitet in der Zeile, springt beim Zeilenwechsel, statt quer durch den Text zu fliegen.
   const setze = (e, x, y) => { e.style.transition = e.zeile === y ? '' : 'none'; e.zeile = y; e.style.transform = `translate(${x}px,${y}px)`; };
   const wordView = (ctx, R, text, more) => {
-    let words = text, wi = 0; const typed = [''], els = [], blind = R.blind, el = h(`<div class="tt-view tt-words"><div class="tt-in"><span class="tt-car"></span></div></div>`), inner = $('.tt-in', el), caret = $('.tt-car', el);
+    let words = text, wi = 0; const typed = [''], els = [], blind = R.blind, el = h(`<div class="tt-view tt-words"><div class="tt-in"><span class="tt-spur"></span><span class="tt-spur"></span><span class="tt-car"></span></div></div>`), inner = $('.tt-in', el), caret = $('.tt-car', el), [vorher, spur] = el.querySelectorAll('.tt-spur'); let marke = null, zeile = 0;
     // Ändert nur, was sich geändert hat: so muss der Browser beim Tippen fast nichts neu anordnen.
     const paint = i => {
       const e = els[i], w = words[i], t = typed[i] || '', c = e.children; if (!c.length) e.innerHTML = [...w].map(x => `<span>${esc(x)}</span>`).join('');
@@ -344,8 +366,12 @@
     const eq = (t, w) => t.length === w.length && [...t].every((c, k) => same(c, w[k]));
     const add = from => { for (let i = from; i < words.length; i++) { const e = h('<span class="w"></span>'); els.push(e); inner.append(e); paint(i); } };
     const spot = (i, n) => { const e = els[i], ch = e.children[Math.min(n, e.children.length - 1)]; return [ch.offsetLeft + (n >= e.children.length ? ch.offsetWidth : 0) - 1, ch.offsetTop]; };
-    let lh = 0; const move = neu => { if (neu || !lh) lh = parseFloat(getComputedStyle(el).lineHeight); const [x, y] = spot(wi, typed[wi].length); inner.style.transform = `translateY(${-Math.max(0, Math.round(y / lh) - 1) * lh}px)`; setze(caret, x, y); }; // neu: nach einer Größenänderung
     const dauer = []; let stand = 0; // Millisekunden je Wort
+    let lh = 0; const move = neu => { if (neu || !lh) lh = parseFloat(getComputedStyle(el).lineHeight); const [x, y] = spot(wi, typed[wi].length), row = Math.round(y / lh); inner.style.transform = `translateY(${-Math.max(0, row - 1) * lh}px)`; setze(caret, x, y);
+      const br = spur.offsetWidth || 1, rand = -spur.offsetLeft; if (y !== zeile) { zeile = y; spur.classList.remove('weich'); requestAnimationFrame(() => { if (caret.classList.contains('weich')) spur.classList.add('weich'); }); }
+      spur.style.transform = `translateY(${y}px) scaleX(${x > 0 ? (x + rand) / br : 0})`; let j = wi - 1; while (j >= 0 && els[j].offsetTop >= y) j--; const v = els[j]; // letztes Wort der Zeile darüber
+      vorher.style.transform = v ? `translateY(${v.offsetTop}px) scaleX(${(v.offsetLeft + v.offsetWidth + rand) / br})` : 'scaleX(0)';
+      if (marke) marke.classList.remove('jetzt'); marke = blind ? null : els[wi].children[typed[wi].length] || null; if (marke) marke.classList.add('jetzt'); };
     const bad = (exp, got, i) => R.miss(exp, got, wi, words[wi], i);
     add(0);
     return {
@@ -353,12 +379,12 @@
       // Richtige Zeichen inklusive Leerzeichen nach komplett richtigen Wörtern (wie Monkeytype).
       correct() { let n = 0; for (let i = 0; i <= wi && i < words.length; i++) { const t = typed[i] || '', w = words[i]; if (eq(t, w)) n += w.length + (i < wi ? 1 : 0); else if (i === wi) { let k = 0; while (k < t.length && k < w.length && same(t[k], w[k])) k++; n += k; } } return n; },
       label: () => `${Math.min(wi, words.length)}/${words.length}`,
+      at(n) { let i = 0; while (i < words.length && n > words[i].length) { n -= words[i].length + 1; i++; } return i < words.length ? spot(i, Math.max(0, Math.floor(n))) : null; },
       // Wörter zum Üben: erst die mit Fehlern, dann die deutlich langsamen
       schwer(falsch) {
         const l = words.slice(0, wi).map((w, i) => [w, (dauer[i] || 0) / (w.length + 1)]), mittel = l.reduce((a, x) => a + x[1], 0) / (l.length || 1);
         return [...new Set([...falsch, ...l.filter(x => x[0].length > 2 && x[1] > mittel * 1.35).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0])])].slice(0, 8);
       },
-      at(n) { let i = 0; while (i < words.length && n > words[i].length) { n -= words[i].length + 1; i++; } return i < words.length ? spot(i, Math.max(0, Math.floor(n))) : null; },
       char(c) {
         const w = words[wi], t = typed[wi], jetzt = performance.now(); if (stand) dauer[wi] = (dauer[wi] || 0) + Math.min(1500, jetzt - stand); stand = jetzt;
         if (plain(c) === ' ') {
@@ -380,16 +406,17 @@
     // need[i]: muss getippt werden. Ohne Übung laufen Einrückung und Leerzeilen von selbst mit.
     const tok = lang ? CK.codeTokens(lang, txt) : new Array(txt.length).fill(''), need = mask || (() => { let start = true; return [...txt].map((c, i) => { if (c === '\n') { start = true; return i > 0 && txt[i - 1] !== '\n'; } if (start && c === ' ') return false; start = false; return true; }); })();
     let last = txt.length; while (last && !need[last - 1]) last--; // dahinter kommt nichts mehr zum Tippen
-    const rows = txt.split('\n'), el = h(`<div class="tt-view tt-code${mask ? ' uebung' : ''}"><div class="nrs"><div class="tt-in"></div></div><div class="src"><div class="tt-in"><span class="tt-car"></span></div></div></div>`), nrs = $('.nrs .tt-in', el), src = $('.src', el), inner = $('.src .tt-in', el), caret = $('.tt-car', el);
+    const rows = txt.split('\n'), el = h(`<div class="tt-view tt-code${mask ? ' uebung' : ''}"><div class="nrs"><div class="tt-in"></div></div><div class="src"><div class="tt-in"><span class="tt-spur"></span><span class="tt-spur"></span><span class="tt-car"></span></div></div></div>`), nrs = $('.nrs .tt-in', el), src = $('.src', el), inner = $('.src .tt-in', el), caret = $('.tt-car', el), spur = el.querySelectorAll('.tt-spur')[1], zl = []; let marke = null;
     const cells = [], rowOf = [], got = []; let pos = 0, line = -1;
-    rows.forEach((r, y) => { const l = h('<div class="cl"></div>'); for (const c of r + (y < rows.length - 1 ? '\n' : '')) { const s = document.createElement('span'), i = cells.length; s.textContent = c === '\n' ? '↵' : c; s.className = c === '\n' ? 'nl' : tok[i] ? 'hl-' + tok[i] : ''; if (!need[i]) s.classList.add('auto'); l.append(s); cells.push(s); rowOf.push(y); } inner.append(l); nrs.append(h(`<i>${y + 1}</i>`)); });
+    rows.forEach((r, y) => { const l = h('<div class="cl"></div>'); for (const c of r + (y < rows.length - 1 ? '\n' : '')) { const s = document.createElement('span'), i = cells.length; s.textContent = c === '\n' ? '↵' : c; s.className = c === '\n' ? 'nl' : tok[i] ? 'hl-' + tok[i] : ''; if (!need[i]) s.classList.add('auto'); l.append(s); cells.push(s); rowOf.push(y); } inner.append(l); zl.push(l); nrs.append(h(`<i>${y + 1}</i>`)); });
     const skip = () => { while (pos < last && !need[pos]) { cells[pos].classList.add('da'); pos++; } };
     const spot = p => { const c = cells[Math.min(p, cells.length - 1)]; return [c.offsetLeft + (p >= cells.length ? c.offsetWidth : 0) - 1, c.offsetTop]; };
     const move = () => {
-      const p = Math.min(pos, last), y = rowOf[Math.min(p, cells.length - 1)], lh = inner.children[1].offsetHeight, H = Math.floor(src.clientHeight / lh), [x, top] = spot(p), w = src.clientWidth;
+      const p = Math.min(pos, last), y = rowOf[Math.min(p, cells.length - 1)], lh = zl[0].offsetHeight, H = Math.floor(src.clientHeight / lh), [x, top] = spot(p), w = src.clientWidth;
       const sy = Math.max(0, Math.min(rows.length - H, y - Math.floor(H / 2))) * lh, sx = Math.max(0, x - w * .72); // lange Zeilen laufen am Handy mit
       inner.style.transform = `translate(${-sx}px,${-sy}px)`; nrs.style.transform = `translateY(${-sy}px)`; setze(caret, x, top);
-      if (y !== line) { if (line >= 0) nrs.children[line].classList.remove('cur'); line = y; nrs.children[y].classList.add('cur'); }
+      if (y !== line) { if (line >= 0) nrs.children[line].classList.remove('cur'); line = y; nrs.children[y].classList.add('cur'); zl.forEach((l, i) => l.classList.toggle('fertig', i < y)); spur.classList.remove('weich'); requestAnimationFrame(() => { if (caret.classList.contains('weich')) spur.classList.add('weich'); }); }
+      spur.style.transform = `translateY(${top}px) scaleX(${Math.max(0, (x + 1) / (spur.offsetWidth || 1))})`; if (marke) marke.classList.remove('jetzt'); marke = pos < last ? cells[p] : null; if (marke) marke.classList.add('jetzt');
       for (const n of inner.querySelectorAll('.nl.cur')) n.classList.remove('cur'); if (txt[p] === '\n') cells[p].classList.add('cur');
     };
     const bad = c => { const y = rowOf[pos], a = txt.lastIndexOf('\n', pos - 1) + 1, r = rows[y]; R.miss(txt[pos], c, pos, r, pos - a); };
@@ -416,6 +443,7 @@
   };
 
   /* ---------- Spiel ---------- */
+  const uebung = l => { const out = []; for (let i = 0; i < (l.length < 3 ? 5 : 3); i++) { const x = CK.shuffle(l); if (x.length > 1 && x[0] === out[out.length - 1]) x.push(x.shift()); out.push(...x); } return out; };
   let lastText = '';
   const chooseText = o => { // [Ansicht, …]
     const m = o.modus, fresh = l => { const a = l.length > 1 ? l.filter(x => x !== lastText) : l; return lastText = pick(CK.cur.play ? l : a); };
@@ -427,7 +455,6 @@
     if (m === 'zitat') return ['w', fresh(o.stufe === 'leicht' ? CK.quotes[o.sprache] : CK.texts[o.sprache][o.stufe === 'mittel' ? 'mittel' : 'lang']).split(/\s+/)];
     const mk = maker(o); return COUNT.includes(m) ? ['w', mk(o.anzahl)] : ['w', mk(80), mk];
   };
-  const uebung = l => { const out = []; for (let i = 0; i < (l.length < 3 ? 5 : 3); i++) { const x = CK.shuffle(l); if (x.length > 1 && x[0] === out[out.length - 1]) x.push(x.shift()); out.push(...x); } return out; };
   const HARD = { de: ['z', 'ß', 'ö', 'p', 'y', 'q'], en: ['q', 'z', 'x', 'p', 'b', 'v'] };
   const START = 15, RAMP = .8, LEAD = 45; // Verfolger: Mindesttempo am Anfang, WPM mehr pro Sekunde, größter Vorsprung in Zeichen
 
@@ -441,7 +468,8 @@
       const ueb = ctx.remote ? null : ueben; ueben = null;
       const o = ctx.opts, m = ueb ? 'woerter' : o.modus, timed = TIMED.includes(m), chase = m === 'eskalation', limit = timed ? o.zeit : 0;
       if (m === 'training') { const own = weak(6, /^[a-zäöüß]$/); o.ziel = [...own, ...HARD[o.sprache].filter(c => !own.includes(c))].slice(0, 6); o.eigen = own.length; }
-      let t0 = 0, last = 0, prev = '', secErr = 0; const samples = [], slips = [];
+      const setz = (e, t) => { if (e._t !== t) { e._t = t; e.textContent = t; } };
+      let t0 = 0, last = 0, prev = '', secErr = 0, serie = 0; const samples = [], slips = [];
       const g = CK.byId.tipptest, rec = ueb ? null : CK.record(g, variant(o)), ref = rec && rec.best > 0 ? rec.best : par(variant(o));
       const secs = () => (performance.now() - t0) / 1000;
       const R = {
@@ -450,34 +478,48 @@
         hit(c) {
           const now = performance.now(), dt = now - last, k = R.key(c), l = low(c); R.right++; k[0]++;
           if (prev && dt < 1500) { k[2] += dt; k[3]++; if (/\S/.test(prev + l) && prev.trim() && l.trim()) { const p = prev + l, a = R.pairs.get(p) || [0, 0]; a[0]++; a[1] += dt; R.pairs.set(p, a); } }
-          last = now; prev = l; ctx.sound('key');
+          last = now; prev = l; serie++; ctx.sound('key');
         },
         miss(exp, got, where, text, i) {
-          R.wrong++; secErr++; R.key(exp)[1]++; last = performance.now(); prev = ''; slips.push({ exp, got, where, text, i, sek: samples.length + 1 }); if (!R.blind) ctx.sound('error');
+          R.wrong++; secErr++; serie = 0; R.key(exp)[1]++; last = performance.now(); prev = ''; slips.push({ exp, got, where, text, i, sek: samples.length + 1 }); if (!R.blind) ctx.sound('error');
           if (m === 'tod') end();
         },
-        dud() { R.wrong++; secErr++; prev = ''; last = performance.now(); if (!R.blind) ctx.sound('error'); }, // Leertaste nach falschem Wort: zählt als falsch, aber nicht gegen eine Taste
+        dud() { R.wrong++; secErr++; serie = 0; prev = ''; last = performance.now(); if (!R.blind) ctx.sound('error'); }, // Leertaste nach falschem Wort: zählt als falsch, aber nicht gegen eine Taste
         end: () => end()
       };
       const [kind, ...args] = ueb ? ['w', uebung(ueb)] : chooseText(o), view = (kind === 'c' ? codeView : wordView)(ctx, R, ...args);
       const hintOf = MODES.find(x => x[0] === m)[2] + '', drill = m === 'code' && o.form === 'uebung' ? CK.codeDrill(o.code) : null;
       const hint = ueb ? T('Übungsrunde mit deinen schwierigen Wörtern.', 'Practice round with your difficult words.') : drill ? drill.how : m === 'training' ? (o.eigen ? hintOf : T('Für deine schwachen Tasten fehlen noch Runden. Zum Start:', 'Not enough rounds yet to know your weak keys. To begin with:')) + ' ' + o.ziel.map(c => `<kbd>${esc(c)}</kbd>`).join(' ') : lines(o) && m === 'code' ? T('Einzelne Zeilen, Leertaste statt Enter.', 'Single lines, space instead of Enter.') : hintOf;
       const finger = matchMedia('(pointer:coarse)').matches ? T('Tipp auf den Text, dann kommt die Tastatur. ', 'Tap the text to open the keyboard. ') : '';
-      ctx.el.classList.add('idle', m); const body = h(`<div class="body"><div class="tt-hint">${finger}${hint}</div><div class="tt-lost">${finger ? T('Tipp auf den Text, um weiterzuschreiben', 'Tap the text to keep typing') : T('Drück eine Taste, um weiterzuschreiben', 'Press a key to keep typing')}</div><div class="tt-unten"><div class="tt-live"><span></span><span></span><span></span></div><p class="tt-rek"></p></div></div>`);
+      ctx.el.classList.add('idle', m); const body = h(`<div class="body"><div class="tt-hint">${finger}${hint}</div><div class="tt-lost">${finger ? T('Tipp auf den Text, um weiterzuschreiben', 'Tap the text to keep typing') : T('Drück eine Taste, um weiterzuschreiben', 'Press a key to keep typing')}</div><div class="tt-unten"><div class="tt-live"><span class="tt-tempo"><b></b><i></i></span><span><b></b><i></i></span><span><b></b><i></i></span><span class="tt-serie leer"><b></b><i>${T('ohne Fehler', 'without a mistake')}</i></span></div><p class="tt-rek"></p></div></div>`);
       // Im Modus Blind würde die Tastatur verraten, was du tippst.
       const kb = cfg('tasten') && !R.blind ? tastatur(['code', 'zeichen', 'eigen', 'zitat'].includes(m) || o.zahlen === 'an') : null;
-      body.prepend(view.el); ctx.el.append(body); const [A, B, C] = $('.tt-live', body).children, hintEl = $('.tt-hint', body);
+      body.prepend(view.el); ctx.el.append(body); const [A, C, B, F] = $('.tt-live', body).children, hintEl = $('.tt-hint', body);
 
-      ctx.el.closest('.play').classList.add('p-tipp'); if (kb) body.append(kb.el);
-      const zuletzt = rec && rec.hist.length ? rec.hist[rec.hist.length - 1].s : 0;
-      $('.tt-rek', body).innerHTML = m === 'eigen' || ueb ? T('Zählt nicht als Rekord', 'Does not count as a record') : rec ? `${T('Rekord', 'Record')} <b>${num(rec.best, 1)}</b><span class="tt-vor">${zuletzt && zuletzt !== rec.best ? `, ${T('letzte Runde', 'last round')} <b>${num(zuletzt, 1)}</b>` : ''}</span>` : `${T('Richtwert', 'Target')} <b>${num(ref)}</b> WPM`;
+      ctx.el.closest('.play').classList.add('p-tipp'); if (kb) body.append(kb.el); const lauf = kb ? null : verlauf(); if (lauf) body.append(lauf.el);
+      const zuletzt = rec && rec.hist.length ? rec.hist[rec.hist.length - 1].s : 0, alt = zuletzt && zuletzt !== rec.best ? `${T('Letzte Runde', 'Last round')} <b>${num(zuletzt, 1)}</b>` : '';
+      $('.tt-rek', body).innerHTML = m === 'eigen' || ueb ? T('Zählt nicht als Rekord', 'Does not count as a record') : lauf ? `<span class="tt-vor">${alt}</span>` : rec ? `${T('Rekord', 'Record')} <b>${num(rec.best, 1)}</b><br><span class="tt-vor">${alt}</span>` : `${T('Richtwert', 'Target')} <b>${num(ref)}</b> WPM`;
       document.body.classList.toggle('tt-fokus', cfg('fokus')); ctx.clean(() => document.body.classList.remove('tt-fokus')); bar(ctx);
 
       // Cursor, der mit dem Tempo des eigenen Rekords läuft
       const best = rec ? rec.best : 0, pace = cfg('pace') && best > 0 && ['zeit', 'woerter', 'zitat', 'code', 'zeichen', 'training'].includes(m) ? h('<span class="tt-pace" hidden></span>') : null; if (pace) view.inner.append(pace);
-      if (!ctx.reduced) for (const e of [view.caret, pace, view.inner]) if (e) requestAnimationFrame(() => e.classList.add('weich'));
+      if (!ctx.reduced) for (const e of [view.caret, pace, view.inner, ...view.el.querySelectorAll('.tt-spur')]) if (e) requestAnimationFrame(() => e.classList.add('weich'));
       const ghost = () => { const p = view.at(best / 60 * 5 * secs()); pace.hidden = !p; if (p) setze(pace, ...p); };
-      const vorsprung = () => { const n = Math.round(view.correct() - best / 60 * 5 * secs()), z = num(Math.abs(n)); $('.tt-vor', body).textContent = ', ' + (!n ? T('gleichauf', 'level') : n > 0 ? T(`${z} Zeichen voraus`, `${z} characters ahead`) : T(`${z} Zeichen zurück`, `${z} characters behind`)); };
+      const vorsprung = () => { const n = Math.round(view.correct() - best / 60 * 5 * secs()), z = `<b>${num(Math.abs(n))}</b>`; $('.tt-vor', body).innerHTML = !n ? T('gleichauf mit deinem Rekord', 'level with your record') : n > 0 ? T(`${z} Zeichen voraus`, `${z} characters ahead`) : T(`${z} Zeichen zurück`, `${z} characters behind`); }; // gegen das Rekordtempo
+
+      // Verlauf unter dem Text: vor dem Start die letzten Runden, dann je Sekunde eine Säule
+      function verlauf() {
+        const e = h(`<div class="tt-lauf" aria-hidden="true"><div class="beet"></div><div class="sl"></div><p><span></span></p></div>`), sl = $('.sl', e), txt = $('p span', e), hist = rec && m !== 'eigen' ? rec.hist.slice(-24).map(x => x.s) : [], zeigt = cfg('live');
+        let linie = chase ? START : ref, max = chase ? 80 : ref * 1.4, platz = timed ? limit : chase ? 30 : 20; const werte = [];
+        const lage = (i, n, v, el) => { el.style.left = i / n * 100 + '%'; el.style.width = `calc(${100 / n}% - ${n > 70 ? 2 : 5}px)`; el.style.height = Math.max(1, v / max * 100) + '%'; };
+        const alles = () => { e.style.setProperty('--h', linie / max * 100 + '%'); werte.forEach((w, i) => { lage(i, platz, w.v, w.el); w.el.classList.toggle('vorn', !R.blind && w.v >= w.l); }); };
+        const ziel = v => { linie = v; if (v * 1.25 > max) { max = v * 1.6; alles(); } else e.style.setProperty('--h', linie / max * 100 + '%'); setz(txt, `${chase ? T('Mindesttempo', 'Minimum speed') : rec ? T('Rekord', 'Record') : T('Richtwert', 'Target')} ${num(v)} WPM`); };
+        if (hist.length) { max = Math.max(max, ...hist.map(v => v * 1.1)); hist.forEach((v, i) => { const k = h('<i class="alt"></i>'); lage(i, Math.max(12, hist.length), v, k); sl.append(k); }); e.append(h(`<p class="alt"><span>${hist.length > 1 ? T(`Deine letzten ${hist.length} Runden`, `Your last ${hist.length} rounds`) : T('Deine letzte Runde', 'Your last round')}</span></p>`)); }
+        alles(); ziel(linie);
+        return { el: e, ziel, los() { sl.replaceChildren(); const p = $('p.alt', e); if (p) p.remove(); }, neu(v, f) {
+          if (!zeigt) return; const k = h('<i></i>'); if (f && !R.blind) k.classList.add('f'); werte.push({ v, l: linie, el: k }); sl.append(k);
+          if (werte.length > platz) platz *= 2; if (v * 1.08 > max) max = v * 1.25; alles(); } };
+      }
 
       // Verfolger: läuft als Linie durch den Text hinter dir her
       let front = null, frontAt = -LEAD * .6, lead = 0, held = 0, tick = 0; const track = [], need = s => START + RAMP * s;
@@ -487,16 +529,20 @@
         if (R.over) return; const s = secs(), dt = s - tick, ok = view.correct(), v = need(s); tick = s; frontAt = Math.max(frontAt + v * 5 / 60 * dt, ok - LEAD); track.push([s, ok]); while (track.length > 90) track.shift();
         lead = ok - frontAt; if (s >= 2 && rolling(s) >= v) held = v;
         const p = frontAt >= 0 ? view.at(frontAt) : null; front.hidden = !p; if (p) setze(front, ...p);
-        if (lead <= 0) end();
+        if (lauf) lauf.ziel(v); if (lead <= 0) end();
       };
 
-      const show = (e, n, t) => { if (!e.firstChild) e.append(document.createElement('b'), t); const b = e.firstChild; if (b.textContent !== '' + n) b.textContent = n; };
+      const show = (e, n, t) => { e.hidden = n === null; if (n === null) return; setz(e.firstElementChild, n + ''); setz(e.lastElementChild, t); };
+      let vorn = false, stufe = 0;
       const live = () => {
         const s = t0 ? secs() : 0, on = cfg('live') && !R.blind, acc = num(R.right + R.wrong ? R.right / (R.right + R.wrong) * 100 : 100) + ' %', los = t0 && s >= 1;
         const w = !los ? 0 : chase ? rolling(s) : view.correct() / 5 / s * 60;
-        if (on || chase) show(A, num(w), 'WPM'); else A.replaceChildren();
-        if (on) show(B, acc, T('Genauigkeit', 'Accuracy')); else B.replaceChildren();
-        if (chase) show(C, num(need(s)), T('WPM Mindesttempo', 'WPM minimum speed')); else if (timed) show(C, Math.max(0, Math.ceil(limit - s)), T('Sekunden', 'seconds')); else show(C, view.label().replace(/^\D+/, ''), view.code ? T('Zeile', 'line') : T('Wörter', 'words'));
+        show(A, on || chase ? num(w) : null, 'WPM'); show(B, on ? acc : null, T('Genauigkeit', 'Accuracy'));
+        if (chase) show(C, num(need(s)), T('Mindesttempo', 'minimum speed')); else if (timed) show(C, Math.max(0, Math.ceil(limit - s)), T('Sekunden', 'seconds')); else show(C, view.label().replace(/^\D+/, ''), view.code ? T('Zeile', 'line') : T('Wörter', 'words'));
+        // Ab dem Rekordtempo steht die Zahl auf der Akzentfläche. Der Abstand zwischen An und Aus verhindert Flackern.
+        const ziel = chase ? need(s) : ref, v = s >= 3 && w >= ziel * (vorn ? .94 : 1); if (v !== vorn) { vorn = v; A.classList.toggle('vorn', v); }
+        F.hidden = !on; F.classList.toggle('leer', serie < 10); if (serie >= 10) setz(F.firstElementChild, num(serie));
+        const n = serie < 25 ? 0 : serie < 50 ? 1 : serie < 100 ? 2 : serie < 200 ? 3 : 4; if (n !== stufe) { if (on && n > stufe) CK.fx.mitte(F.firstElementChild, { n: 5 + n * 3, kraft: .5 + n * .1 }); stufe = n; F.firstElementChild.style.scale = 1 + n * .13; }
       };
       const end = () => {
         if (R.over) return; R.over = true; const s0 = t0 ? secs() : 0, out = timed && m === 'tod' && slips.length > 0, s = timed && !out ? limit : Math.max(.001, s0), ok = view.correct(), all = R.right + R.wrong, acc = R.right / Math.max(1, all) * 100;
@@ -509,11 +555,11 @@
         const note = ueb ? T(`Übungsrunde: ${num(speed, 1)} WPM. „Nochmal“ startet wieder eine normale Runde.`, `Practice round: ${num(speed, 1)} WPM. “Again” starts a normal round.`) : m === 'eigen' ? T(`Eigener Text: ${num(speed, 1)} WPM. Er zählt nicht als Rekord.`, `Own text: ${num(speed, 1)} WPM. It does not count as a record.`) : !enough ? T('Zu wenig richtig getippt. Unter 50 % Genauigkeit gibt es keine Wertung.', 'Too few correct keys. Rounds under 50 % accuracy do not count.')
           : chase ? T(`Nach ${num(s)} Sekunden hat dich die Linie eingeholt. ${num(held)} WPM Mindesttempo hast du mitgehalten.`, `The line caught you after ${num(s)} seconds. You kept up with a minimum speed of ${num(held)} WPM.`)
             : m === 'tod' ? (out ? T(`Nach ${num(s, 1)} von ${limit} Sekunden war Schluss. Gewertet wird immer über ${limit} Sekunden.`, `It ended after ${num(s, 1)} of ${limit} seconds. The score always covers the full ${limit} seconds.`) : T('Die ganze Zeit ohne einen Fehler.', 'The whole time without a mistake.')) : '';
-        ctx.finish({ score: wpm, valid, facts, note, extra: report(samples, slips, R, ueb ? 0 : ref, ueb ? '' : `${rec ? T('Rekord', 'Record') : T('Richtwert', 'Target')} ${num(ref)}`, view.schwer && !ctx.remote ? view.schwer(slips.map(x => x.text)) : []) });
+        ctx.finish({ score: wpm, valid, facts, note, extra: report(samples, slips, R, ueb ? 0 : ref, ueb ? '' : `${rec ? T('Rekord', 'Record') : T('Richtwert', 'Target')} ${num(ref)}`, view.schwer && !ctx.remote && !(CK.cur && CK.cur.play) ? view.schwer(slips.map(x => x.text)) : []) });
       };
       const begin = () => {
-        t0 = last = performance.now(); ctx.start(); ctx.el.classList.remove('idle'); if (offen) klapp(''); if (finger || ctx.remote) hintEl.style.visibility = 'hidden'; else hintEl.innerHTML = `<kbd>Tab</kbd> ${T('neuer Text', 'new text')}`; let lastKeys = 0;
-        ctx.every(() => { if (R.over) return; const s = secs(), all = R.right + R.wrong; samples.push({ t: samples.length + 1, wpm: view.correct() / 5 / s * 60, raw: (all - lastKeys) / 5 * 60, err: secErr, wo: slips.filter(x => x.sek === samples.length + 1).map(x => view.code ? x.exp : x.text) }); lastKeys = all; secErr = 0; }, 1000);
+        t0 = last = performance.now(); ctx.start(); if (lauf) lauf.los(); ctx.el.classList.remove('idle'); if (offen) klapp(''); if (finger || ctx.remote) hintEl.style.visibility = 'hidden'; else hintEl.innerHTML = `<kbd>Tab</kbd> ${T('neuer Text', 'new text')}`; let lastKeys = 0;
+        ctx.every(() => { if (R.over) return; const s = secs(), all = R.right + R.wrong; samples.push({ t: samples.length + 1, wpm: view.correct() / 5 / s * 60, raw: (all - lastKeys) / 5 * 60, err: secErr, wo: slips.filter(x => x.sek === samples.length + 1).map(x => view.code ? x.exp : x.text) }); if (lauf) lauf.neu(samples[samples.length - 1].raw, secErr); lastKeys = all; secErr = 0; }, 1000);
         ctx.every(live, 200); if (pace) { ctx.every(ghost, 120); if (cfg('live')) ctx.every(vorsprung, 1000); } if (chase) ctx.every(flow, 100); if (timed) ctx.after(end, limit * 1000);
       };
 
@@ -534,7 +580,7 @@
         const mob = h(`<div class="tt-mob"><button class="btn small" tabindex="-1">↵ Enter</button></div>`); hintEl.before(mob);
         $('button', mob).onpointerdown = e => { e.preventDefault(); if (ty) ty.focus(); if (R.over) return; if (!t0) begin(); view.enter(); if (!R.over) live(); };
       }
-      live(); view.move(); ctx.on(window, 'resize', view.move); if (document.fonts) document.fonts.ready.then(() => ctx.el.isConnected && !R.over && view.move());
+      live(); view.move(); ctx.on(window, 'resize', view.move); if (document.fonts) document.fonts.ready.then(() => ctx.el.isConnected && !R.over && view.move(true));
     }
   });
 
@@ -543,7 +589,7 @@
   const report = (samples, slips, R, ref, refName, schwer) => {
     const el = h('<div class="tt-erg"></div>'); if (samples.length > 2) el.append(graph(samples, undefined, true, ref, refName));
     if (schwer.length) {
-      const b = h(`<div><h3>${T('Schwierige Wörter', 'Difficult words')}</h3><p class="tt-wort">${schwer.map(esc).join(' ')}</p><button class="btn tt-ueben" disabled>${T('Diese Wörter üben', 'Practise these words')}</button></div>`); // der Kern gibt die Knöpfe nach 0,7 s frei
+      const b = h(`<div><h3>${T('Schwierige Wörter', 'Difficult words')}</h3><ul class="tt-wort">${schwer.map(w => `<li>${esc(w)}</li>`).join('')}</ul><button class="btn tt-ueben" disabled>${T('Diese Wörter üben', 'Practise these words')}</button></div>`); setTimeout(() => { $('button', b).disabled = false; }, 700); // wie die Knöpfe des Kerns: Weitertippen löst nichts aus
       $('button', b).onclick = () => { ueben = schwer; $('#again').click(); scrollTo(0, 0); }; el.append(b);
     }
     const seen = new Map(); for (const s of slips) { const e = seen.get(s.where); if (e) e.n++; else seen.set(s.where, { ...s, n: 1 }); }

@@ -1,29 +1,27 @@
-# Overheat – Design „Übersicht“
+# Overheat – Design „Lobby“
 
-Vorbild: `/mnt/project-files/overheat/design5/index.html`, Entwurf 1. Ein ruhiges Werkzeug wie Monkeytype: links immer die ganze Spieleliste, rechts das Spiel. Man sieht sofort, wo alles ist, und kann sofort loslegen. **Flach, ordentlich, wenig Farbe.**
+Wie das Hauptmenü eines Videospiels: kräftige Farbflächen, schräge Schnitte, dicke kursive Schrift, überall laufen echte Spiele. Geordnet nach fünf Gruppen. Nie grau, nie leer, nie kindlich. Vorbild: `board6/entwurf/c.html`.
 
-## Farbe
-- Flächen aus der Palette: `--bg` Seite, `--case` Leiste, `--deep` Fläche und Knopf, `--feld` Spielfeld, `--line` Linie, `--ink` Schrift, `--mute` leise Schrift.
-- Genau eine Akzentfarbe `--acc` (Schrift darauf `--acci`). Sie zeigt, was gewählt ist, was gerade zählt oder was man drücken soll. Alle Spiele und Seiten nehmen dieselbe. Fehler `--err`.
-- Nur wo ein Spiel verschiedene Farben zum Spielen braucht (Kette, Fallkörper, 2048, Leitungen, Farbfalle, Chart mit mehreren Reihen): `--b1` bis `--b5`.
-- Canvas nimmt `CK.farbe('acc')` usw. oder `CK.stoff.*`, in jedem Bild neu gelesen, nie feste Hexwerte. Zwölf Paletten (`core/waerme.js`), alle dunkel.
+## Farbe: Szenen
+- Jedes Spiel und jede Seite hat eine **Szene** (`core/waerme.js`, `CK.szenenName(id)`): Grund, Schrift, Akzent, zweite Farbe, Fläche, Dunkel. Tests gelb/orange, Tippen blau, Arcade rot/orange, Gedächtnis grün, Rätsel pink. `route` setzt sie für die ganze Seite.
+- CSS: `--bg` Grund, `--ink` Schrift, `--mute` leise Schrift, `--acc` Akzentfläche mit `--acci` als Schrift darauf, `--acct` Akzent als Schriftfarbe (fällt auf `--ink` zurück, wo er nicht lesbar wäre), `--zwei` zweite Farbe mit `--bi`, `--deep`/`--feld` Fläche, `--dunkel` mit weißer Schrift, `--line` Linie, `--err` Fehler, `--b1`…`--b5` für Spiele, die mehrere Farben brauchen.
+- Canvas: `CK.farbe('acc')` usw. in jedem Bild neu gelesen, nie feste Hexwerte. Ein Teil der Seite in anderer Szene: Attribut `data-szene="${CK.szenenName(id)}"`.
+- Es gibt helle und dunkle Szenen: nie annehmen, dass der Grund dunkel oder die Schrift weiß ist. In den anderen Paletten gelten deren Farben für alles.
+- Text mindestens Kontrast 4,5, Spielfiguren mindestens 3.
 
 ## Form
-- Flach. Keine Verläufe, kein Leuchten, keine Schatten, kein Glanz, keine 3D-Tasten, keine Texturen, keine Partikel, kein Bildschirmwackeln.
-- **Keine Bilder**: keine Cover, keine Szenen, keine gerenderten Dinge. Hintergrund eines Spielfelds ist eine Farbe.
-- Ecken 4 bis 8 px. Keine Karten und Kästchen um Texte: Ordnung machen Abstand, eine Linie (`1px solid var(--line)`), Listen und Tabellen (`.table`). Eine Fläche `--deep` oder `--feld` nur für Dinge, die man anfasst, und für Spielfelder.
-- Spielfiguren und Körper sind einfache, klare geometrische Formen in einer Farbe, gut unterscheidbar vom Grund (Kontrast mindestens 3).
+- Flach. Schräge Kanten (`transform:skewX(var(--s))`, `clip-path` an Knöpfen), harte versetzte Schatten in `--dunkel` (`-8px 8px 0`). Ecken eckig. Text in schrägen Flächen mit `skewX(8deg)` gerade stellen.
+- Große Flächen statt feiner Linien und Kästchen. Listen als schräge Balken, deren Länge etwas bedeutet (siehe Rangliste auf der Startseite).
+- **Spiele zeigen sich selbst:** `CK.vorschau(id)` (danach `CK.beleben(el)`), fertige Kacheln `CK.kachel(g)`, Reihen `CK.reihen(liste)`, Bänder `CK.band(gruppe)`. Nie Bilddateien.
 
 ## Schrift
-- Rubik 400 und 500 (700 nur Logo), getippter Text und Code Roboto Mono 400. Normale Groß- und Kleinschreibung, keine Versalien, kein Sperren.
-- `h1` 28 px, `h2` 20 px, Text 15 bis 16 px, nichts unter 13 px. Große Zahl nur, wo sie das Ergebnis ist (höchstens etwa 120 px).
-- Text links ausgerichtet; mittig nur im Spielfeld.
+Archivo variabel: Überschriften kursiv 900, `font-stretch` 108–125 %, eng gesetzt; Bedienung kursiv 700–800; Fließtext gerade 500. Zahlen kursiv 900 und groß. Tipptext JetBrains Mono. Nichts unter 15 px, außer Tabellenbeiwerk 14 px. Keine Versalien, kein Sperren.
+
+## Spielgefühl
+Jede Eingabe antwortet sofort und sichtbar: `CK.fx.stoss(el)`, `CK.fx.splitter(x, y, …)`, `CK.fx.mitte(el)`, Figuren stauchen sich, Treffer hinterlassen Spuren, Serien werden sichtbar größer. Kräftig, aber Spielfeld und Ziel bleiben jederzeit klar lesbar. Bei „Weniger Bewegung“ (`CK.calm()`, `ctx.reduced`) aus.
 
 ## Verboten
-Alles, was nach Vorlage aussieht: Kachelwände, Kästchen mit Zahl und Label, riesige Überschriften, Slogans, Einleitungssätze ohne Inhalt, Icons in farbigen Feldern, Pillen, Emojis, Hitze- und Glut-Deko.
-
-## Bewegung und Ton
-Kurz und direkt (50 bis 160 ms), nur als Rückmeldung oder weil das Spiel sich bewegt. Dafür gibt es `CK.fx` (`art/fx.js`), nichts Eigenes bauen. `prefers-reduced-motion` und `CK.S.cfg.calm` beachten.
+Verläufe, Leuchten, Glas, weiche Schatten, Texturen, Bilddateien, Emojis, Icon im Kasten neben der Überschrift, Pillen, gleichförmige Kartenwände mit Zahl und Beschriftung, Großbuchstaben-Kicker, Slogans, erfundene Zahlen, graue Listenwüsten.
 
 ## Sprache
-Knapp, du-Form, sachlich. Keine Ausrufe, Emojis, erfundenen Zahlen. Wörter wie Glut, Flamme, glühen, schmelzen nur als Eigenname eines Spiels oder Modus. Immer `CK.T('Deutsch', 'English')`.
+Knapp, du-Form, sachlich. Immer `CK.T('Deutsch', 'English')`.

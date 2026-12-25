@@ -48,21 +48,35 @@ CK.feel = (() => {
 
   /* ================= Wortfall ================= */
   CK.css(`
-  .stage .hud b.up{color:var(--acc)}.stage .hud b.knapp,.stage .root .patzer{color:var(--err)}
-  .g-wortregen .hud div{position:relative}.g-wortregen .teile{position:absolute;left:0;bottom:-8px;width:52px;display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
-  .g-wortregen .teile i{height:3px;background:var(--line)}.g-wortregen .teile i.an{background:var(--acc)}
-  .g-wortregen .sky{position:relative;flex:1 0 320px;overflow:hidden;cursor:text;border-radius:var(--r3);background:var(--feld)}
-  .g-wortregen .word{position:absolute;left:0;top:0;padding:4px 18px;font:400 26px/1.3 var(--mono);white-space:pre;color:var(--ink);will-change:transform;z-index:1}
-  .g-wortregen .word i{font-style:normal;display:inline-block}.g-wortregen .word.eng{color:var(--err)}.g-wortregen .word i.an{color:var(--acc)}
-  .g-wortregen .word.lock{z-index:2}.g-wortregen .word.lock::before{content:'';position:absolute;left:18px;right:18px;bottom:2px;height:2px;background:var(--acc)}
-  .g-wortregen .word.weg{animation:wr-weg .16s ease-out forwards}.g-wortregen .word.fort{color:var(--err);animation:wr-weg .7s ease-in forwards}
+  /* Handy quer: Die Bühne ist genau so hoch wie der Platz unter der Kopfzeile, core/run.js rollt sie dorthin. Tipptest, Tastentest und Ergebnis haben eigene Höhen. */
+  @media(max-height:480px) and (orientation:landscape){.play>.stage.stage:not(:has(>:is(.result,.g-tipptest))){scroll-margin-top:-4px;min-height:calc(100dvh - var(--kopf) - 4px)}}
+  @media(max-width:900px){.stage .hud>div:has(>b:first-child){gap:6px}}
+  .stage:has(>:is(.g-wortregen,.g-rennen,.g-alphabet,.g-fabrik)){overflow:visible}
+  .g-wortregen{margin-inline:calc(var(--pad)*-1)}
+  .g-wortregen .sky{position:relative;flex:1 0 260px;overflow:hidden;cursor:text;border-top:6px solid var(--dunkel);background:repeating-linear-gradient(98deg,var(--deep) 0 130px,var(--bg) 130px 330px)}
+  .g-wortregen .word{position:absolute;left:0;top:0;padding:4px 18px;font:italic 800 38px/1.25 var(--ui);letter-spacing:0;white-space:pre;color:var(--ink);will-change:transform;z-index:1}
+  .g-wortregen .word i{font-style:inherit;position:relative}.g-wortregen .word i.an{color:var(--acci)}.g-wortregen .word i.an::before{content:"";position:absolute;z-index:-1;inset:0 -3px;background:var(--acc);transform:skewX(var(--s))}
+  .g-wortregen .word::before{content:"";position:absolute;z-index:-1;inset:0 6px;transform:skewX(var(--s))}
+  .g-wortregen .word.lock{z-index:2}.g-wortregen .word.lock::before{background:var(--dunkel)}.g-wortregen .word.lock i:not(.an){color:#fff}
+  .g-wortregen .word.not:not(.lock){color:var(--bi)}.g-wortregen .word.not:not(.lock)::before{background:var(--zwei)}
+  .g-wortregen .word.weg{animation:wr-weg .16s ease-out forwards}.g-wortregen .word.fort{color:var(--bg)!important;animation:wr-weg .7s ease-in forwards}.g-wortregen .word.fort::before{background:var(--err)!important}.g-wortregen .word.fort i{color:inherit!important}
+  .g-wortregen .word.lock.patzer::before{background:var(--err)}.g-wortregen .word.lock.patzer i:not(.an){color:var(--bg)}.stage .hud b.patzer{color:var(--err)}
+  /* Vier Felder bis zum nächsten Multiplikator, bei ×5 bleiben sie voll */
+  .g-wortregen .teile{display:grid;grid-template-columns:repeat(4,16px);gap:4px;margin-top:5px;transform:skewX(var(--s))}.g-wortregen .teile i{height:7px;background:#ffffff40}.g-wortregen .teile i.an{background:var(--acc)}
+  .g-wortregen .grenze.knapp i{background:var(--err)}
   .g-wortregen .pts{position:absolute;left:0;top:0;padding:4px 18px;pointer-events:none;z-index:3}
-  .g-wortregen .pts span{display:block;font:500 22px/1.55 var(--ui);color:var(--acc);animation:wr-weg .6s ease-in forwards}
-  @keyframes wr-weg{to{opacity:0}}
-  .g-wortregen .grenze{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-  .g-wortregen .grenze i{height:6px;background:var(--ink)}.g-wortregen .grenze.knapp i{background:var(--err)}.g-wortregen .grenze i.off{background:var(--line)}
-  .g-wortregen .ansage{position:absolute;left:12px;right:12px;top:66%;text-align:center;font-size:17px;color:var(--mute);z-index:4;pointer-events:none}
-  @media(max-width:760px){.g-wortregen .hud{flex-wrap:nowrap;column-gap:20px}.g-wortregen .word{font-size:21px;padding-inline:12px}.g-wortregen .word.lock::before{left:12px;right:12px}}`);
+  .g-wortregen .pts span{display:block;font:italic 900 44px/1.1 var(--ui);color:var(--ink);animation:wr-hoch .7s ease-in forwards}
+  @keyframes wr-weg{to{opacity:0}}@keyframes wr-hoch{40%{opacity:1}to{opacity:0;transform:translateY(-34px)}}
+  /* Boden: drei Platten sind die drei Leben, darunter steht der Stand */
+  .g-wortregen .grenze{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;background:var(--dunkel);overflow:hidden}
+  .g-wortregen .grenze i{height:16px;margin-inline:-2px;background:var(--acc);transform:skewX(-30deg);transform-origin:0 100%;transition:transform .3s ease-in}.g-wortregen .grenze i.off{transform:skewX(-30deg) translateY(100%)}
+  .stage .g-wortregen .hud{flex:none;margin:0;padding:8px var(--pad);min-height:78px;gap:8px clamp(26px,5vw,80px);background:var(--dunkel)}.stage .g-wortregen .hud::before{content:none}.stage .g-wortregen .hud>div>b:first-child{font-size:clamp(32px,4vw,58px)}.stage .g-wortregen .hud>div:first-child{margin:-8px 0 -8px calc(var(--pad)*-1);padding:0 30px 0 var(--pad)}.stage .g-wortregen .hud>div:first-child::before{inset:0 0 0 -20px}.stage .g-wortregen .hud>div{font-size:18px}
+  .stage .g-wortregen .hud b.up{color:var(--acct)}.stage .g-wortregen .hud>div:first-child b.up{color:inherit}
+  .play:has(.g-wortregen)>.foot{margin-inline:calc(var(--pad)*-1);padding:4px var(--pad) 12px;background:var(--dunkel);color:#ffffffc9;opacity:1!important}
+  .g-wortregen .ansage{position:absolute;left:12px;right:12px;top:62%;text-align:center;z-index:4;pointer-events:none}.g-wortregen .ansage span{display:inline-block;padding:14px 28px;background:var(--dunkel);color:#fff;font:italic 800 22px/1.2 var(--ui);transform:skewX(var(--s))}
+  @media(max-height:480px){.g-wortregen .sky{flex-basis:150px}.stage .g-wortregen .hud{min-height:50px}.g-wortregen .word{font-size:28px}}
+  @media(max-width:760px){.stage .g-wortregen .hud>div{flex-direction:column;align-items:flex-start;gap:0;white-space:nowrap}.g-wortregen .teile{grid-template-columns:repeat(4,14px);margin-top:3px}.stage .g-wortregen .hud>div:first-child{justify-content:center}}
+  @media(max-width:760px){.stage .g-wortregen .hud{flex-wrap:nowrap;gap:14px;min-height:60px}.stage .g-wortregen .hud>div{font-size:15px}.stage .g-wortregen .hud>div:first-child{padding-right:18px}.g-wortregen .word{font-size:29px;padding-inline:12px}.g-wortregen .ansage span{font-size:18px;padding:12px 18px}}`);
   // gap = Sekunden zwischen zwei Wörtern, fall = Sekunden vom oberen zum unteren Rand, len = Wortlänge
   const RAIN = { leicht: { gap: 2.5, fall: 13, len: [2, 6] }, mittel: { gap: 1.9, fall: 10, len: [3, 8] }, schwer: { gap: 1.45, fall: 7.5, len: [4, 12] } };
   CK.game({
@@ -74,14 +88,15 @@ CK.feel = (() => {
     better: 'high', par: v => v.endsWith('leicht') ? 10000 : v.endsWith('schwer') ? 3000 : 6000, format: v => num(v),
     mount(ctx) {
       const R = RAIN[ctx.opts.stufe], pool = CK.words[ctx.opts.sprache].filter(w => w.length >= R.len[0] && w.length <= R.len[1]);
-      ctx.el.innerHTML = `<div class="hud"><div><b data-p>0</b><span>${T('Punkte', 'Points')}</span></div><div><b data-m>×1</b>${T('Multiplikator', 'Multiplier')}<span class="teile">${'<i></i>'.repeat(4)}</span></div><div><b data-s>0</b>${T('Serie', 'Streak')}</div><div><b data-v>3</b>${T('Leben', 'Lives')}</div></div><div class="sky"><div class="grenze" role="img">${'<i></i>'.repeat(3)}</div><div class="ansage"><span></span></div></div>`;
-      const sky = $('.sky', ctx.el), hint = $('.ansage', ctx.el), hintT = hint.firstElementChild, P = $('[data-p]', ctx.el), M = $('[data-m]', ctx.el), hearts = $('.grenze', ctx.el), V = $('[data-v]', ctx.el), SE = $('[data-s]', ctx.el), teile = [...$('.teile', ctx.el).children], BODEN = 10, best = rekord(ctx), miss = [];
+      ctx.el.innerHTML = `<div class="sky"><div class="ansage"><span></span></div></div><div class="grenze" role="img">${'<i></i>'.repeat(3)}</div><div class="hud"><div><b data-p>0</b><span>${T('Punkte', 'Points')}</span></div><div><b data-m>×1</b><span>${T('Multiplikator', 'Multiplier')}<span class="teile">${'<i></i>'.repeat(4)}</span></span></div><div><b data-s>0</b>${T('Serie', 'Streak')}</div><div><b data-v>3</b>${T('Leben', 'Lives')}</div></div>`;
+      const sky = $('.sky', ctx.el), hint = $('.ansage', ctx.el), hintT = hint.firstElementChild, P = $('[data-p]', ctx.el), M = $('[data-m]', ctx.el), hearts = $('.grenze', ctx.el), V = $('[data-v]', ctx.el), BODEN = 0, unten = $('.hud', ctx.el), SE = $('[data-s]', ctx.el), teile = [...$('.teile', ctx.el).children], best = rekord(ctx), miss = [];
       const say = t => { hintT.textContent = t; hint.hidden = !t; };
       let words = [], lock = null, live = false, over = false, paused = false, t = 0, next = 0, lives = 3, pts = 0, combo = 0, bestCombo = 0, done = 0, ok = 0, bad = 0, W = sky.clientWidth, H = sky.clientHeight, last = '', lost = '', lostT = 0, neu = false;
       const mult = () => Math.min(5, 1 + Math.floor(combo / 4));
-      const showLives = () => { [...hearts.children].forEach((s, i) => s.classList.toggle('off', i >= lives)); hearts.setAttribute('aria-label', T(`${lives} von 3 Leben übrig`, `${lives} of 3 lives left`)); V.textContent = lives; V.classList.toggle('knapp', lives === 1); hearts.classList.toggle('knapp', lives === 1); };
+      const showLives = () => { [...hearts.children].forEach((s, i) => s.classList.toggle('off', i >= lives)); hearts.setAttribute('aria-label', T(`${lives} von 3 Leben übrig`, `${lives} of 3 lives left`)); V.textContent = lives; hearts.classList.toggle('knapp', lives === 1); };
       const X = w => w.x * Math.max(0, W - w.w), Y = w => w.p * (H - w.h - BODEN);
-      const place = w => { w.el.style.transform = `translate(${X(w)}px,${Y(w)}px)`; };
+      const ort = w => { const b = w.el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; };
+      const place = w => { if (w.p > .68 && !w.not) { w.not = 1; w.el.classList.add('not'); if (live) ctx.sound('tick'); } w.el.style.transform = `translate(${X(w)}px,${Y(w)}px)`; };
       const size = () => { W = sky.clientWidth; H = sky.clientHeight; for (const w of words) { w.w = w.el.offsetWidth; w.h = w.el.offsetHeight; place(w); } };
       const spawn = (p = -.1) => {
         const used = new Set(words.map(w => w.t[0])); let c, i = 0;
@@ -103,10 +118,10 @@ CK.feel = (() => {
         next -= dt * k; if (next <= 0 || !words.length) { spawn(); next = R.gap; }
         const v = dt / R.fall * Math.pow(k, .7);
         for (const w of [...words]) {
-          w.p += v; if (w.p > .72 && !w.eng) { w.eng = true; w.el.classList.add('eng'); ctx.sound('tick'); } // Warnung, bevor es ein Leben kostet
-          if (w.p < 1) { place(w); continue; }
+          w.p += v; if (w.p < 1) { place(w); continue; }
           if (w === lock) { lost = w.t.slice(w.n); lostT = t; } // den Rest darf man noch austippen, ohne dass er als Fehler zählt
-          w.p = 1; place(w); w.el.classList.remove('lock'); drop(w, 'fort'); miss.push(w.t); lives--; combo = 0; paintMult(); showLives(); CK.fx.nein(V); ctx.sound('erupt', .1);
+          const [px, py] = ort(w); CK.fx.splitter(px, py, { n: 20, kraft: 1.2, farben: [CK.farbe('zwei'), CK.farbe('ink'), CK.farbe('dunkel')] }); CK.fx.stoss(sky, .02); CK.fx.stoss(V, .3);
+          w.p = 1; place(w); w.el.classList.remove('lock'); drop(w, 'fort'); miss.push(w.t); lives--; combo = 0; paintMult(); showLives(); ctx.sound('erupt', .1);
           if (lives <= 0) { end(); return false; }
         }
       };
@@ -116,12 +131,12 @@ CK.feel = (() => {
         if (!lock) { lock = words.filter(w => w.t[0] === c).sort((a, b) => b.p - a.p)[0] || null; if (lock) lock.bad = false; }
         if (!live) { if (!lock) return; live = true; next = R.gap; say(''); ctx.start(); ctx.frame(loop); }
         if (!lock || lock.t[lock.n] !== c) { bad++; combo = 0; if (lock) { lock.bad = true; patzer(ctx, lock.el); } paintMult(); patzer(ctx, SE); ctx.sound('error'); return; }
-        const w = lock; w.n++; ok++; paint(w); CK.fx.pop(w.el.children[w.n - 1], 3); ctx.sound('key'); if (w.n < w.t.length) return;
-        const got = w.t.length * 10 * mult(); pts += got; P.textContent = num(pts); CK.fx.pop(P); done++;
+        const w = lock; w.n++; ok++; paint(w); ctx.sound('key'); CK.fx.stoss(w.el, .03); if (w.n < w.t.length) return;
+        const got = w.t.length * 10 * mult(); pts += got; P.textContent = num(pts); done++;
         if (best > 0 && pts > best && !neu) { neu = true; P.classList.add('up'); P.nextElementSibling.textContent = T('Neuer Rekord', 'New record'); CK.sound('unlock', 0, true); }
         combo = w.bad ? 0 : combo + 1; bestCombo = Math.max(bestCombo, combo); ctx.sound('combo', combo || 1);
-        const x = X(w), y = Y(w); w.el.classList.remove('lock'); drop(w, 'weg'); paintMult(); if (combo) CK.fx.pop(SE);
-        if (!ctx.reduced) { const f = h(`<div class="pts" style="transform:translate(${Math.min(x, W - 80)}px,${Math.max(0, y - 40)}px)"><span>+${got}</span></div>`); sky.append(f); f.firstChild.onanimationend = () => f.remove(); }
+        const x = X(w), y = Y(w); CK.fx.splitter(...ort(w), { n: 8 + 4 * mult(), kraft: .8 + .1 * mult() }); CK.fx.stoss(P, .1); w.el.classList.remove('lock'); drop(w, 'weg'); paintMult(); if (combo) CK.fx.pop(SE);
+        if (!ctx.reduced) { const f = h(`<div class="pts" style="transform:translate(${Math.min(x, W - 130)}px,${Math.max(30, y - 30)}px)"><span>+${got}</span></div>`); sky.append(f); f.firstChild.onanimationend = () => f.remove(); }
       };
       const back = () => { lost = ''; if (!lock) return; if (lock.n > 1) { lock.n--; paint(lock); } else free(); };
       const START = touch ? T('Tippe ins Feld und schreib das erste Wort', 'Tap the field and type the first word') : T('Tipp eins der Wörter, dann geht es los', 'Type one of the words to begin');
@@ -129,30 +144,41 @@ CK.feel = (() => {
       const ty = feel.typer(ctx, { char, back, backWord: free, blur: b => { paused = b && live; if (!over) say(paused ? (touch ? T('Pause. Tippe ins Feld, dann geht es weiter', 'Paused. Tap the field to continue') : T('Pause. Klick ins Feld, dann geht es weiter', 'Paused. Click the field to continue')) : live ? '' : START); } });
       noRepeat(ctx, ty.input);
       ctx.on(window, 'resize', size); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (sky.isConnected && !over) size(); });
-      phone(ctx, ty.input, v => { sky.style.flex = v ? `0 0 ${Math.max(190, v - sky.offsetTop - 12)}px` : ''; size(); });
+      phone(ctx, ty.input, v => { sky.style.flex = v ? `0 0 ${Math.max(170, v - sky.offsetTop - unten.offsetHeight - 18)}px` : ''; size(); });
     }
   });
 
   /* ================= Tipprennen ================= */
   CK.css(`
-  .g-rennen .track{padding:12px 0 0}
-  .g-rennen .lane{display:grid;grid-template-columns:96px minmax(0,1fr) 72px 26px;gap:16px;align-items:center;min-height:42px;border-bottom:1px solid var(--line);color:var(--mute);font-variant-numeric:tabular-nums}
-  .g-rennen .wpm{text-align:right;white-space:nowrap}.g-rennen .place{text-align:right;color:var(--ink)}
-  .g-rennen .me,.g-rennen .me b{color:var(--ink)}.g-rennen .lane b{font-weight:400}.g-rennen .me b{font-weight:500}
-  .g-rennen .road{height:10px;border-radius:2px;background:var(--deep);overflow:hidden}
-  .g-rennen .zug{height:100%;background:var(--mute);transform:scaleX(0);transform-origin:0 50%;will-change:transform}
-  .g-rennen .me .zug{background:var(--acc)}.g-rennen .ghost .zug{background:none;border-top:2px solid var(--ink);margin-top:4px}
-  .g-rennen .nah,.g-rennen .nah b{color:var(--ink)}.g-rennen .nah .zug{background:var(--ink)}.g-rennen .stand{padding:0}
-  .g-rennen .gate{display:flex;align-items:center;min-height:54px;margin-top:14px}
-  .g-rennen .count{font:500 48px/54px var(--ui);color:var(--acc);font-variant-numeric:tabular-nums}
-  .g-rennen .text{padding:clamp(18px,4vh,36px) 0 16px;cursor:text}
-  .g-rennen .text p{font:400 clamp(22px,2.3vw,32px)/1.6 var(--mono);color:var(--mute);max-width:44em;overflow:hidden;position:relative;white-space:pre-wrap;overflow-wrap:break-word}
-  .g-rennen .ok{color:var(--ink)}.g-rennen .no{color:var(--err);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
-  .g-rennen .cur{position:relative}.g-rennen .cur:not(:empty)::before{content:'';position:absolute;left:-1px;top:0;bottom:0;width:3px;border-radius:2px;background:var(--acc)}
-  .g-rennen .msg{min-height:26px;margin-top:10px;font-size:15px;color:var(--mute)}.g-rennen .msg.warn{color:var(--ink)}
+  .g-rennen .track{position:relative;margin:4px calc(var(--pad)*-1) 0;display:grid;gap:5px;padding:5px 0;background:var(--dunkel)}
+  .g-rennen .lane{display:grid;grid-template-columns:minmax(0,1fr) 34px 104px 48px;align-items:center;height:clamp(38px,6.6vh,64px);background:var(--deep);font:italic 800 18px/1 var(--ui);font-variant-numeric:tabular-nums;overflow:hidden}
+  .g-rennen .road{--k:150px;position:relative;height:100%;overflow:hidden}
+  .g-rennen .road::after,.g-rennen .lane::before{content:none}
+  .g-rennen .zug{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;transform:translateX(calc((100% - var(--k))*-1));will-change:transform;color:#fff}
+  .g-rennen .zug::before{content:"";position:absolute;z-index:-1;inset:0 12px 0 -40px;background:var(--dunkel);transform:skewX(-14deg)}.g-rennen .zug{isolation:isolate}
+  .g-rennen .zug b{padding-right:32px;font-weight:800;white-space:nowrap}
+  .g-rennen .me .zug{color:var(--acci)}.g-rennen .me .zug::before{background:var(--acc)}.g-rennen .me .zug b{font-weight:900;font-size:26px}
+  .g-rennen .ghost .zug{color:var(--bi)}.g-rennen .ghost .zug::before{background:var(--zwei)}
+  .g-rennen .nah .zug{color:var(--bg)}.g-rennen .nah .zug::before{background:var(--err)}
+  .g-rennen .werte{display:flex;flex-wrap:wrap;gap:4px clamp(18px,3vw,46px);font:italic 700 17px/1.2 var(--ui)}.g-rennen .werte b{display:block;font:italic 900 clamp(28px,3vw,42px)/1.05 var(--ui);font-variant-numeric:tabular-nums}.g-rennen .werte b.up{color:var(--acct)}.g-rennen .werte b.patzer{color:var(--err)}
+  .g-rennen .ziel{height:100%;background:repeating-conic-gradient(var(--dunkel) 0 25%,#fff 0 50%) 0 0/17px 17px}
+  .g-rennen .wpm{padding-left:16px;white-space:nowrap}.g-rennen .place{font-size:26px;font-weight:900;text-align:center}
+  .g-rennen .me{height:clamp(46px,8vh,76px)}
+  .g-rennen .text{padding:clamp(12px,3vh,34px) 0 10px;cursor:text}
+  .g-rennen .text p{font:500 clamp(23px,2.7vw,46px)/1.6 var(--mono);max-width:53ch;margin-left:-.3em;padding-left:.3em;overflow:hidden;position:relative;white-space:pre-wrap;overflow-wrap:break-word;max-height:calc(4*1.6em)}
+  .g-rennen .ok{background:var(--rn-spur,var(--zwei));color:var(--rn-schrift,var(--bi));padding:.13em 0;box-decoration-break:clone;-webkit-box-decoration-break:clone}:root:not([data-set=sunset]) .g-rennen{--rn-spur:var(--line);--rn-schrift:var(--ink)}
+  .g-rennen .no{background:var(--err);color:var(--bg);padding:.13em 0}
+  .g-rennen .cur{position:relative;isolation:isolate}.g-rennen .cur:not(:empty){color:var(--acci)}.g-rennen .cur:not(:empty)::before{content:"";position:absolute;z-index:-1;inset:-.13em -.04em;background:var(--acc);transform:skewX(var(--s))}
+  .g-rennen .fussz{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;min-height:84px}
+  .g-rennen .gate:empty{display:none}
+  .g-rennen .count{font:italic 900 84px/1 var(--ui);min-width:120px;padding:0 26px;text-align:center;background:var(--dunkel);color:#fff;transform:skewX(var(--s))}
+  .g-rennen .msg{min-height:26px;font:italic 700 18px/1.3 var(--ui)}.g-rennen .msg.warn{padding:12px 22px;background:var(--dunkel);color:#fff;transform:skewX(var(--s))}
   @media(max-width:760px){
-  .g-rennen .track{padding-top:4px}.g-rennen .lane{grid-template-columns:70px minmax(0,1fr) 64px 18px;gap:10px;min-height:34px;font-size:14px}
-  .g-rennen .text{padding:14px 0 8px}.g-rennen .text p{font-size:22px;max-height:calc(4*1.6em)}}`);
+  .g-rennen .lane{grid-template-columns:minmax(0,1fr) 20px 74px 30px;font-size:15px;height:46px}.g-rennen .me{height:58px}.g-rennen .road{--k:108px}.g-rennen .zug b{padding-right:24px}.g-rennen .me .zug b{font-size:21px}.g-rennen .wpm{padding-left:9px}.g-rennen .place{font-size:20px}.g-rennen .ziel{background-size:10px 10px}
+  .g-rennen .text{padding:14px 0 8px}.g-rennen .fussz{min-height:66px}.g-rennen .count{font-size:60px;min-width:90px}}
+  @media(max-height:800px) and (min-width:761px) and (min-height:481px){.g-rennen .lane{height:40px}.g-rennen .me{height:54px}.g-rennen .text{padding:10px 0 4px}.g-rennen .text p{font-size:clamp(23px,2.45vw,34px);line-height:1.55}.g-rennen .fussz{min-height:64px}.g-rennen .count{font-size:62px}.g-rennen .fussz .btn{min-height:60px}}
+  @media(max-width:760px),(max-height:480px){.g-rennen .werte{font-size:15px}.g-rennen .werte b{font-size:24px}}
+  @media(max-height:480px){.g-rennen .track{margin-top:0;gap:3px;padding:3px 0}.g-rennen .lane{height:29px;font-size:15px}.g-rennen .me{height:38px}.g-rennen .me .zug b,.g-rennen .place{font-size:20px}.g-rennen .ziel{background-size:14px 14px}.g-rennen .text{padding:8px 0 4px}.g-rennen .text p{line-height:1.45;max-height:calc(4*1.45em)}.g-rennen .fussz{min-height:52px}.g-rennen .fussz .btn{min-height:46px;font-size:20px}.g-rennen .count{font-size:44px;min-width:80px}}`);
 
   const RIVALS = { leicht: [16, 24, 32], mittel: [34, 44, 54], schwer: [58, 72, 88] };
   CK.game({
@@ -166,7 +192,7 @@ CK.feel = (() => {
       const names = shuffle(['A', 'B', 'C']), racers = shuffle(RIVALS[ctx.opts.stufe]).map((w, i) => ({ name: T('Gegner ', 'Rival ') + names[i], cls: 'b' + i, wpm: w * (.93 + rand() * .14), wob: rand() * 6.3 }));
       const me = { name: T('Du', 'You'), cls: 'me', p: 0 }; racers.splice(1, 0, me);
       if (ghost && ghost.w > 0 && Array.isArray(ghost.s)) racers.push({ name: T('Bestlauf', 'Best run'), cls: 'ghost', wpm: ghost.w, s: ghost.s });
-      ctx.el.innerHTML = `<div class="track">${racers.map(r => `<div class="lane ${r.cls}"><b>${r.name}</b><div class="road"><div class="zug"></div></div><span class="wpm">${r === me ? '0' : num(r.wpm)} WPM</span><span class="place"></span></div>`).join('')}</div><div class="text"><p><span class="ok"></span><span class="no"></span><span class="cur"></span><span class="rest"></span></p><div class="msg"></div><div class="gate"><button class="btn go big">Start</button></div></div>`;
+      ctx.el.innerHTML = `<div class="track">${racers.map(r => `<div class="lane ${r.cls}"><div class="road"><div class="zug"><b>${r.name}</b></div></div><i class="ziel"></i><span class="wpm">${r === me ? '0' : num(r.wpm)} WPM</span><span class="place"></span></div>`).join('')}</div><div class="text"><p><span class="ok"></span><span class="no"></span><span class="cur"></span><span class="rest"></span></p><div class="fussz"><div class="gate"><button class="btn go big">Start</button></div><div class="msg"></div></div></div>`;
       const lanes = [...ctx.el.querySelectorAll('.lane')]; racers.forEach((r, i) => { const l = lanes[i]; r.zug = $('.zug', l); r.pl = $('.place', l); r.sp = $('.wpm', l); r.T = r === me ? Infinity : L / 5 / r.wpm * 60000; });
       const gate = $('.gate', ctx.el), par = $('.text p', ctx.el), [okE, noE, curE, restE] = par.children, msg = $('.msg', ctx.el);
       const READY = touch ? T('Tippe auf Start.', 'Tap Start.') : T('Start mit Enter oder Leertaste.', 'Start with Enter or space.');
@@ -177,17 +203,19 @@ CK.feel = (() => {
         okE.textContent = text.slice(0, pos); noE.textContent = text.slice(pos, pos + wrong); curE.textContent = text.slice(pos + wrong, pos + wrong + 1); restE.textContent = text.slice(pos + wrong + 1);
         const c = curE.textContent ? curE : noE, line = c.offsetHeight || 30; par.scrollTop = Math.max(0, c.offsetTop - line * 1.3); info();
       };
-      const move = r => { r.zug.style.transform = `scaleX(${r.p})`; };
+      const move = r => { r.zug.style.transform = `translateX(calc((100% - var(--k)) * ${(r.p - 1).toFixed(5)}))`; };
       const at = (r, e) => {
         const f = Math.min(1, e / r.T); if (f >= 1) return 1;
         if (r.s) { const n = r.s.length; let i = 0; while (i < n && r.s[i] < f) i++; const a = i ? r.s[i - 1] : 0, b = i < n ? r.s[i] : 1; return (i + (b > a ? (f - a) / (b - a) : 0)) / (n + 1); }
         return Math.max(0, f + Math.sin(f * 14 + r.wob) * .02 * Math.sin(f * Math.PI));
       };
-      const rivals = racers.filter(r => r.cls[0] === 'b');
+      const rivals = racers.filter(r => r.cls[0] === 'b'); let vor = 3;
+      const kopf = () => { const b = me.zug.getBoundingClientRect(); return [b.right - 14, b.top + b.height / 2]; };
       // Wann war der Bestlauf an dieser Stelle? Umkehrung von at(): 19 Zwischenzeiten bei je einem Zwanzigstel des Textes
       const geist = racers.find(r => r.s && r.s.length === 19 && r.s.every(Number.isFinite)), damals = p => { const i = Math.min(19, Math.floor(p * 20)), z = k => k ? k > 19 ? 1 : geist.s[k - 1] : 0; return geist.T * (z(i) + (z(i + 1) - z(i)) * (p * 20 - i)); };
       const loop = () => {
         const e = now() - t0; if (phase !== 2) return false; for (const r of racers) { if (r !== me) { r.p = at(r, e); if (r.p >= 1 && !r.done) { r.done = 1; if (!r.s) r.pl.textContent = rivals.filter(q => q.done).length + '.'; } move(r); } else if (r.p !== r.x) { r.x = r.p; move(r); } }
+        const v = e > 2000 ? rivals.filter(q => q.p > me.p).length : 3; if (v < vor) CK.fx.splitter(...kopf(), { n: 14 }); vor = v; // überholt
         for (const r of rivals) if (r.p > .85 && r.p > me.p && !r.nah) { r.nah = true; r.zug.closest('.lane').classList.add('nah'); ctx.sound('tick'); } // gleich ist jemand vor dir im Ziel
         const platz = 1 + rivals.filter(r => r.p > me.p).length; if (e > 1000 && platz !== me.platz) { if (me.platz) CK.fx.pop(me.pl, 3); me.platz = platz; me.pl.textContent = platz + '.'; }
         if (geist) { const v = Math.max(d, e - damals(Math.min(1, (pos + 1) / L))) / 1000, t = diff(v) + ' s'; if (D.textContent !== t) { D.textContent = t; D.classList.toggle('up', t[0] === '−'); } }
@@ -197,11 +225,11 @@ CK.feel = (() => {
         const uhrT = now() - t0, wpm = L / 5 / (uhrT / 60000), front = rivals.filter(r => r.T <= uhrT).length, fast = rivals.reduce((a, b) => a.T < b.T ? a : b), gap = (fast.T - uhrT) / 1000; phase = 3;
         const facts = [[T('Platz', 'Place'), T(`${front + 1} von 4`, `${front + 1} of 4`)], [T('Zeit', 'Time'), num(uhrT / 1000, 1) + ' s'], [T('Genauigkeit', 'Accuracy'), num(hits / (hits + slips) * 100) + ' %'], [T('Tippfehler', 'Typos'), slips], [T('Beste Serie', 'Best streak'), maxRun]];
         if (ghost && ghost.w > 0) { const d = (L / 5 / ghost.w * 60000 - uhrT) / 1000; facts.push([T('Gegen deinen Bestlauf', 'Against your best run'), `${d < 0 ? '+' : '−'}${num(Math.abs(d), 1)} s`]); }
-        // Tempo je Viertel, daneben der Abstand zum Bestlauf
+        // Tempo je Viertel als Balken, daneben der Abstand zum Bestlauf
         const viertel = (z, k) => (k < 4 ? z[k * 5 - 1] : uhrT) - (k > 1 ? z[k * 5 - 6] : 0), alt = k => damals(k / 4) - damals((k - 1) / 4);
-        const extra = h(`<div><table class="table"><thead><tr><th>${T('Abschnitt', 'Section')}</th><th class="n">${T('Tempo', 'Speed')}</th>${geist ? `<th class="n">${T('Zum Bestlauf', 'Vs. best run')}</th>` : ''}</tr></thead><tbody>${[1, 2, 3, 4].map(k => { const z = viertel(splits, k); return `<tr><td>${T(`${k}. Viertel`, `Quarter ${k}`)}</td><td class="n">${num(L / 20 / (z / 60000))} WPM</td>${geist ? `<td class="n">${diff((z - alt(k)) / 1000)} s</td>` : ''}</tr>`; }).join('')}</tbody></table>${stolper.size ? `<p class="mute" style="margin-top:12px">${T('Vertippt bei', 'Typos in')}: ${CK.esc([...stolper].slice(0, 8).join(', '))}</p>` : ''}</div>`);
+        const vz = [1, 2, 3, 4].map(k => viertel(splits, k)), extra = h(`<div><h3>${T('Tempo je Viertel', 'Speed per quarter')}</h3><ul class="tt-fl" style="margin-top:12px">${vz.map((z, k) => `<li style="--l:${(Math.min(...vz) / z).toFixed(3)}"><code>${num(L / 20 / (z / 60000))} WPM</code><span>${T(`${k + 1}. Viertel`, `Quarter ${k + 1}`)}${geist ? `, ${diff((z - alt(k + 1)) / 1000)} s ${T('zum Bestlauf', 'vs. best run')}` : ''}</span></li>`).join('')}</ul>${stolper.size ? `<p style="margin-top:14px">${T('Vertippt bei', 'Typos in')}: ${CK.esc([...stolper].slice(0, 8).join(', '))}</p>` : ''}</div>`);
         if (!frei() && (!ghost || !(wpm <= ghost.w))) ctx.data[key] = { w: wpm, s: splits.map(s => s / uhrT) };
-        move(me);
+        move(me); CK.fx.splitter(...kopf(), { n: 30, kraft: 1.4 });
         ctx.finish({ score: wpm, facts, extra, note: front ? T(`${fast.name} war mit ${num(fast.wpm)} WPM am schnellsten, ${num(-gap, 1)} s vor dir.`, `${fast.name} was fastest at ${num(fast.wpm)} WPM, ${num(-gap, 1)} s ahead of you.`) : T(`Gewonnen, ${num(gap, 1)} s vor ${fast.name}.`, `You won, ${num(gap, 1)} s ahead of ${fast.name}.`) });
       };
       const char = c => {
@@ -221,8 +249,8 @@ CK.feel = (() => {
       const backWord = () => { if (phase !== 2) return; if (wrong) wrong = 0; else { while (pos && text[pos - 1] === ' ') pos--; while (pos && text[pos - 1] !== ' ') pos--; me.p = pos / L; } stand(); paint(); };
       const go = () => {
         if (phase) return; phase = 1; ctx.start(); gate.innerHTML = '<div class="count" aria-live="assertive">3</div>'; ctx.sound('count', 3); ty.focus(); info();
-        [2, 1].forEach((n, i) => ctx.after(() => { gate.firstChild.textContent = n; ctx.sound('count', n); }, 800 * (i + 1)));
-        ctx.after(() => { gate.innerHTML = `<div class="hud stand"><div><b>0</b>${T('Serie', 'Streak')}</div><div><b>${L}</b>${T('Zeichen übrig', 'Characters left')}</div>${geist ? `<div><b>${diff(0)} s</b>${T('zum Bestlauf', 'vs. best run')}</div>` : ''}</div>`; [SE, Z, D] = gate.querySelectorAll('b'); phase = 2; t0 = now(); ctx.sound('go'); ctx.frame(loop); }, 2400);
+        [2, 1].forEach((n, i) => ctx.after(() => { gate.firstChild.textContent = n; CK.fx.stoss(gate.firstChild, .14); ctx.sound('count', n); }, 800 * (i + 1)));
+        ctx.after(() => { gate.innerHTML = `<div class="werte"><span><b>0</b>${T('Serie', 'Streak')}</span><span><b>${L}</b>${T('Zeichen übrig', 'Characters left')}</span>${geist ? `<span><b>${diff(0)} s</b>${T('zum Bestlauf', 'vs. best run')}</span>` : ''}</div>`; [SE, Z, D] = gate.querySelectorAll('b'); phase = 2; t0 = now(); ctx.sound('go'); ctx.frame(loop); }, 2400);
       };
       const ty = feel.typer(ctx, { char, back, backWord, enter: go, blur: b => { away = b; info(); } }); noRepeat(ctx, ty.input);
       ctx.on($('.btn', gate), 'click', go); ctx.on(window, 'resize', paint);
@@ -233,18 +261,27 @@ CK.feel = (() => {
 
   /* ================= Alphabet-Sprint ================= */
   CK.css(`
-  .g-alphabet .center{padding:24px 24px 18px;gap:clamp(20px,4vh,40px);cursor:text;border-radius:var(--r3);background:var(--feld)}
-  .g-alphabet .now{display:flex;align-items:center;justify-content:center;gap:clamp(16px,3vw,36px)}
-  .g-alphabet .big{width:170px;font:400 120px/1.1 var(--mono);color:var(--acc)}.g-alphabet .big.bad{color:var(--err);text-decoration:line-through;text-decoration-thickness:6px}
-  .g-alphabet .soon{width:180px;display:flex;gap:26px;font:400 36px/1 var(--ui);color:var(--mute)}.g-alphabet .soon:first-child{justify-content:end}.g-alphabet .soon i{font-style:normal}
-  .g-alphabet .steine{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:12px 6px;width:100%;max-width:860px}
-  .g-alphabet .steine i{height:36px;display:grid;place-items:center;border-bottom:2px solid var(--line);color:var(--mute);font:400 18px/1 var(--ui)}
-  .g-alphabet .steine .done{color:var(--ink);border-color:var(--mute)}.g-alphabet .steine .vorn{border-color:var(--acc)}.g-alphabet .steine .at{color:var(--acc);border-color:var(--acc)}
+  .g-alphabet{position:relative;margin-inline:calc(var(--pad)*-1)}
+  .stage .g-alphabet .hud{margin-inline:var(--pad)}
+  .g-alphabet .center{padding:10px 0 0;gap:0;cursor:text;justify-content:space-between;overflow:hidden}
+  .g-alphabet .now{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(20px,4vw,70px)}
+  .g-alphabet .big{position:relative;isolation:isolate;display:grid;place-items:center;width:clamp(210px,38vh,400px);height:clamp(200px,37vh,390px);font:italic 900 clamp(170px,33vh,350px)/1 var(--ui);color:var(--acci)}
+  .g-alphabet .big::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--acc);box-shadow:-14px 14px 0 var(--dunkel);transform:skewX(var(--s))}.g-alphabet .big.bad{color:var(--bg)}.g-alphabet .big.bad::before{background:var(--err)}
+  .g-alphabet .soon{width:clamp(200px,27vw,440px);display:flex;align-items:center;gap:clamp(20px,2.6vw,44px);font:italic 900 clamp(80px,15vh,150px)/1 var(--ui);color:var(--ink)}.g-alphabet .soon:first-child{justify-content:end;color:var(--line)}.g-alphabet .soon i{font-style:inherit}.g-alphabet .soon i+i{font-size:.66em;opacity:.8}.g-alphabet .soon i+i+i{font-size:.44em}
+  /* 26 Säulen: je schneller der Buchstabe kam, desto höher */
+  .g-alphabet .steine{position:relative;display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:5px;width:calc(100% + 28px);margin-inline:-14px;height:clamp(96px,20vh,190px)}
+  .g-alphabet .steine i{position:relative;isolation:isolate;display:flex;align-items:flex-end;justify-content:center;padding-bottom:9px;font:italic 800 21px/1 var(--ui);color:var(--ink)}
+  .g-alphabet .steine i::before{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:calc(38px + var(--h,0)*(100% - 38px));background:var(--deep);transform:skewX(var(--s));transform-origin:0 100%;transition:height .14s var(--ease)}
+  .g-alphabet .steine .done{color:var(--bi)}.g-alphabet .steine .done::before{background:var(--zwei)}.g-alphabet .steine .at{color:var(--acci)}.g-alphabet .steine .at::before{background:var(--acc);height:50px}
+  .g-alphabet .steine .vorn::before{box-shadow:0 -8px 0 var(--acc)} /* schneller als der Rekord an dieser Stelle */
+  .abc-zeit>div{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:4px;height:150px;margin-top:12px}.abc-zeit span{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font:italic 800 15px/24px var(--ui)}
+  .abc-zeit i{flex:none;background:var(--dunkel);transform:skewX(var(--s));transform-origin:0 100%}html:not([data-set=sunset]) .abc-zeit i{background:var(--mute)}.abc-zeit .max i{background:var(--acc)}.abc-zeit p{margin-top:8px}
   .g-alphabet .blind .steine i:not(.done) b{visibility:hidden}.g-alphabet .steine b{font:inherit}
-  .g-alphabet .rat{min-height:26px}
-  .abc-zeit div{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:2px;height:112px}.abc-zeit span{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:13px;line-height:20px;color:var(--mute)}
-  .abc-zeit i{flex:none;background:var(--mute);border-radius:2px 2px 0 0}.abc-zeit .max{color:var(--acc)}.abc-zeit .max i{background:var(--acc)}.abc-zeit p{margin-top:8px;font-size:14px}
-  @media(max-width:760px){.g-alphabet .hud{column-gap:14px}.g-alphabet .center{padding:18px 12px 12px;gap:18px}.g-alphabet .big{width:120px;font-size:104px}.g-alphabet .soon{width:92px;gap:14px;font-size:27px}.g-alphabet .now{gap:8px}.g-alphabet .steine{grid-template-columns:repeat(13,minmax(0,1fr));gap:8px 4px}}`);
+  .g-alphabet .rat{position:absolute;left:50%;bottom:calc(clamp(96px,20vh,190px) + 12px);transform:translateX(-50%) skewX(var(--s));z-index:2;padding:13px 26px;background:var(--dunkel);color:#fff;font:italic 800 21px/1.2 var(--ui);white-space:nowrap}.g-alphabet .rat:empty{display:none}
+  .play:has(.g-alphabet)>.foot{position:absolute;right:var(--pad);bottom:calc(clamp(96px,20vh,190px) + 4px);padding:8px 0}
+  @media(max-width:760px){.stage .g-alphabet .hud{flex-wrap:wrap;gap:2px 14px}.stage .g-alphabet .hud>div{flex:none}}
+  @media(max-width:760px){.g-alphabet .now{gap:18px}.g-alphabet .big{width:176px;height:200px;font-size:168px}.g-alphabet .soon{width:80px;font-size:74px}.g-alphabet .soon i+i{display:none}.g-alphabet .steine{grid-template-columns:repeat(13,minmax(0,1fr));height:clamp(132px,18svh,200px);gap:4px;width:calc(100% - 12px);margin-inline:6px}.play>.stage:has(>.g-alphabet){min-height:360px}.g-alphabet .steine i{font-size:18px}.g-alphabet .rat{bottom:calc(clamp(132px,18svh,200px) + 14px);font-size:18px}}
+  @media(max-height:480px){.g-alphabet .big{width:130px;height:120px;font-size:110px}.g-alphabet .steine{height:64px}.g-alphabet .soon{font-size:60px}.g-alphabet .rat{bottom:70px}}`);
 
   const AZ = [...'abcdefghijklmnopqrstuvwxyz'], ORDER = { vor: 5, rueck: 9, zufall: 14 };
   CK.game({
@@ -263,12 +300,12 @@ CK.feel = (() => {
       let i = 0, bad = 0, t0 = 0, away = false, serie = 0, maxSerie = 0; const times = [], up = k => (list[k] || '').toUpperCase();
       const info = () => tip.textContent = away ? (touch ? T('Tippe hier, um weiterzuschreiben.', 'Tap here to keep typing.') : T('Klick hier, um weiterzuschreiben.', 'Click here to keep typing.')) : t0 ? '' : touch ? T(`Tippe hier und schreib ${up(0)}.`, `Tap here and type ${up(0)}.`) : T(`Drück ${up(0)}, um zu starten.`, `Press ${up(0)} to start.`);
       const reihe = a => a.filter(Boolean).map(c => `<i>${c}</i>`).join('');
-      const paint = () => { big.textContent = up(i); prev.innerHTML = reihe([up(i - 1)]); next.innerHTML = reihe([1, 2, 3].slice(0, vorschau).map(k => up(i + k))); N.textContent = `${i}/26`; caps.forEach((c, k) => { const cl = k < i ? D && k && times[k] <= soll(k) ? 'done vorn' : 'done' : k === i ? 'at' : ''; if (c.className !== cl) c.className = cl; }); };
+      const paint = () => { big.textContent = up(i); prev.innerHTML = reihe([up(i - 1)]); next.innerHTML = reihe([1, 2, 3].slice(0, vorschau).map(k => up(i + k))); N.textContent = `${i}/26`; caps.forEach((c, k) => { const cl = k < i ? D && k && times[k] <= soll(k) ? 'done vorn' : 'done' : k === i ? 'at' : ''; if (c.className !== cl) c.className = cl; const d = k ? times[k] - times[k - 1] : 150; c.style.setProperty('--h', k < i ? Math.max(.06, Math.min(1, 110 / d)).toFixed(3) : 0); }); };
       const end = () => {
         const s = times[25] / 1000, gaps = times.slice(1).map((t, k) => ({ d: t - times[k], n: `${up(k)} → ${up(k + 1)}` })), slow = gaps.reduce((a, b) => b.d > a.d ? b : a), fast = gaps.reduce((a, b) => b.d < a.d ? b : a);
-        if (!frei() && !(lauf && lauf[25] <= times[25])) ctx.data[sk] = times.map(Math.round);
-        const extra = h(`<div class="abc-zeit"><div role="img" aria-label="${T('Zeit bis zu jedem Buchstaben', 'Time to reach each letter')}">${gaps.map((g, k) => `<span${g === slow ? ' class="max"' : ''}><i style="height:${Math.max(2, g.d / slow.d * 90).toFixed(1)}px"></i>${up(k + 1)}</span>`).join('')}</div><p class="mute">${T('Zeit bis zu jedem Buchstaben, der langsamste ist farbig', 'Time to reach each letter, the slowest one is coloured')}</p></div>`);
         paint();
+        if (!frei() && !(lauf && lauf[25] <= times[25])) ctx.data[sk] = times.map(Math.round);
+        const extra = h(`<div class="abc-zeit"><div role="img" aria-label="${T('Zeit bis zu jedem Buchstaben', 'Time to reach each letter')}">${gaps.map((g, k) => `<span${g === slow ? ' class="max"' : ''}><i style="height:${Math.max(2, g.d / slow.d * 126).toFixed(1)}px"></i>${up(k + 1)}</span>`).join('')}</div><p class="mute">${T('Zeit bis zu jedem Buchstaben, der langsamste ist farbig', 'Time to reach each letter, the slowest one is coloured')}</p></div>`);
         ctx.finish({ score: s, extra, facts: [[T('Fehler', 'Mistakes'), bad], [T('Beste Serie', 'Best streak'), maxSerie], [T('Tasten pro Sekunde', 'Keys per second'), num(25 / s, 1)], [T(`Langsamster Übergang, ${num(slow.d)} ms`, `Slowest step, ${num(slow.d)} ms`), slow.n], [T(`Schnellster Übergang, ${num(fast.d)} ms`, `Fastest step, ${num(fast.d)} ms`), fast.n]] });
       };
       // Abstand am letzten Buchstaben; hängst du am nächsten fest, läuft er weiter
@@ -276,11 +313,11 @@ CK.feel = (() => {
       const char = c => {
         if (i > 25) return;
         if (low(c) !== list[i]) {
-          if (!t0) return patzer(ctx, tip); bad++; E.textContent = bad; serie = 0; SE.textContent = 0; tip.textContent = T(`${c === ' ' ? 'Leertaste' : c.toUpperCase()} statt ${up(i)}`, `${c === ' ' ? 'Space' : c.toUpperCase()} instead of ${up(i)}`); ctx.sound('error'); CK.fx.nein(big); patzer(ctx, SE); big.classList.add('bad'); ctx.after(() => big.classList.remove('bad'), 160);
+          if (!t0) return patzer(ctx, tip); bad++; E.textContent = bad; serie = 0; SE.textContent = 0; tip.textContent = T(`${c === ' ' ? 'Leertaste' : c.toUpperCase()} statt ${up(i)}`, `${c === ' ' ? 'Space' : c.toUpperCase()} instead of ${up(i)}`); ctx.sound('error'); patzer(ctx, SE); CK.fx.stoss(big, -.08); big.classList.add('bad'); ctx.after(() => big.classList.remove('bad'), 160);
           if (S === 'schwer' && i) { i--; times.pop(); paint(); } return;
         }
         const t = now(); if (!t0) { t0 = t; ctx.start(); info(); ctx.frame(() => { const s = num((now() - t0) / 1000, 1); if (uhrT.textContent !== s) uhrT.textContent = s; zeigD(); }); }
-        times.push(t - t0); i++; maxSerie = Math.max(maxSerie, ++serie); SE.textContent = serie; if (serie === 1) info(); big.classList.remove('bad'); if (i === 26) return end(); ctx.sound('key'); if (i % 2 === 0) ctx.sound('combo', i / 2); paint(); CK.fx.pop(big);
+        times.push(t - t0); i++; maxSerie = Math.max(maxSerie, ++serie); SE.textContent = serie; if (serie === 1) info(); big.classList.remove('bad'); if (i === 26) return end(); ctx.sound('key'); if (i % 2 === 0) ctx.sound('combo', i / 2); paint(); CK.fx.stoss(big, .07); if (i % 5 === 0) CK.fx.mitte(big, { n: 10, kraft: 1.1 });
       };
       const ty = feel.typer(ctx, { char, blur: b => { away = b; info(); } }); noRepeat(ctx, ty.input);
       phone(ctx, ty.input, () => { }); paint(); info();
@@ -289,24 +326,33 @@ CK.feel = (() => {
 
   /* ================= Tastentest ================= */
   CK.css(`
-  .g-tastentest .hud .lastk b{overflow-wrap:anywhere}
-  .g-tastentest .kb{--u:calc(100cqw/15);display:flex;flex-wrap:wrap;gap:calc(var(--u)*.35);justify-content:center;margin-bottom:8px}
+  .stage .g-tastentest .hud{margin-top:6px}.g-tastentest .hud .lastk{margin-left:auto}.stage .g-tastentest .lastk b{overflow-wrap:anywhere;color:var(--acct)}
+  .g-tastentest .kopfz{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}.g-tastentest .kopfz .tabs{margin:0}
+  .g-tastentest .stand{flex:1 1 160px;height:14px;margin:0 6px;background:var(--deep);transform:skewX(var(--s));overflow:hidden}.g-tastentest .stand i{display:block;height:100%;width:100%;background:var(--acc);transform-origin:0 0;transform:scaleX(0);transition:transform .16s var(--ease)}
+  .g-tastentest .kb{--u:calc(100cqw/15);display:flex;flex-wrap:wrap;gap:calc(var(--u)*.35);justify-content:center;margin-bottom:10px}
   .g-tastentest .wrap{container-type:inline-size;margin-top:10px}
   .g-tastentest .blk{position:relative;flex:none;height:calc(var(--u)*6.25)}
-  .g-tastentest .k{position:absolute;padding:2px}
-  .g-tastentest .k i{display:grid;place-items:center;height:100%;border-radius:var(--r1);background:var(--deep);color:var(--ink);font:400 14px/1 var(--ui);white-space:nowrap}
-  .g-tastentest .k.ok i{background:var(--acc);color:var(--acci)}.g-tastentest .k.on i{background:var(--ink);color:var(--bg)}.g-tastentest .k.lang i{background:var(--err);color:var(--bg)}
-  .g-tastentest .k{cursor:pointer}.g-tastentest .k.weg i{background:none;color:var(--mute);opacity:.45;box-shadow:inset 0 0 0 1px var(--mute)}.g-tastentest .k.weg:hover i{opacity:1}
-  .g-tastentest .diag{display:grid;grid-template-columns:max-content minmax(0,1fr);margin:0 0 4px;font-size:15px;line-height:1.4}.g-tastentest .diag>*{margin:0;padding:5px 0;border-bottom:1px solid var(--line)}.g-tastentest .diag dt{color:var(--mute);padding-right:24px}.g-tastentest .diag dd{overflow-wrap:anywhere}.g-tastentest .diag .warn{color:var(--err)}
-  .g-tastentest .ent i{clip-path:polygon(0 0,100% 0,100% 100%,16.7% 100%,16.7% 50%,0 50%)}
+  .g-tastentest .k{position:absolute;padding:2px 2px 7px 3px}
+  .g-tastentest .k i{display:grid;place-items:center;height:100%;background:var(--deep);color:var(--ink);font:italic 800 17px/1 var(--ui);white-space:nowrap;box-shadow:0 5px 0 var(--dunkel);transition:background .08s}
+  .g-tastentest .k.ok i{background:var(--acc);color:var(--acci)}.g-tastentest .k.on i{background:var(--zwei);color:var(--bi);transform:translateY(5px);box-shadow:none}.g-tastentest .k.lang i{background:var(--b1);color:#120A08}
+  .g-tastentest .k{cursor:pointer}.g-tastentest .k.weg i{background:none;color:var(--mute);box-shadow:inset 0 0 0 2px var(--line);text-decoration:line-through}.g-tastentest .ent.weg{filter:none}.g-tastentest .ent.weg i{background:var(--line);opacity:.5}.g-tastentest .k.weg:hover i{color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+  @media(min-width:900px) and (min-height:481px){.g-tastentest .untenz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:0 40px;align-items:start}.g-tastentest .untenz .acts{display:flex;flex-wrap:wrap;gap:8px;margin:0;order:2}.g-tastentest .untenz .acts .btn{min-height:44px;font-size:17px;padding-inline:18px}.g-tastentest .untenz .fussz{gap:8px;padding:0}.g-tastentest .untenz .notes{flex:1 1 100%;max-width:none;font-size:15px}.g-tastentest .diag dd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.g-tastentest .diag [data-offen]{white-space:normal}.play>.stage:has(>.g-tastentest){padding-bottom:0}}
+  .g-tastentest .diag{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 14px;margin:0 6px 4px;font:italic 700 16px/1.3 var(--ui)}.g-tastentest .diag>*{margin:0}.g-tastentest .diag dt{color:var(--mute)}.g-tastentest .diag dd{overflow-wrap:anywhere;font-weight:800}.g-tastentest .diag .warn{justify-self:start;padding:1px 14px;background:var(--b1);color:#120A08;transform:skewX(var(--s))}
+  .g-tastentest .ent{filter:drop-shadow(0 5px 0 var(--dunkel))}.g-tastentest .ent.on{filter:none}.g-tastentest .ent i{clip-path:polygon(0 0,100% 0,100% 100%,16.7% 100%,16.7% 50%,0 50%);box-shadow:none}
   .g-tastentest .k i::after{content:attr(data-l)}.g-tastentest .ent i::after{padding-left:17%}
-  .g-tastentest .acts{padding:8px 0 10px}.g-tastentest .notes{padding:0;font-size:14px;color:var(--mute);max-width:80ch}
-  .g-tastentest .need{margin:4px 0 12px}
+  .g-tastentest .fussz{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding:4px 0 14px}.g-tastentest .acts{flex:none}.g-tastentest .notes{flex:1 1 360px;font-size:15px;line-height:1.35;color:var(--mute);max-width:80ch}
+  .g-tastentest .need{margin:4px 0 12px;font:italic 700 17px/1.35 var(--ui)}
   .g-tastentest .num{display:none}
-  @media(min-width:1000px){.g-tastentest .diag{grid-template-columns:repeat(2,max-content minmax(0,1fr))}.g-tastentest .diag [data-offen]{grid-column:2/-1}}
-  @container(min-width:700px){.g-tastentest .kb{--u:calc(100cqw/18.35);flex-wrap:nowrap}.g-tastentest .k i{font-size:13px}.g-tastentest .nav .k i::after{content:attr(data-s)}}
-  @container(min-width:960px){.g-tastentest .kb{--u:calc(100cqw/22.7)}.g-tastentest .num{display:block}.g-tastentest .k i{font-size:14px}.g-tastentest .nav .k i{font-size:13px}.g-tastentest .nav .k i::after{content:attr(data-l)}}
-  @container(max-width:699px){.g-tastentest .kb{row-gap:14px}.g-tastentest .k{padding:1px}.g-tastentest .k i{font-size:13px}.g-tastentest .k i::after{content:attr(data-s)}.g-tastentest .blk{height:calc(var(--u)*7.2)}.g-tastentest .nav{--u:46px;height:200px;margin-top:8px}.g-tastentest .nav .k i::after{content:attr(data-l)}}`);
+  @container(min-width:700px){.g-tastentest .kb{--u:calc(100cqw/18.35);flex-wrap:nowrap}.g-tastentest .k i{font-size:14px}.g-tastentest .nav .k i::after{content:attr(data-s)}}
+  @container(min-width:960px){.g-tastentest .kb{--u:calc(100cqw/22.7)}.g-tastentest .num{display:block}.g-tastentest .k i{font-size:16px}.g-tastentest :is(.nav .k,[data-c=CapsLock]) i{font-size:14px;font-stretch:84%}.g-tastentest .nav .k i::after{content:attr(data-l)}}
+  @container(max-width:699px){.g-tastentest .kb{row-gap:14px}.g-tastentest .k{padding:1px 1px 4px}.g-tastentest .k i{font-size:14px;box-shadow:0 3px 0 var(--dunkel)}.g-tastentest .k i::after{content:attr(data-s)}.g-tastentest .blk{height:calc(var(--u)*9.4)}.g-tastentest .nav{--u:46px;height:200px;margin-top:8px}.g-tastentest .nav .k i::after{content:attr(data-l)}}
+  @media(max-width:760px){.g-tastentest .kopfz .tabs{flex-wrap:nowrap;gap:0}.g-tastentest .kopfz .tabs button{min-width:0;padding:0 9px;font-size:15px;white-space:nowrap}.g-tastentest .kopfz{gap:2px 8px}.g-tastentest .diag{font-size:15px;margin-top:6px}}
+  @media(max-width:760px){.stage .g-tastentest .hud{flex-wrap:wrap;gap:4px 16px}.stage .g-tastentest .hud>div{flex:none}.g-tastentest .hud .lastk{margin-left:0}
+  .g-tastentest .need{margin:2px 0 8px;font-size:16px}.g-tastentest .notes{display:none}.g-tastentest .fussz{padding:0 0 4px}.g-tastentest .acts .btn{min-height:46px;font-size:17px}.g-tastentest .kb{margin-bottom:4px;row-gap:4px}}
+  @media(max-width:360px){.g-tastentest .acts{flex-wrap:wrap;max-width:100%}.g-tastentest .acts .btn{padding-inline:12px;font-size:16px}}
+  @media(max-width:760px) and (max-height:860px){@container(max-width:699px){.g-tastentest .blk{height:calc(var(--u)*7.6)}.g-tastentest .nav{--u:44px;height:148px;margin-top:4px}}}
+  /* Handy quer: Tastatur links in voller Höhe, Hinweis und Knöpfe rechts daneben */
+  @media(max-height:480px) and (orientation:landscape){.play>.stage:has(>.g-tastentest){padding-top:0}.g-tastentest.root{display:grid;grid-template:auto auto auto auto auto/minmax(0,1fr) 178px;gap:0 18px}.stage .g-tastentest .hud{grid-column:1/-1;margin:4px 6px 6px;min-height:44px}.g-tastentest .kopfz{grid-column:1/-1}.g-tastentest .kopfz .tabs button{min-height:40px}.g-tastentest .stand{height:10px}.g-tastentest .untenz{display:contents}.g-tastentest .diag{grid-area:5/1/6/3;margin-top:10px}.g-tastentest .wrap{grid-area:3/1/5/2;margin-top:4px}.g-tastentest :is(.kb,.nav){--u:min(calc(100cqw/18.35),calc((100dvh - var(--kopf) - 124px)/6.25))!important}.g-tastentest .kb{flex-wrap:nowrap;justify-content:flex-start;margin:0}.g-tastentest .nav .k i::after{content:attr(data-s)!important}.g-tastentest .blk{height:calc(var(--u)*6.25)!important}.g-tastentest .nav{height:calc(var(--u)*6.25)!important;margin:0!important}.g-tastentest .need{grid-area:3/2;margin:6px 0;font-size:16px;line-height:1.25}.g-tastentest .notes{display:none}.g-tastentest .fussz{grid-area:4/2;padding:0 0 8px}.g-tastentest .acts{display:grid;gap:6px;width:100%}.g-tastentest .acts .btn{min-height:46px;padding-inline:14px;font-size:16px}}`);
 
   // [code, Beschriftung, Breite, kurze Beschriftung, Höhe]; Zahl = Lücke
   const abc = (codes, labels) => codes.map((c, i) => [c, labels[i]]), K = s => [...s].map(c => 'Key' + c);
@@ -336,8 +382,8 @@ CK.feel = (() => {
     better: 'high',
     mount(ctx) {
       const foot = $('.foot'); if (foot) foot.hidden = true;
-      ctx.el.innerHTML = `<div class="hud"><div><b data-n></b>${T('getestet', 'tested')}</div><div><b data-h>0</b>${T('gehalten', 'held')}</div><div><b data-m>0</b>${T('max. gleichzeitig', 'max at once')}</div><div class="lastk"><b data-l>–</b><span data-c>${T('Letzte Taste', 'Last key')}</span></div></div>${touch ? `<p class="need">${T('Dafür brauchst du eine echte Tastatur, zum Beispiel per Bluetooth oder USB.', 'You need a real keyboard for this, for example over Bluetooth or USB.')}</p>` : ''}<div class="tabs" role="group" aria-label="${T('Tastaturgröße', 'Keyboard size')}">${OHNE.map(([n], i) => `<button type="button" data-form="${i}">${n}</button>`).join('')}</div><div class="wrap"><div class="kb" role="group" aria-label="${T('Gezeichnete Tastatur', 'Drawing of a keyboard')}">${block('main', 15, MAIN)}${block('nav', 3, NAV)}${block('num', 4, NUM)}</div></div><dl class="diag">${[['held', T('Gerade gedrückt', 'Pressed now')], ['combo', T('Meiste gleichzeitig', 'Most at once')], ['klemmt', T('Klemmt vielleicht', 'Possibly stuck')], ['prellt', T('Löst doppelt aus', 'Fires twice')], ['offen', T('Noch offen', 'Still to test')]].map(([k, l]) => `<dt>${l}</dt><dd data-${k}></dd>`).join('')}</dl><div class="acts"><button class="btn go" data-home>${T('Zur Startseite', 'Back to start')}</button><button class="btn" data-rest hidden>${T('Offene Tasten habe ich nicht', 'I don’t have the open keys')}</button><button class="btn" data-reset>${T('Zurücksetzen', 'Reset')}</button></div><p class="notes">${T('Fehlt eine Taste an deiner Tastatur, klick sie im Bild an, dann zählt sie nicht. Halte mehrere Tasten zugleich: Fehlt eine unter „Gerade gedrückt“, kann deine Tastatur diese Kombination nicht. Tasten wie Druck, Windows oder Fn behält das System manchmal für sich, dann bleiben sie hier grau.', 'If your keyboard lacks a key, click it in the picture and it won’t count. Hold several keys together: if one is missing under “Pressed now”, your keyboard cannot do that combination. The system sometimes keeps keys like Print Screen, Windows or Fn for itself, so they may stay grey here.')}</p>`;
-      const q = k => $(`[data-${k}]`, ctx.el), caps = {}; ctx.el.querySelectorAll('.k').forEach(k => caps[k.dataset.c] = k);
+      ctx.el.innerHTML = `<div class="hud"><div><b data-n></b>${T('getestet', 'tested')}</div><div><b data-h>0</b>${T('gehalten', 'held')}</div><div><b data-m>0</b>${T('max. gleichzeitig', 'max at once')}</div><div class="lastk"><b data-l>–</b><span data-c>${T('Letzte Taste', 'Last key')}</span></div></div>${touch ? `<p class="need">${T('Dafür brauchst du eine echte Tastatur, zum Beispiel per Bluetooth oder USB.', 'You need a real keyboard for this, for example over Bluetooth or USB.')}</p>` : ''}<div class="kopfz"><div class="tabs" role="group" aria-label="${T('Tastaturgröße', 'Keyboard size')}">${OHNE.map(([n], i) => `<button type="button" data-form="${i}">${n}</button>`).join('')}</div><div class="stand"><i></i></div></div><div class="wrap"><div class="kb" role="group" aria-label="${T('Gezeichnete Tastatur', 'Drawing of a keyboard')}">${block('main', 15, MAIN)}${block('nav', 3, NAV)}${block('num', 4, NUM)}</div></div><div class="untenz"><dl class="diag">${[['held', T('Gerade gedrückt', 'Pressed now')], ['combo', T('Meiste gleichzeitig', 'Most at once')], ['klemmt', T('Klemmt vielleicht', 'Possibly stuck')], ['prellt', T('Löst doppelt aus', 'Fires twice')], ['offen', T('Noch offen', 'Still to test')]].map(([k, l]) => `<dt>${l}</dt><dd data-${k}></dd>`).join('')}</dl><div class="fussz"><div class="acts"><button class="btn go" data-home>${T('Zur Startseite', 'Back to start')}</button><button class="btn" data-rest hidden>${T('Offene Tasten habe ich nicht', 'I don’t have the open keys')}</button><button class="btn" data-reset>${T('Zurücksetzen', 'Reset')}</button></div><p class="notes">${T('Fehlt eine Taste an deiner Tastatur, klick sie im Bild an, dann zählt sie nicht. Halte mehrere Tasten zugleich: Fehlt eine unter „Gerade gedrückt“, kann deine Tastatur diese Kombination nicht. Tasten wie Druck, Windows oder Fn behält das System manchmal für sich, dann bleiben sie hier ohne Farbe.', 'If your keyboard lacks a key, click it in the picture and it won’t count. Hold several keys together: if one is missing under “Pressed now”, your keyboard cannot do that combination. The system sometimes keeps keys like Print Screen, Windows or Fn for itself, so they may stay uncoloured here.')}</p></div></div>`;
+      const q = k => $(`[data-${k}]`, ctx.el), caps = {}, balken = $('.stand i', ctx.el); ctx.el.querySelectorAll('.k').forEach(k => caps[k.dataset.c] = k);
       // held: Taste → seit wann. up: wann zuletzt losgelassen. prell: wie oft in unter 30 ms wieder ausgelöst, das schafft kein Finger
       let held = new Map(), seen = new Set(), up = {}, prell = {}, combo = [], ctrl = null, esc = 0, voll = false; const mac = /Mac|iPhone|iPad/.test(navigator.platform);
       const NAME = { ShiftLeft: T('Shift links', 'Left Shift'), ShiftRight: T('Shift rechts', 'Right Shift'), Backspace: T('Rücktaste', 'Backspace'), NumpadEnter: 'Num Enter' };
@@ -348,6 +394,7 @@ CK.feel = (() => {
       const paint = () => {
         const lang = [...held].filter(([, t]) => now() - t >= KLEMMT), doppelt = Object.keys(prell);
         const vis = da(); q('n').textContent = `${vis.filter(c => seen.has(c)).length}/${vis.length}`; q('h').textContent = held.size; q('m').textContent = combo.length;
+        balken.style.transform = `scaleX(${vis.length ? vis.filter(c => seen.has(c)).length / vis.length : 0})`;
         const offen = vis.filter(c => !seen.has(c)), keine = T('Nichts bemerkt', 'Nothing noticed');
         zeile('held', liste([...held.keys()]) || '–'); zeile('combo', combo.length > 1 ? liste(combo) : '–');
         zeile('klemmt', lang.map(([c, t]) => T(`${nenn(c)}, seit ${num((now() - t) / 1000)} s gedrückt`, `${nenn(c)}, down for ${num((now() - t) / 1000)} s`)).join('; ') || keine, lang.length);
@@ -370,12 +417,13 @@ CK.feel = (() => {
         ctrl = e.code === 'ControlLeft' ? { t: e.timeStamp, seen: seen.has(e.code), combo } : null;
         if (e.timeStamp - up[e.code] < 30) prell[e.code] = (prell[e.code] || 0) + 1;
         const k = caps[e.code], z = e.key.toUpperCase(); if (k) {
-           CK.fx.pop(k.firstChild, -1); if (z.length === 1 && z !== ' ' && !/^Numpad/.test(e.code) && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && !e.getModifierState('CapsLock')) { // Beschriftung an die echte Belegung anpassen; stand sie schon woanders (Y und Z), tauschen die beiden
+          if (!seen.has(e.code) && k.offsetWidth) CK.fx.mitte(k, { n: 5, kraft: .5 });
+          if (z.length === 1 && z !== ' ' && !/^Numpad/.test(e.code) && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && !e.getModifierState('CapsLock')) { // Beschriftung an die echte Belegung anpassen; stand sie schon woanders (Y und Z), tauschen die beiden
             const alt = k.firstChild.dataset.l, zwei = z !== alt && Object.keys(caps).find(c => !/^Numpad/.test(c) && caps[c].firstChild.dataset.l === z); for (const [x, t] of [[zwei && caps[zwei], alt], [k, z]]) if (x) x.firstChild.dataset.l = x.firstChild.dataset.s = t;
           }
         }
         held.set(e.code, now()); seen.add(e.code); if (weg.delete(e.code)) merk(); if (held.size > combo.length) combo = [...held.keys()]; last(e); ctx.sound('key'); paint();
-        if (!voll && da().every(c => seen.has(c))) { voll = true; ctx.sound('win'); }
+        if (!voll && da().every(c => seen.has(c))) { voll = true; ctx.sound('win'); CK.fx.mitte($('.wrap', ctx.el), { n: 60, kraft: 2 }); }
         if (mac && e.code === 'CapsLock') ctx.after(() => { held.delete('CapsLock'); paint(); }, 200);
       }, true);
       ctx.on(window, 'keyup', e => {
@@ -389,7 +437,7 @@ CK.feel = (() => {
       ctx.on(q('home'), 'click', () => CK.go(''));
       ctx.el.querySelectorAll('[data-form]').forEach((b, i) => ctx.on(b, 'click', () => { weg.clear(); OHNE[i][1].forEach(c => weg.add(c)); merk(); }));
       ctx.on($('.kb', ctx.el), 'click', e => { const k = e.target.closest('.k'), c = k && k.dataset.c; if (!c) return; if (!weg.delete(c)) weg.add(c); merk(); });
-      ctx.on(q('rest'), 'click', () => { da().forEach(c => { if (!seen.has(c)) weg.add(c); }); merk(); ctx.sound('win'); });
+      ctx.on(q('rest'), 'click', () => { da().forEach(c => { if (!seen.has(c)) weg.add(c); }); voll = true; merk(); ctx.sound('win'); CK.fx.mitte($('.wrap', ctx.el), { n: 60, kraft: 2 }); });
       ctx.on(q('reset'), 'click', () => { held.clear(); seen.clear(); up = {}; prell = {}; combo = []; voll = false; q('l').textContent = '–'; q('c').textContent = T('Letzte Taste', 'Last key'); paint(); });
       ctx.every(() => { if (held.size) paint(); }, 500); paint();
     }

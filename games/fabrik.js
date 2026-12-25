@@ -60,58 +60,68 @@
   const effect = u => ({ klick: T(`Klicks bringen ${u.v}-mal so viel`, `Clicks give ${u.v} times as much`), tipp: T(`Wörter bringen ${u.v}-mal so viel`, `Words give ${u.v} times as much`), klickp: T(`Jeder Klick bringt dazu ${num(u.v * 100)} % vom Ertrag pro Sekunde`, `Each click also gives ${num(u.v * 100)} % of your output per second`), tippp: T(`Jeder Buchstabe bringt dazu ${num(u.v * 100)} % vom Ertrag pro Sekunde`, `Each letter also gives ${num(u.v * 100)} % of your output per second`), mach: u.i === undefined ? '' : T(`${MACH[u.i][0]}: doppelter Ertrag`, `${MACH[u.i][0]}: double output`) })[u.art];
 
   CK.css(`
-  .g-fabrik .halle{flex:1;display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:clamp(28px,4vw,56px)}
-  .g-fabrik .werk{position:relative;display:flex;flex-direction:column;gap:14px;padding:14px 0}
-  .g-fabrik .stand b{display:block;font:500 44px/1.15 var(--ui);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .g-fabrik .stand span{color:var(--mute)}
-  .g-fabrik .boost{height:22px;font-size:15px;color:var(--acc);font-variant-numeric:tabular-nums;visibility:hidden}.g-fabrik .boost.an{visibility:visible}
-  .g-fabrik .platz{position:relative;display:grid;height:200px}
-  .g-fabrik .kappe{position:relative;border:0;padding:0;border-radius:var(--r3);background:var(--deep);color:var(--ink);font:400 80px/1 var(--ui);touch-action:manipulation;user-select:none;-webkit-user-select:none}
-  .g-fabrik .kappe b{font:inherit}.g-fabrik .kappe:is(.down,:active){background:var(--line)}
-  @media(hover:hover){.g-fabrik .kappe:hover{background:color-mix(in srgb,var(--deep),var(--line))}.g-fabrik .kappe:is(.down,:active){background:var(--line)}}
-  .g-fabrik .kappe small{position:absolute;right:14px;bottom:12px;font:400 15px/1 var(--ui);color:var(--mute);white-space:nowrap}
-  .g-fabrik .flug{position:absolute;z-index:3;pointer-events:none;font:500 18px/1 var(--ui);color:var(--ink);white-space:nowrap;transform:translate(-50%,-50%);animation:fabrikflug .6s ease-out forwards}
-  .g-fabrik .flug.wort{color:var(--acc);font-size:22px}
-  @keyframes fabrikflug{to{transform:translate(-50%,-44px);opacity:0}}
-  .g-fabrik .goldtaste{position:absolute;z-index:4;width:72px;height:56px;border:0;padding:0;border-radius:var(--r2);background:var(--acc);color:var(--acci);font-weight:500;font-size:15px}
-  .g-fabrik .wortfeld{position:relative;border-bottom:2px solid var(--line);padding:4px 0 8px;cursor:text}
-  .g-fabrik .wortfeld.an{border-color:var(--acc)}
-  .g-fabrik .wortfeld .wort{font:400 28px/1.4 var(--mono);white-space:nowrap}
-  .g-fabrik .wort i{font-style:normal;color:var(--mute)}.g-fabrik .wort i.ok{color:var(--ink);padding:0;margin:0}
-  .g-fabrik .wort i.jetzt{position:relative}.g-fabrik .wort i.jetzt::before{content:'';position:absolute;left:-1px;top:2px;bottom:2px;width:3px;border-radius:2px;background:var(--acc)}
-  .g-fabrik .wort i.falsch{color:var(--err);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-  .g-fabrik .wortfeld p,.g-fabrik .fserie{font-size:14px;color:var(--mute)}
-  .g-fabrik .laden{padding:14px 0 20px}
-  .g-fabrik .oben{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px;min-height:44px}
-  .g-fabrik .oben em{font-style:normal;font-variant-numeric:tabular-nums}
-  .g-fabrik .menge{display:flex;align-items:center;color:var(--mute);font-size:15px}.g-fabrik .menge .tabs{margin:0 -10px 0 4px}
+  .g-fabrik .halle{flex:1;display:grid;grid-template-columns:minmax(260px,400px) minmax(0,1fr);gap:clamp(24px,3.4vw,56px);align-items:start}
+  .g-fabrik .werk{position:relative;display:flex;flex-direction:column;gap:12px;padding:4px 0 14px}
+  .g-fabrik .stand b{display:block;font:italic 900 clamp(48px,5vw,76px)/1 var(--ui);font-stretch:108%;letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .g-fabrik .stand span{font:italic 700 18px/1.4 var(--ui)}
+  .g-fabrik .boost{position:absolute;right:0;top:-6px;z-index:4;padding:8px 16px;background:var(--dunkel);color:#fff;font:italic 800 16px/1.2 var(--ui);font-variant-numeric:tabular-nums;transform:skewX(var(--s));visibility:hidden}.g-fabrik .boost.an{visibility:visible}
+  .g-fabrik .platz{position:relative;display:grid;height:clamp(170px,31vh,300px);padding:0 14px 18px 24px}
+  .g-fabrik .kappe{position:relative;isolation:isolate;border:0;padding:0;background:none;color:var(--acci);font:italic 900 clamp(120px,22vh,200px)/1 var(--ui);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .g-fabrik .kappe::before,.g-fabrik .kappe::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--acc);transform:skewX(var(--s))}.g-fabrik .kappe::before{z-index:-2;background:var(--dunkel);transform:translate(-14px,18px) skewX(var(--s))}
+  .g-fabrik .kappe b{display:inline-block;font:inherit}.g-fabrik .kappe:is(.down,:active)::after{transform:translate(-11px,14px) skewX(var(--s))}.g-fabrik .kappe:is(.down,:active)>*{translate:-11px 14px}
+  .g-fabrik .kappe small{position:absolute;right:26px;bottom:14px;font:italic 800 20px/1 var(--ui);white-space:nowrap}
+  .g-fabrik .flug{position:absolute;z-index:3;pointer-events:none;font:italic 900 28px/1 var(--ui);color:var(--ink);white-space:nowrap;transform:translate(-50%,-50%);animation:fabrikflug .6s ease-out forwards}
+  .g-fabrik .flug.wort{font-size:42px}
+  @keyframes fabrikflug{to{transform:translate(-50%,-64px);opacity:0}}
+  .g-fabrik .goldtaste{position:absolute;z-index:4;width:104px;height:64px;border:0;padding:0;background:var(--zwei);color:var(--bi);box-shadow:-6px 6px 0 var(--dunkel);transform:skewX(var(--s));font:italic 900 22px/1 var(--ui)}
+  .g-fabrik .wortfeld{position:relative;margin-left:4px;padding:10px 20px 11px;background:var(--dunkel);color:#fff;cursor:text;transform:skewX(var(--s))}.g-fabrik .wortfeld>:not(input){transform:skewX(8deg)}
+  .g-fabrik .wortfeld.an{box-shadow:inset 0 -5px 0 var(--acc)}
+  .g-fabrik .wortfeld .wort{font:700 34px/1.4 var(--mono);white-space:nowrap}
+  .g-fabrik .wort i{font-style:normal;color:#fff}.g-fabrik .wort i.ok{color:var(--fa-acc)}.g-fabrik{--fa-acc:var(--acc)}
+  .g-fabrik .wort i.jetzt{background:var(--acc);color:var(--acci)}
+  .g-fabrik .wort i.falsch{background:#fff;color:#120A08;text-decoration:line-through;text-decoration-thickness:3px}
+  .g-fabrik .wortfeld p{font:italic 700 16px/1.35 var(--ui);color:#ffffffc9}.g-fabrik .fserie{font:italic 700 16px/1.35 var(--ui)}
+  .g-fabrik .w::before{content:', '}.g-fabrik .ware .n s{font-size:16px;font-weight:700;text-decoration:none}
+  .g-fabrik .fziel{position:relative;isolation:isolate;display:grid;gap:1px;margin-left:4px;padding:8px 20px 9px;font:italic 700 16px/1.35 var(--ui);font-variant-numeric:tabular-nums}.g-fabrik .fziel b{font-weight:900}
+  .g-fabrik .fziel .weg{position:absolute;z-index:-1;inset:0;height:auto}.g-fabrik .fziel .weg i{background:var(--line)}
+  .g-fabrik .laden{padding:4px 0 14px}
+  .g-fabrik .oben{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px;min-height:44px}.g-fabrik .oben>.tabs button{font-size:20px;font-weight:800}
+  .g-fabrik .oben em{font-style:inherit;font-weight:900;font-variant-numeric:tabular-nums;padding:2px 8px;background:var(--dunkel);color:#fff}
+  .g-fabrik .menge{display:flex;align-items:center;font:italic 700 16px/1 var(--ui)}.g-fabrik .menge .tabs{margin:0 0 0 4px}
   .g-fabrik .haben{display:none}.g-fabrik .menge.aus{visibility:hidden}
-  .g-fabrik :is(.fkopf,.ware){display:grid;grid-template-columns:minmax(0,1fr) 64px 104px 72px 148px;gap:0 14px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-variant-numeric:tabular-nums}
-  .g-fabrik :is(.fkopf,.ware)>:not(:first-child){text-align:right;white-space:nowrap}
-  .g-fabrik .fkopf{padding:8px 0;font-size:14px;color:var(--mute)}
-  .g-fabrik .ware{min-height:52px;padding:5px 0;color:var(--ink);user-select:none;-webkit-user-select:none}
-  .g-fabrik .ware strong{font-weight:500}.g-fabrik .ware small{display:block;font-size:14px;line-height:1.35;color:var(--mute)}
-  .g-fabrik .w::before{content:' · '}@media(max-width:760px){.g-fabrik .w{display:block}.g-fabrik .w::before{content:none}}
-  /* Laufende Maschine: Striche wandern über die Linie, bis 1 Taste pro Sekunde ist jeder Strich eine Taste */
-  .g-fabrik .ware{position:relative}.g-fabrik .ware.lauf::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--mute) 10px,transparent 0) 0 0/40px 3px repeat-x;animation:fabriklauf var(--t,2s) linear infinite}
-  @keyframes fabriklauf{to{background-position-x:40px}}
-  .g-fabrik .fziel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding-bottom:12px;font-variant-numeric:tabular-nums}.g-fabrik .fziel b{font-weight:500}.g-fabrik .fziel>span:last-of-type{color:var(--mute);white-space:nowrap}.g-fabrik .fziel .weg{grid-column:1/-1}
-  .g-fabrik .preis{justify-self:end;display:flex;justify-content:space-between;gap:10px;min-width:112px;padding:8px 12px;border-radius:var(--r2);background:var(--deep);color:var(--acc);font-weight:500;line-height:1.3}
-  .g-fabrik .preis>:last-child{margin-left:auto}.g-fabrik .preis i{font-style:normal;font-weight:400}
-  .g-fabrik .ware:not(:disabled):hover .preis{background:var(--line)}.g-fabrik .ware:not(:disabled):active .preis{opacity:.8}
-  .g-fabrik .ware:disabled{cursor:default}.g-fabrik .ware:disabled .preis{color:var(--mute)}
-  .g-fabrik [data-seite=ups] :is(.fkopf,.ware){grid-template-columns:minmax(0,1fr) 148px}
-  .g-fabrik .leer{color:var(--mute);font-size:15px;padding:12px 0}
-  .g-fabrik .fneu{display:grid;gap:16px;justify-items:start;padding-top:12px;max-width:60ch}
-  .g-fabrik .weg{width:100%;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+  .g-fabrik :is(.fkopf,.ware){position:relative;display:grid;grid-template-columns:76px minmax(0,1fr) 104px 64px 164px;gap:0 14px;align-items:center;width:100%;border:0;background:none;text-align:left;font-variant-numeric:tabular-nums}
+  .g-fabrik :is(.fkopf,.ware)>:nth-child(n+3){text-align:right;white-space:nowrap}
+  .g-fabrik .fkopf{padding:8px 0 6px;font:italic 700 15px/1.2 var(--ui)}.g-fabrik :is(.fkopf,.ware)>.n{order:-1;text-align:center}
+  /* Balken je Maschine: die gefüllte Länge ist ihr Anteil am Ertrag */
+  .g-fabrik .ware{isolation:isolate;height:clamp(46px,6.5vh,64px);margin-bottom:5px;color:var(--ink);font:italic 700 18px/1.2 var(--ui);user-select:none;-webkit-user-select:none}
+  .g-fabrik .ware::before,.g-fabrik .ware::after{content:"";position:absolute;z-index:-2;inset:0;background:var(--deep);transform:skewX(var(--s))}.g-fabrik .ware::after{z-index:-1;right:auto;width:calc(var(--a,0)*100%);background:var(--line);transition:width .25s var(--ease)}
+  .g-fabrik .ware .n{font-size:30px;font-weight:900}.g-fabrik .ware strong{font-weight:900;font-size:21px}.g-fabrik .ware small{display:block;font:500 15px/1.3 var(--ui)}
+  .g-fabrik .preis{position:relative;isolation:isolate;align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 20px;font-weight:900;font-size:20px;color:var(--acci)}.g-fabrik .preis::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--acc);transform:skewX(var(--s));transition:background .1s}
+  .g-fabrik .preis>:last-child{margin-left:auto}.g-fabrik .preis i{font-style:inherit;font-weight:700;font-size:16px}
+  .g-fabrik .ware:not(:disabled):hover .preis{color:var(--bi)}.g-fabrik .ware:not(:disabled):hover .preis::before{background:var(--zwei)}.g-fabrik .ware:not(:disabled):active .preis{translate:-3px 3px}
+  .g-fabrik .ware:disabled{cursor:default}.g-fabrik .ware:disabled .preis{color:#ffffffc9}.g-fabrik .ware:disabled .preis::before{background:var(--dunkel)}
+  .g-fabrik [data-seite=ups] :is(.fkopf,.ware){grid-template-columns:minmax(0,1fr) 164px;height:auto}.g-fabrik [data-seite=ups] .ware{min-height:60px}.g-fabrik [data-seite=ups] .ware>span:first-child{padding:6px 20px}.g-fabrik [data-seite=ups] .fkopf>:last-child{text-align:right}
+  .g-fabrik .platzhalter{margin-top:0;grid-template-columns:minmax(0,1fr)!important}.g-fabrik .platzhalter span{padding-left:90px;font-size:16px}.g-fabrik .platzhalter::before{background:none;border:3px solid var(--deep)}.g-fabrik .platzhalter::after{content:none}
+  .g-fabrik .leer{font:italic 700 17px/1.4 var(--ui);padding:8px 4px}
+  .g-fabrik .fneu{display:grid;gap:18px;justify-items:start;padding-top:14px;max-width:66ch}.g-fabrik .fneu .facts b{font-size:54px}.g-fabrik .fneu .facts div{color:var(--ink);font:italic 700 17px/1.4 var(--ui)}
+  .g-fabrik .weg{width:100%;height:26px;background:var(--deep);transform:skewX(var(--s));overflow:hidden}
   .g-fabrik .weg i{display:block;height:100%;width:0;background:var(--acc)}
+  .g-fabrik .band{display:block;flex:none;width:calc(100% + 2*var(--pad));height:clamp(70px,11.5vh,124px);margin-inline:calc(var(--pad)*-1)}
+  .play:has(.g-fabrik)>.foot{display:none}
   .g-fabrik [hidden]{display:none!important}
-  @media(max-width:1290px) and (min-width:761px){.g-fabrik .halle{grid-template-columns:210px minmax(0,1fr);gap:28px}.g-fabrik .wortfeld .wort{font-size:24px}.g-fabrik [data-seite=mach] :is(.fkopf,.ware){grid-template-columns:minmax(0,1fr) 42px 64px 124px;gap:0 8px}.g-fabrik .teil{display:none}}
+  @media(max-width:1080px) and (min-width:761px){.g-fabrik .halle{grid-template-columns:240px minmax(0,1fr);gap:24px}.g-fabrik .wortfeld .wort{font-size:27px}.g-fabrik [data-seite=mach] :is(.fkopf,.ware){grid-template-columns:52px minmax(0,1fr) 70px 132px;gap:0 8px}.g-fabrik .teil{display:none}.g-fabrik .ware strong{font-size:18px}.g-fabrik .preis{padding:0 14px;font-size:17px}}
+  @media(max-height:800px) and (min-width:761px){.g-fabrik .platz{height:clamp(150px,25vh,200px)}.g-fabrik .kappe{font-size:18vh}.g-fabrik .werk{gap:10px}}
   @media(max-width:760px){
-  .g-fabrik .halle{grid-template-columns:minmax(0,1fr);gap:0}.g-fabrik .werk{gap:10px;padding:8px 0}.g-fabrik .platz{height:150px}.g-fabrik .boost{height:auto}.g-fabrik .boost:not(.an){display:none}
-  .g-fabrik .haben{display:inline;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}.g-fabrik .oben>.haben{order:3;margin-right:auto}.g-fabrik .menge{order:4}
-  .g-fabrik [data-seite=mach] :is(.fkopf,.ware){grid-template-columns:minmax(0,1fr) 44px 62px 112px;gap:0 6px}.g-fabrik .teil{display:none}.g-fabrik .ware{font-size:15px}
-  .g-fabrik [data-seite=ups] :is(.fkopf,.ware){grid-template-columns:minmax(0,1fr) 112px}.g-fabrik .preis{min-width:0;width:100%;padding:8px 9px;gap:5px;font-size:15px}}`);
+  .g-fabrik .halle{grid-template-columns:minmax(0,1fr);gap:0}.g-fabrik .werk{gap:9px;padding:0 0 8px}.g-fabrik .platz{height:150px}.g-fabrik .kappe{font-size:104px}.g-fabrik .boost:not(.an){display:none}.g-fabrik .stand b{font-size:46px}
+  .g-fabrik .haben{display:inline;font:italic 800 16px/1.2 var(--ui);font-variant-numeric:tabular-nums}.g-fabrik .oben>.haben{order:3;margin-right:auto}.g-fabrik .menge{order:4}.g-fabrik .oben>.tabs button{font-size:16.5px;padding-inline:9px}.g-fabrik .fkopf .n{font-size:0}.g-fabrik .platzhalter span{padding-left:50px;font-size:15px}
+  .g-fabrik [data-seite=mach] :is(.fkopf,.ware){grid-template-columns:42px minmax(0,1fr) 60px 116px;gap:0 6px}.g-fabrik .teil{display:none}.g-fabrik .ware{height:54px;font-size:15px}.g-fabrik .ware .n{font-size:22px}.g-fabrik .ware strong{font-size:17px}
+  .g-fabrik [data-seite=ups] :is(.fkopf,.ware){grid-template-columns:minmax(0,1fr) 116px}.g-fabrik [data-seite=ups] .ware>span:first-child{padding:6px 8px 6px 12px}.g-fabrik .preis{padding:0 12px;gap:5px;font-size:16px}.g-fabrik .preis i{font-size:14px}}
+  /* Handy: Die große Taste bleibt immer im Bild, nur der Laden rollt */
+  @media(max-width:760px) and (min-height:640px),(max-height:480px) and (orientation:landscape){.play>.stage:has(>.g-fabrik){min-height:0;overflow:hidden;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad)}.g-fabrik.root{min-height:0}.g-fabrik .halle{min-height:0}.g-fabrik .laden{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 10px;margin-inline:-14px}.g-fabrik .oben{position:sticky;top:0;z-index:5;background:var(--bg)}.g-fabrik .band{display:none}}
+  @media(max-width:760px) and (min-height:640px){.play:not(.fertig):has(.g-fabrik){height:calc(100svh - var(--kopf) - var(--tabbar))}.g-fabrik .halle{grid-template-rows:auto minmax(0,1fr)}.g-fabrik .platz{height:clamp(100px,14.5svh,150px)}.g-fabrik .kappe{font-size:clamp(76px,11svh,104px)}.g-fabrik .haben{display:none}.g-fabrik .stand{padding-right:128px}.g-fabrik .stand b{font-size:40px}.g-fabrik .stand span{display:block;font-size:15px;line-height:1.2}.g-fabrik .ware .n s{display:none}.g-fabrik .fziel{display:flex;justify-content:space-between;gap:10px;padding:4px 14px;font-size:15px;white-space:nowrap}.g-fabrik .fserie{position:absolute;right:0;top:0;max-width:120px;font-size:15px;line-height:1.2;text-align:right}.g-fabrik .oben{gap:0 6px}.g-fabrik .oben>.tabs{margin-right:-8px}.g-fabrik .oben>.tabs button{font-size:16px;padding-inline:7px}.g-fabrik .oben em{padding:2px 5px;margin-left:4px}.g-fabrik .ware{height:50px}}
+  @media(max-width:1080px){.g-fabrik .ware .n s{display:none}}
+  @media(max-height:480px) and (orientation:landscape){.g-fabrik .fziel{display:none}}
+  @media(max-height:480px) and (orientation:landscape){.play>.stage.stage:has(>.g-fabrik){height:calc(100dvh - var(--kopf) - 4px);padding-block:0}.g-fabrik .halle{grid-template-rows:minmax(0,1fr)}.g-fabrik .werk{gap:6px;padding:4px 0}.g-fabrik .stand b{font-size:34px}.g-fabrik .stand span{font-size:15px}.g-fabrik .platz{height:clamp(96px,calc(100dvh - 276px),180px)}.g-fabrik .kappe{font-size:80px}.g-fabrik .wortfeld{padding-block:4px 6px}.g-fabrik .wortfeld .wort{font-size:24px;line-height:1.3}.g-fabrik .wortfeld p,.g-fabrik .fserie{font-size:15px;line-height:1.2}.g-fabrik .ware{height:44px}}`);
 
   CK.game({
     id: 'fabrik', key: 'G', name: T('Werk', 'Works'), group: 'click', tags: ['idle'], desc: T('Tasten herstellen, Maschinen kaufen', 'Make keys, buy machines'),
@@ -125,16 +135,15 @@
         <div class="stand"><b data-k>0</b><span data-r></span></div>
         <div class="platz"><button class="kappe" aria-label="${T('Taste herstellen', 'Make a key')}"><b></b><small></small></button></div>
         <div class="wortfeld"><div class="wort"></div><p data-hin></p></div>
-        <div class="fserie"></div><div class="boost"></div>
+        <div class="fserie"></div><div class="fziel"><span data-zt></span><span data-zz></span><div class="weg"><i data-zb></i></div></div><div class="boost"></div>
       </div><div class="laden">
-        <div class="fziel"><span data-zt></span><span data-zz></span><div class="weg"><i data-zb></i></div></div>
         <div class="oben"><div class="tabs" role="group" aria-label="${T('Laden', 'Shop')}"><button data-tab="mach">${T('Maschinen', 'Machines')}<em hidden></em></button><button data-tab="ups">Upgrades<em hidden></em></button><button data-tab="neu">${T('Neustart', 'Restart')}<em hidden></em></button></div><span class="haben"><span data-k></span> ${T('Tasten', 'keys')}</span>
           <div class="menge">${T('Menge', 'Amount')}<div class="tabs" role="group" aria-label="${T('Kaufmenge', 'Buy amount')}"><button data-qty="1">1</button><button data-qty="10">10</button><button data-qty="max">Max</button></div></div></div>
-        <div data-seite="mach"><div class="fkopf"><span>${T('Maschine', 'Machine')}</span><span>${T('Anzahl', 'Owned')}</span><span>${T('Ertrag/s', 'Output/s')}</span><span class="teil">${T('Anteil', 'Share')}</span><span>${T('Preis', 'Price')}</span></div></div>
+        <div data-seite="mach"><div class="fkopf"><span>${T('Maschine', 'Machine')}</span><span class="n">${T('Anzahl', 'Owned')}</span><span>${T('Ertrag/s', 'Output/s')}</span><span class="teil">${T('Anteil', 'Share')}</span><span>${T('Preis', 'Price')}</span></div></div>
         <div data-seite="ups"><div class="fkopf"><span data-gek></span><span>${T('Preis', 'Price')}</span></div><p class="leer"></p></div>
         <div data-seite="neu" class="fneu"><p>${T(`Du schließt das Werk und fängst neu an. Tasten, Maschinen und Upgrades sind weg, dafür bekommst du Kerne. Jeder bringt dauerhaft +${num(PER_GOLD * 100)} % Produktion.`, `You close the works and start over. Keys, machines and upgrades are gone, but you get cores. Each one permanently adds +${num(PER_GOLD * 100)} % production.`)}</p>
           <div class="facts"><div><b data-gold></b><span data-bonus></span></div><div><b data-plus></b>${T('bekommst du jetzt', 'you get now')}</div></div><div class="weg"><i></i></div><p class="mute" data-ziel></p><button class="btn go" data-neu>${T('Neues Werk eröffnen', 'Open new works')}</button><p class="mute" data-gesamt></p></div>
-      </div></div>`;
+      </div></div><canvas class="band" aria-hidden="true"></canvas>`;
       const q = s => $(s, ctx.el), all = s => [...ctx.el.querySelectorAll(s)];
       const set = (e, t) => { if (e._t !== t) { e._t = t; e.textContent = t; } };
       const cls = (e, c, on) => { if (e.classList.contains(c) !== on) e.classList.toggle(c, on); };
@@ -145,6 +154,9 @@
       let combo = 0, typing = false, touch = false, typer, r = rate(d);
       const boosted = () => Date.now() < d.until ? BUFF : 1;
       const add = v => { d.keys += v; d.run += v; d.total += v; };
+      // Wie lange noch bis so viele Tasten: Maschinen plus was du gerade von Hand schaffst (hand, Tasten/s, klingt in Sekunden ab). Ohne Maschinen zählen Klicks.
+      let hand = 0; const vonHand = v => { add(v); hand += v / 6; };
+      const warte = rest => { if (!r) { const k = Math.ceil(rest / klick(d)); return k === 1 ? T('noch 1 Klick', '1 click left') : T(`noch ${big(k)} Klicks`, `${big(k)} clicks left`); } const x = Math.max(0, d.until - Date.now()) / 1000, a = r * BUFF + hand, s = rest <= a * x ? rest / a : x + (rest - a * x) / (r + hand); return T(`noch ${dauer(s)}`, `${dauer(s)} left`); };
       const offline = ms => { const v = r * Math.min(ms, AWAY_MAX) / 1000 * .5; add(v); if (ms >= 60000 && v >= 1) CK.toast(T(`Während du weg warst, kamen ${big(v)} Tasten dazu.`, `While you were away you gained ${big(v)} keys.`)); };
       // d.t ist die einzige Uhr: jede Sekunde wird genau einmal abgerechnet, voll im Spiel (auch im Hintergrund-Tab), halb nach einer Pause.
       const tick = away => {
@@ -152,14 +164,29 @@
         if (away === true || ms > AWAY) return offline(ms);
         add(r * (ms + (BUFF - 1) * Math.max(0, Math.min(now, d.until) - t0)) / 1000);
       };
-      // Wie lange noch bis so viele Tasten: Maschinen plus was du gerade von Hand schaffst (hand, Tasten/s, klingt in Sekunden ab). Ohne Maschinen zählen Klicks.
-      let hand = 0; const vonHand = v => { add(v); hand += v / 6; };
-      const warte = rest => { if (!r) { const k = Math.ceil(rest / klick(d)); return k === 1 ? T('noch 1 Klick', '1 click left') : T(`noch ${big(k)} Klicks`, `${big(k)} clicks left`); } const x = Math.max(0, d.until - Date.now()) / 1000, a = r * BUFF + hand, s = rest <= a * x ? rest / a : x + (rest - a * x) / (r + hand); return T(`noch ${dauer(s)}`, `${dauer(s)} left`); };
       const save = () => { ctx.save(); CK.checkAch(); };
+
+      /* ---------- Förderband: jeder Druck legt eine Taste aufs Band, die Maschinen legen eigene dazu. Je mehr Ertrag, desto schneller und voller. ---------- */
+      const bv = q('.band'), bx = bv.getContext('2d'); let BW = 0, BH = 0, weg = 0, tempo = 0, naechste = 0; const teile = [];
+      const passt = () => { const k = Math.min(2, devicePixelRatio || 1); BW = bv.clientWidth; BH = bv.clientHeight; bv.width = BW * k; bv.height = BH * k; bx.setTransform(k, 0, 0, k, 0, 0); };
+      const leg = (c, hand, x) => { if (teile.length < 70) teile.push({ x, c: c.toUpperCase(), hand, y: -BH }); };
+      const stempel = () => { if (ctx.reduced) return; const l = word[pos] || word[pos - 1] || 'A', m = innerWidth > 760 ? kappe.getBoundingClientRect().left + kappe.offsetWidth / 2 : BW * .25; if (!teile.some(p => Math.abs(p.x - m) < BH * .5)) leg(l === 'ß' ? 'S' : l, true, m); tempo = Math.max(tempo, 260); };
+      const malen = dt => {
+        const f = CK.farbe, g = BH * .56, by = BH * .66, soll = r ? Math.min(330, 26 + 32 * Math.log10(1 + r)) * (boosted() > 1 ? 1.7 : 1) : 0; tempo += (soll - tempo) * Math.min(1, dt * 3); weg += tempo * dt;
+        if (r && (naechste -= tempo * dt) <= 0) { naechste = g * Math.max(1.25, 5.4 - .75 * Math.log10(1 + r)) * (.85 + Math.random() * .3); leg('WERKTASTEN'[Math.random() * 10 | 0], false, -g); }
+        bx.clearRect(0, 0, BW, BH); bx.fillStyle = f('dunkel'); bx.fillRect(0, by, BW, BH);
+        bx.fillStyle = f('deep'); const s = BH * .42, o = weg % s; for (let x = o - s; x < BW + s; x += s) { bx.beginPath(); bx.moveTo(x + 8, by + BH * .13); bx.lineTo(x + s * .55 + 8, by + BH * .13); bx.lineTo(x + s * .55, by + BH * .22); bx.lineTo(x, by + BH * .22); bx.fill(); }
+        bx.textAlign = 'center'; bx.textBaseline = 'middle'; bx.font = `italic 900 ${g * .56}px Archivo,"Arial Black",Arial,sans-serif`;
+        for (let i = teile.length; i--;) { const p = teile[i]; p.x += tempo * dt; p.y = Math.min(0, p.y + BH * 6 * dt); if (!p.hand) p.y = 0; if (p.x > BW + g) { teile.splice(i, 1); continue; }
+          const y = by - g + p.y, x = p.x - g / 2; bx.fillStyle = f(p.hand ? 'acc' : 'zwei'); bx.fillRect(x, y, g, g); bx.fillStyle = f('dunkel'); bx.fillRect(x, y + g * .84, g, g * .16); bx.fillStyle = f(p.hand ? 'acci' : 'bi'); bx.fillText(p.c, p.x, y + g * .45); }
+      };
+      passt(); ctx.on(window, 'resize', () => { passt(); malen(0); });
+      if (r || ctx.reduced) for (let x = BH; x < BW; x += BH * 1.7) leg('WERKTASTEN'[teile.length % 10], false, x);
+      if (!ctx.reduced) ctx.frame(dt => malen(dt / 1000)); else { malen(0); if (document.fonts) document.fonts.ready.then(() => bv.isConnected && malen(0)); }
 
       /* ---------- Klicken ---------- */
       let press = 0;
-      const down = () => { cls(kappe, 'down', true); const me = ++press; ctx.after(() => { if (me === press) cls(kappe, 'down', false); }, 80); };
+      const down = () => { stempel(); cls(kappe, 'down', true); const me = ++press; ctx.after(() => { if (me === press) cls(kappe, 'down', false); }, 80); };
       const fly = (t, x, y, c = '') => { if (ctx.reduced || werk.querySelectorAll('.flug').length > 16) return; const e = h(`<span class="flug ${c}"></span>`); e.textContent = t; e.style.left = Math.max(24, Math.min(werk.clientWidth - 24, x)) + 'px'; e.style.top = y + 'px'; werk.append(e); ctx.after(() => e.remove(), 900); };
       const mid = e => { const a = werk.getBoundingClientRect(), b = e.getBoundingClientRect(); return [b.left - a.left + b.width / 2, b.top - a.top + b.height / 2]; };
       const tap = (x, y) => { const v = klick(d) * boosted(); vonHand(v); ctx.sound('click'); down(); fly('+' + small(v), x, y); paint(); };
@@ -177,7 +204,7 @@
         pos++; wrong = false; down();
         if (pos < word.length) { ctx.sound('key'); return drawWord(); }
         const v = word.length * tipp(d) * (1 + serie(combo)) * boosted(); vonHand(v); combo = bad ? 0 : combo + 1; ctx.sound('combo', Math.min(14, combo + 1));
-        const [x, y] = mid(feld); fly('+' + small(v), Math.min(werk.clientWidth - 60, x + 60), y - 40, 'wort'); next(); drawWord(); paint();
+        const [x, y] = mid(feld); fly('+' + small(v), Math.min(werk.clientWidth - 60, x + 60), y - 40, 'wort'); CK.fx.mitte(feld, { n: 8 + Math.min(16, combo * 2), kraft: .9 }); next(); drawWord(); paint();
       };
       next(); drawWord();
       const hint = () => set(E.hin, typing ? T(`${big(word.length * tipp(d) * (1 + serie(combo)) * boosted())} Tasten für dieses Wort`, `${big(word.length * tipp(d) * (1 + serie(combo)) * boosted())} keys for this word`) : touch ? T('Hier antippen und abschreiben', 'Tap here and type') : T('Schreib los', 'Start typing'));
@@ -212,24 +239,26 @@
       /* ---------- Laden ---------- */
       const seen = i => i === 0 || d.n[i] > 0 || d.run >= MACH[i][1] * .4;
       const mach = MACH.map(([name], i) => {
-        const e = h(`<button class="ware"><span><strong>${name}</strong><small></small></span><span class="n"></span><span class="e"></span><span class="teil"></span><span class="preis"><i></i><span></span></span></button>`); q('[data-seite=mach]').append(e);
-        ctx.on(e, 'click', ev => { tick(); const k = d.qty === 'max' ? maxBuy(d, i) : Math.min(d.qty, MAXN - d.n[i]), p = price(d, i, k); if (k > 0 && d.keys >= p) { d.keys -= p; d.n[i] += k; bought(e, i, k); } refocus(ev); });
-        return { e, w: $('small', e), n: $('.n', e), s: $('.e', e), a: $('.teil', e), k: $('.preis i', e), p: $('.preis span', e) };
+        const e = h(`<button class="ware"><span><strong>${name}</strong><small></small></span><span class="n"><span></span><s></s></span><span class="e"></span><span class="teil"></span><span class="preis"><i></i><span></span></span></button>`); q('[data-seite=mach]').append(e);
+        ctx.on(e, 'click', ev => { tick(); if (!e.disabled) CK.fx.mitte($('.preis', e), { n: 12, kraft: .8 }); const k = d.qty === 'max' ? maxBuy(d, i) : Math.min(d.qty, MAXN - d.n[i]), p = price(d, i, k); if (k > 0 && d.keys >= p) { d.keys -= p; d.n[i] += k; bought(e, i, k); } refocus(ev); });
+        return { e, hin: $('small', e), n: $('.n span', e), z: $('.n s', e), s: $('.e', e), a: $('.teil', e), k: $('.preis i', e), p: $('.preis span', e) };
       });
-      const more = h('<p class="leer"></p>'), regel = h(`<p class="leer">${T(`Mit ${STUFEN[0]}, ${STUFEN[1]} und ${STUFEN[2]} Stück gibt es je ein Upgrade, das den Ertrag dieser Maschine verdoppelt.`, `At ${STUFEN[0]}, ${STUFEN[1]} and ${STUFEN[2]} owned you unlock an upgrade that doubles that machine's output.`)}</p>`); q('[data-seite=mach]').append(more, regel);
+      // Leere Plätze zeigen, ab wann die übrigen Maschinen dazukommen
+      const more = MACH.map(m => { const e = h(`<p class="ware platzhalter"><span>${T(`ab ${big(m[1] * .4)} hergestellten Tasten`, `from ${big(m[1] * .4)} keys made`)}</span></p>`); q('[data-seite=mach]').append(e); return e; });
       const ups = UPS.map(u => {
         const e = h(`<button class="ware"><span><strong>${u.name}</strong><small>${effect(u)}<span class="w"></span></small></span><span class="preis"><span>${big(u.cost, true)}</span></span></button>`); q('[data-seite=ups]').append(e);
         ctx.on(e, 'click', ev => { tick(); if (!d.up[u.id] && d.keys >= u.cost) { d.keys -= u.cost; d.up[u.id] = 1; bought(e); } refocus(ev); });
         return { e, u, w: $('.w', e), ready: () => !d.up[u.id] && (u.min ? d.n[u.i] >= u.min : d.run >= u.cost * .5) };
       });
-      // Kauf: Zeile leuchtet kurz auf, der Zuwachs steigt an der Anzeige auf, der Ton klettert bis zum nächsten Upgrade
+      const regel = h(`<p class="leer">${T(`Mit ${STUFEN[0]}, ${STUFEN[1]} und ${STUFEN[2]} Stück gibt es je ein Upgrade, das den Ertrag dieser Maschine verdoppelt.`, `At ${STUFEN[0]}, ${STUFEN[1]} and ${STUFEN[2]} owned you unlock an upgrade that doubles that machine's output.`)}</p>`); q('[data-seite=ups]').append(regel); // bei den Maschinen ist auf 768 px Höhe kein Platz, dort steht der nächste Schwellenwert neben der Stückzahl
+      // Kauf: Der Zuwachs steigt an der Anzeige auf, der Ton klettert bis zum nächsten Upgrade
       let frei = ''; // steht kurz in der Zielzeile, ein Hinweis unten würde am Handy den Laden verdecken
       const bought = (e, i, k) => {
-        const alt = r; r = rate(d); const c = d.n[i], neu = UPS.filter(u => i !== undefined && u.i === i && u.min <= c && u.min > c - k).pop();
+        const alt = r; r = rate(d); CK.fx.stoss(E.k[0], .05); const c = d.n[i], neu = UPS.filter(u => i !== undefined && u.i === i && u.min <= c && u.min > c - k).pop();
         if (i === undefined || neu || c === k) ctx.sound('unlock'); else { ctx.sound('hit'); CK.tone(262 * 2 ** ((c - Math.max(0, ...STUFEN.filter(s => s <= c))) % 25 / 12), .12, 'triangle', .22); }
         if (neu) { const me = frei = T(`Upgrade frei: <b>${neu.name}</b>`, `Upgrade unlocked: <b>${neu.name}</b>`); ctx.after(() => { if (frei === me) frei = ''; }, 5000); }
         paint(); if (neu) { CK.fx.pop(E.zt); CK.fx.pop($('em', tabs[1]), 4); } save(); if (r > alt) fly(`+${small(r - alt)}/s`, werk.clientWidth - 44, mid(E.r)[1], 'wort');
-        if (!ctx.reduced && e.animate) e.animate([{ backgroundColor: CK.farbe('line') }, { backgroundColor: 'transparent' }], { duration: 320, easing: 'ease-out' }); if (i !== undefined) CK.fx.pop($('.n', e), 3);
+        if (i !== undefined) CK.fx.pop($('.n', e), 3);
       };
       const seiten = all('[data-seite]'), tabs = all('[data-tab]'), qtys = all('[data-qty]');
       const open = t => { cls(q('.menge'), 'aus', t !== 'mach'); seiten.forEach(s => s.hidden = s.dataset.seite !== t); tabs.forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t)); };
@@ -260,23 +289,19 @@
         return [g || d.gold ? T('Nächstes Ziel: <b>ein weiterer Kern</b>', 'Next goal: <b>one more core</b>') : T(`Nächstes Ziel: <b>${big(GOAL)} Tasten</b> für die ersten Kerne`, `Next goal: <b>${big(GOAL)} keys</b> for your first cores`), zu - d.run, (d.run - ab) / (zu - ab)];
       };
       const paint = () => {
-        const [ziel, zr, za] = zielJetzt(), zt = frei || ziel; if (E.zt._t !== zt) { E.zt._t = zt; E.zt.innerHTML = zt; } set(E.zz, frei ? '' : zr <= 0 ? T('jetzt kaufbar', 'ready to buy') : warte(zr)); E.zb.style.width = (Math.max(0, Math.min(1, za)) * 100).toFixed(1) + '%';
         const b = boosted(), k = big(d.keys), rr = r * b, g = goldFor(d.run);
         E.k.forEach(e => set(e, k)); set(E.r, r ? T(`Tasten, ${small(rr)} pro Sekunde`, `Keys, ${small(rr)} per second`) : T('Tasten', 'Keys'));
         cls(E.boost, 'an', b > 1); if (b > 1) set(E.boost, T(`Alles ${BUFF}-fach, noch ${Math.ceil((d.until - Date.now()) / 1000)} s`, `Everything ×${BUFF}, ${Math.ceil((d.until - Date.now()) / 1000)} s left`));
         set(E.val, '+' + small(klick(d) * b)); hint();
         set(E.serie, combo ? T(`Serie ${combo}, nächstes Wort +${num(serie(combo) * 100)} %`, `Streak ${combo}, next word +${num(serie(combo) * 100)} %`) : T('Wörter ohne Fehler geben Serienbonus', 'Words without mistakes give a streak bonus'));
-        let hid = -1;
+        const [ziel, zr, za] = zielJetzt(), zt = frei || ziel; if (E.zt._t !== zt) { E.zt._t = zt; E.zt.innerHTML = zt; } set(E.zz, frei ? '' : zr <= 0 ? T('jetzt kaufbar', 'ready to buy') : warte(zr)); E.zb.style.width = (Math.max(0, Math.min(1, za)) * 100).toFixed(1) + '%';
         mach.forEach((m, i) => {
-          const on = seen(i); m.e.hidden = !on; if (!on) { if (hid < 0) hid = i; return; }
-          const c = d.n[i], can = d.qty === 'max' ? maxBuy(d, i) : 0, want = d.qty === 'max' ? Math.max(1, can) : Math.max(1, Math.min(d.qty, MAXN - c)), p = price(d, i, want);
-          const st = STUFEN.find(s => s > c), jeSek = c * each(d, i) * b; set(m.n, c && st ? `${num(c)}/${st}` : num(c)); set(m.w, d.keys >= p ? T(`je ${small(each(d, i) * b)}/s`, `${small(each(d, i) * b)}/s each`) : warte(p - d.keys));
-          cls(m.e, 'lauf', c > 0 && !ctx.reduced); const tempo = (jeSek < 1 ? 1 / Math.max(.1, jeSek) : 1 / (1 + Math.min(2, Math.log10(jeSek)))).toFixed(2) + 's'; if (m.t !== tempo) m.e.style.setProperty('--t', m.t = tempo);
-          set(m.s, c ? small(c * each(d, i) * b) : '+' + small(each(d, i) * b)); set(m.a, c && r ? num(c * each(d, i) / r * 100) + ' %' : '–'); // ohne Maschine: was die erste brächte
-          const voll = c >= MAXN; set(m.k, voll || want === 1 ? '' : num(want) + ' ×'); set(m.p, voll ? T('Höchstzahl', 'Maximum') : big(p, true)); m.e.disabled = d.keys < p || voll;
+          const on = seen(i); m.e.hidden = !on; more[i].hidden = on; if (!on) return;
+          const c = d.n[i], can = d.qty === 'max' ? maxBuy(d, i) : 0, want = d.qty === 'max' ? Math.max(1, can) : Math.max(1, Math.min(d.qty, MAXN - c)), p = price(d, i, want), voll = c >= MAXN;
+          const st = STUFEN.find(s => s > c); set(m.n, num(c)); set(m.z, c && st ? '/' + st : ''); set(m.hin, voll ? '' : d.keys >= p ? T(`je ${small(each(d, i) * b)}/s`, `${small(each(d, i) * b)}/s each`) : warte(p - d.keys)); set(m.s, c ? small(c * each(d, i) * b) : '+' + small(each(d, i) * b)); const teil = c && r ? (c * each(d, i) / r).toFixed(3) : '0'; if (m.w !== teil) m.e.style.setProperty('--a', m.w = teil); set(m.a, c && r ? num(c * each(d, i) / r * 100) + ' %' : '–'); // ohne Maschine: was die erste brächte
+          set(m.k, voll || want === 1 ? '' : num(want) + ' ×'); set(m.p, voll ? T('Höchstzahl', 'Maximum') : big(p, true)); m.e.disabled = d.keys < p || voll;
           m.e.setAttribute('aria-label', T(`${MACH[i][0]}, ${num(c)} vorhanden, ${num(want)} kaufen für ${big(p, true)} Tasten`, `${MACH[i][0]}, ${num(c)} owned, buy ${num(want)} for ${big(p, true)} keys`));
         });
-        more.hidden = hid < 0; if (hid >= 0) set(more, T(`Nächste Maschine ab ${big(MACH[hid][1] * .4)} hergestellten Tasten`, `Next machine at ${big(MACH[hid][1] * .4)} keys made`));
         let any = 0, can = 0, got = 0;
         ups.forEach(x => { const on = x.ready(); x.e.hidden = !on; if (d.up[x.u.id]) got++; if (on) { any++; const ok = d.keys >= x.u.cost; x.e.disabled = !ok; set(x.w, ok ? T('jetzt kaufbar', 'ready to buy') : warte(x.u.cost - d.keys)); if (ok) can++; } });
         E.leer.hidden = any > 0; if (got === UPS.length) set(E.leer, T('Du hast alle Upgrades gekauft.', 'You have bought every upgrade.')); else set(E.leer, T('Gerade gibt es nichts Neues. Stell mehr Tasten her oder kauf 10 Maschinen einer Sorte.', 'Nothing new right now. Make more keys or buy 10 machines of one kind.'));
