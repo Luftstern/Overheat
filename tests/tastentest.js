@@ -12,6 +12,7 @@ const { chromium } = require('playwright');
     await p.keyboard.press('F5'); ok(`${w} px: gedrückte Taste kommt zurück`, await n() === '1/62');
     await p.keyboard.press('a'); await klick('[data-rest]'); ok(`${w} px: offene Tasten abwählen macht fertig`, await n() === '2/2' && /Nichts/.test(await p.textContent('[data-offen]')));
     await klick('[data-form="0"]'); ok(`${w} px: Voll holt alles zurück`, await n() === '2/' + alle); ok(`${w} px: nichts läuft über`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const schild = () => p.evaluate(() => getComputedStyle(document.querySelector('[data-c=MetaRight] i'), '::after').content); await klick('[data-c=MetaRight]'); ok(`${w} px: Win wird per Klick zu Fn`, await schild() === '"Fn"' && await n() === '2/' + (alle - 1)); await klick('[data-c=MetaRight]'); ok(`${w} px: noch ein Klick holt Win zurück`, await schild() !== '"Fn"' && await n() === '2/' + alle);
     await klick('[data-form="2"]'); if (process.env.BILD) await p.screenshot({ path: `${process.env.BILD}tt-neu-${w}.png`, fullPage: true }); await p.close();
   }
   await b.close(); console.log(bad ? bad + ' Fehler' : 'Alles bestanden'); process.exit(bad ? 1 : 0);
